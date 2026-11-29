@@ -33,11 +33,23 @@ const Navigation = () => {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<"destinations" | "experiences" | null>(null);
+  const [scrolled, setScrolled] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const navDropdownRef = useRef<HTMLDivElement>(null);
   const { currency, setCurrencyWithRegion } = useCurrency();
   const { user, logout, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
@@ -52,12 +64,17 @@ const Navigation = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const headerBgClass =
+    isHome && !scrolled
+      ? "bg-white/10 backdrop-blur-md border border-white/20 shadow-lg"
+      : "bg-slate-950/90 backdrop-blur-lg border border-white/10 shadow-lg";
+
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
     <nav className="fixed inset-x-0 top-3 sm:top-4 z-50 px-3 sm:px-6 text-white">
-      <div className={`mx-auto w-full max-w-6xl rounded-2xl lg:rounded-full px-4 sm:px-6 bg-slate-950/60 backdrop-blur-md border border-white/20 shadow-lg`}>
+      <div className={`mx-auto w-full max-w-6xl rounded-2xl lg:rounded-full px-4 sm:px-6 transition-colors duration-300 ${headerBgClass}`}>
         <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo */}
           <Link to="/" onClick={() => setIsOpen(false)} className="flex shrink-0 items-center gap-2.5 no-underline group">
