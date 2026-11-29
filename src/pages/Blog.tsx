@@ -319,8 +319,8 @@ const Blog = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#272127]">
       <SEO
-        title="Himalayan Riding Stories, Guides & Travel Tips | Stories by Foot Blog"
-        description="Read the latest guides, packing lists, and expert tips for your Leh Ladakh bike trip, Zanskar loops, petrol pumps in Ladakh, and Himalayan road trip survival from the Stories by Foot team."
+        title="Travel Blog, Guides & Tips | Stories by Foot"
+        description="Read travel guides, packing lists, route tips, and destination insights for domestic and international group trips and tour packages."
         keywords="ladakh bike trip guide, stories by foot blog, ladakh packing list, petrol pump in ladakh, zanskar travel guide, himalayan biking stories"
       />
       <Navigation />

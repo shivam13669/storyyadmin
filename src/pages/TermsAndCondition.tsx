@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 
 const sections = [
   "Overview",
@@ -26,6 +27,12 @@ const sections = [
 export default function TermsAndConditionPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900" style={{ scrollBehavior: "smooth" }}>
+      <SEO
+        title="Terms and Conditions | Stories by Foot"
+        description="Read the terms and conditions for booking tour packages, group trips, bike trips, and other travel arrangements with Stories by Foot."
+        keywords="terms and conditions, booking terms, trip rules, cancellation policy, travel terms"
+        url="https://www.storiesbyfoot.com/terms-and-condition"
+      />
       <Navigation />
       <main className="pt-16">
         {/* Header Section */}

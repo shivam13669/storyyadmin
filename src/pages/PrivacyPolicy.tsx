@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 
 const sections = [
   "Information We Collect",
@@ -19,6 +20,12 @@ const sections = [
 export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900" style={{ scrollBehavior: "smooth" }}>
+      <SEO
+        title="Privacy Policy | Stories by Foot"
+        description="Read our privacy policy to understand how we collect, use, and protect your personal information on Stories by Foot."
+        keywords="privacy policy, personal data, data protection, travel security"
+        url="https://www.storiesbyfoot.com/privacy-policy"
+      />
       <Navigation />
       <main className="pt-16">
         {/* Header Section */}

@@ -1,4 +1,5 @@
 import Navigation from "@/components/Navigation";
+import SEO from "@/components/SEO";
 
 const sections = [
   "Purpose of This Policy",
@@ -16,6 +17,12 @@ const sections = [
 export default function CookiePolicyPage() {
   return (
     <div className="min-h-screen bg-white text-slate-900" style={{ scrollBehavior: "smooth" }}>
+      <SEO
+        title="Cookie Policy | Stories by Foot"
+        description="Read our cookie policy to understand how we use cookies and tracking technologies to improve your experience on Stories by Foot."
+        keywords="cookie policy, cookies, browsing preference, site settings"
+        url="https://www.storiesbyfoot.com/cookie-policy"
+      />
       <Navigation />
       <main className="pt-16">
         {/* Header Section */}

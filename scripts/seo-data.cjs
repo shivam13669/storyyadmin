@@ -107,8 +107,8 @@ const staticPagesSEO = {
 <p>Browse open roles, review responsibilities, and submit your application directly online to grow with us.</p>`
   },
   '/blog': {
-    title: "Travel Blog & Route Guides | Stories by Foot",
-    description: "Read expert travel guides, riding tips, route maps, and preparation guides for your next bike trip or group tour.",
+    title: "Travel Blog, Guides & Tips | Stories by Foot",
+    description: "Read travel guides, packing lists, route tips, and destination insights for domestic and international group trips and tour packages.",
     keywords: "travel blog, ladakh riding tips, travel guides, bike trip blog, route maps",
     body: `<h1>Stories by Foot Travel Blog &amp; Route Guides</h1>
 <p>Explore practical travel guides, route comparisons, packing checklists, permit instructions, and seasonal weather insights written by our experienced trip leaders.</p>
