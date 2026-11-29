@@ -74,12 +74,12 @@ const Navigation = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 text-white">
-      <div className="flex h-11 items-center justify-center gap-2 bg-[#0c2a5c] px-4 text-xs sm:text-sm font-medium tracking-wide">
+      <div className="flex h-[42px] items-center justify-center gap-2 bg-[#2755b0] px-4 text-[13px] font-semibold">
         <Compass className="h-4 w-4 shrink-0 text-[#F29938]" />
         <span className="truncate">Special Expedition Offers – Explore Now</span>
       </div>
 
-      <nav className="px-3 sm:px-6 pt-3 sm:pt-4">
+      <nav className="px-3 sm:px-6 pt-2">
       <div className={`mx-auto w-full max-w-[1395px] rounded-full px-5 sm:px-8 transition-colors duration-300 ${headerBgClass}`}>
         <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo */}
