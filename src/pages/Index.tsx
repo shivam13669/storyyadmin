@@ -31,85 +31,67 @@ const HERO_SLIDES = [
   {
     image: heroExtraImg,
     eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
-    titlePrefix: "Explore Beyond",
+    titlePrefix: "Roads that lead to",
     titleSecondLinePrefix: "the",
-    titleItalic: "Ordinary.",
-    subtitle: "Ladakh, Spiti, Zanskar, Bhutan, Nepal & Beyond",
+    titleItalic: "high mountains.",
+    subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
     ctaLabel: "Explore Expeditions",
     ctaTo: "/destinations",
   },
   {
     image:
       "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fb43a1ae1012c4304b871c14da4052c20?format=webp&width=1920&height=1080",
-    eyebrow: "EXPERT GUIDES • TRUSTED SAFETY",
-    titlePrefix: "Explore With",
+    eyebrow: "EXPERT GUIDES • TRUSTED SAFETY TEAM",
+    titlePrefix: "Travel with experts",
     titleSecondLinePrefix: "",
-    titleItalic: "Confidence.",
-    subtitle: "Road Captains, Backup Vehicles & 24/7 Mountain Support",
+    titleItalic: "you can count on.",
+    subtitle: "Experienced road captains, backup vehicles and round-the-clock mountain support keep every day on schedule, so you can focus on the ride and the view.",
     ctaLabel: "Get in touch",
     ctaTo: "/contact",
   },
   {
     image:
       "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fe413e4f9377b436f9b2830f4d4d696c4?format=webp&width=1920&height=1080",
-    eyebrow: "ULTIMATE ADVENTURE • MOTORBIKE TOURS",
-    titlePrefix: "Conquer",
-    titleSecondLinePrefix: "the",
-    titleItalic: "Himalayas.",
-    subtitle: "High Passes, Alpine Lakes & Uncharted Mountain Trails",
+    eyebrow: "HIGH PASSES • STARRY SKIES • CAMPS",
+    titlePrefix: "Sleep beneath the",
+    titleSecondLinePrefix: "",
+    titleItalic: "widest, clear skies.",
+    subtitle: "Camp beneath some of the clearest skies on earth, with local guides who know every trail, viewpoint and safe place to pitch a tent.",
     ctaLabel: "Explore Tours",
     ctaTo: "/destinations",
   },
   {
     image:
       "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fcb35e2849362485493f50fa8a980c199?format=webp&width=1920&height=1080",
-    eyebrow: "HIGH PASSES • STARRY SKIES",
-    titlePrefix: "Unforgettable",
+    eyebrow: "DISCOVER • HIDDEN CORNERS OF INDIA",
+    titlePrefix: "Find the places",
     titleSecondLinePrefix: "",
-    titleItalic: "Expeditions.",
-    subtitle: "Ladakh, Spiti, Zanskar, Bhutan, Nepal, Sikkim & Tawang",
+    titleItalic: "few travellers reach.",
+    subtitle: "Remote monasteries, frozen villages and living root bridges that most travellers never reach, shown with guides who grew up in these valleys.",
     ctaLabel: "Start Your Journey",
     ctaTo: "/destinations",
   },
   {
     image:
       "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F9594b942348f416db273b387c03cbfbc?format=webp&width=1920&height=1080",
-    eyebrow: "DISCOVER • HIDDEN GEMS",
-    titlePrefix: "Unveil",
-    titleSecondLinePrefix: "the",
-    titleItalic: "Unknown.",
-    subtitle: "Remote Monasteries, Frozen Valleys & Living Root Bridges",
+    eyebrow: "CREATE • LASTING MEMORIES FOR LIFE",
+    titlePrefix: "Journeys that",
+    titleSecondLinePrefix: "",
+    titleItalic: "stay with you for years.",
+    subtitle: "Small groups, unhurried pacing and honest planning, so every trip turns into stories you will still be telling long after you are home.",
     ctaLabel: "Explore Tours",
     ctaTo: "/destinations",
   },
   {
     image:
       "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F5061e66c75644089a066b3dc02fb3282?format=webp&width=1920&height=1080",
-    eyebrow: "CREATE • LASTING MEMORIES",
-    titlePrefix: "Journey of",
-    titleSecondLinePrefix: "a",
-    titleItalic: "Lifetime.",
-    subtitle: "Small-Group Adventures Crafted by Himalayan Veterans",
+    eyebrow: "ULTIMATE ADVENTURE • MOTORBIKE TOURS",
+    titlePrefix: "Built for those who",
+    titleSecondLinePrefix: "",
+    titleItalic: "love the mountains.",
+    subtitle: "Motorbike, trekking and road trips designed around the landscapes you came to see, with pacing that leaves room to stop and look.",
     ctaLabel: "Get in touch",
     ctaTo: "/contact",
-  },
-];
-
-const HERO_CATEGORIES = [
-  {
-    title: "Balloon Flights",
-    image: "/cliffhanger/images/cta-1-368x420.jpg",
-    to: "/destinations",
-  },
-  {
-    title: "Mountain Holiday",
-    image: "/cliffhanger/images/cta-2-368x420.jpg",
-    to: "/destinations/ladakh",
-  },
-  {
-    title: "Beach Holidays",
-    image: "/cliffhanger/images/cta-3-368x420.jpg",
-    to: "/destinations",
   },
 ];
 
@@ -369,6 +351,9 @@ const Index = () => {
   }, []);
 
   const currentSlide = HERO_SLIDES[activeSlide];
+  const titleWords = currentSlide.titleItalic.split(" ");
+  const titleLastWord = titleWords.pop();
+  const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
 
   const handlePrev = () => {
     setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
@@ -392,7 +377,7 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section className="relative h-[480px] sm:h-[86vh] sm:min-h-[600px] sm:max-h-[820px] w-full overflow-hidden bg-slate-950">
+      <section className="relative h-screen w-full overflow-hidden bg-slate-950">
         <img
           src={currentSlide.image}
           alt={
@@ -407,25 +392,24 @@ const Index = () => {
         />
 
         {/* Editorial Scrim Overlay - uniform dim level matching hero.png */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/10 sm:via-black/30 sm:to-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/70 sm:via-black/40 sm:to-black/20" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
-        {/* Hero Content - Left aligned on mobile (matching original), Right aligned on desktop */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start sm:justify-end px-5 pr-12 sm:px-8 lg:px-14 pt-14 sm:pt-12">
-          <div className="max-w-2xl flex flex-col text-left sm:text-center items-start sm:items-center">
+        {/* Hero Content - Left aligned on all breakpoints */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-14 pt-14 pb-64 sm:pt-12 sm:pb-20">
+          <div className="max-w-6xl flex flex-col text-left items-start">
             {/* Eyebrow */}
             <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
               <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
               <span>{currentSlide.eyebrow}</span>
-              <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
             </div>
 
             {/* Main Serif Headline (2-line editorial balance across all slides) */}
-            <h1 className="font-serif text-[34px] sm:text-6xl lg:text-[72px] font-bold leading-[1.06] sm:leading-[1.05] tracking-tight text-white drop-shadow-sm">
+            <h1 className="font-fraunces text-[40px] sm:text-[64px] lg:text-[94.3328px] font-normal leading-[0.96] tracking-[-0.035em] text-[#fff6ec] drop-shadow-sm">
               {currentSlide.titlePrefix}
               <br />
-              {currentSlide.titleSecondLinePrefix ? `${currentSlide.titleSecondLinePrefix} ` : ""}
-              <span className="italic font-semibold text-[#F29938]">{currentSlide.titleItalic}</span>
+              {titleSecondLineLead ? `${titleSecondLineLead} ` : ""}
+              <span className="italic font-normal text-[#F29938]">{titleLastWord}</span>
             </h1>
 
             {/* Optional Subtitle */}
@@ -463,41 +447,31 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 1.5. Featured Category Cards (Non-overlapping clean stack on mobile, overlapping on desktop) */}
-      <section className="relative z-20 pt-8 sm:pt-0 sm:-mt-24 pb-10 bg-white sm:bg-transparent">
-        <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
-            {HERO_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.title}
-                to={cat.to}
-                className="group relative aspect-[368/410] overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_rgba(0,0,0,0.12)]"
-              >
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
-                <h2 className="absolute bottom-6 inset-x-4 text-center font-serif text-xl sm:text-2xl font-semibold text-white tracking-wide drop-shadow">
-                  {cat.title}
-                </h2>
-              </Link>
-            ))}
+      {/* Hero Search Bar - straddles the hero's bottom edge */}
+      <div className="relative z-20 -mt-40 sm:-mt-14 mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-14">
+        <Link
+          to="/destinations"
+          className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl sm:rounded-full bg-white text-slate-900 shadow-2xl sm:p-1.5"
+        >
+          <div className="flex-1 border-t first:border-t-0 sm:border-t-0 sm:border-l first:sm:border-l-0 border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Where to?</p>
+            <p className="mt-0.5 text-sm font-medium">All destinations</p>
           </div>
+          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">When?</p>
+            <p className="mt-0.5 text-sm font-medium">Any time of year</p>
+          </div>
+          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Who with?</p>
+            <p className="mt-0.5 text-sm font-medium">Solo, couple or group</p>
+          </div>
+          <span className="flex items-center justify-center gap-2 bg-[#F29938] px-8 py-4 sm:py-3.5 text-sm font-medium text-white transition-colors group-hover:bg-[#e0852a] sm:rounded-full">
+            Search trips
+            <ArrowRight className="h-4 w-4" />
+          </span>
+        </Link>
+      </div>
 
-          <div className="mt-8 text-center">
-            <Link
-              to="/destinations"
-              className="inline-flex items-center gap-2 font-serif text-sm sm:text-base font-medium text-[#181A1F] hover:text-[#c78529] transition-colors border-b border-stone-300 pb-1"
-            >
-              Other Tours
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
