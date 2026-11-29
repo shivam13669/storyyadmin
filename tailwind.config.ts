@@ -21,6 +21,7 @@ export default {
 			fontFamily: {
 				serif: ['"Playfair Display"', 'Georgia', 'serif'],
 				sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+				fraunces: ['Fraunces', 'Georgia', 'serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
