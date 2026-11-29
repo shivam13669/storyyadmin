@@ -80,8 +80,8 @@ const Navigation = () => {
       </div>
 
       <nav className="px-3 sm:px-6 pt-3 sm:pt-4">
-      <div className={`mx-auto w-full max-w-[1395px] h-[62px] rounded-full px-5 sm:px-8 transition-colors duration-300 ${headerBgClass}`}>
-        <div className="flex items-center justify-between gap-3 h-full">
+      <div className={`mx-auto w-full max-w-[1395px] rounded-full px-5 sm:px-8 transition-colors duration-300 ${headerBgClass}`}>
+        <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo */}
           <Link to="/" onClick={() => setIsOpen(false)} className="flex shrink-0 items-center gap-2.5 no-underline group">
             <img
