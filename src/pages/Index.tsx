@@ -95,24 +95,6 @@ const HERO_SLIDES = [
   },
 ];
 
-const HERO_CATEGORIES = [
-  {
-    title: "Balloon Flights",
-    image: "/cliffhanger/images/cta-1-368x420.jpg",
-    to: "/destinations",
-  },
-  {
-    title: "Mountain Holiday",
-    image: "/cliffhanger/images/cta-2-368x420.jpg",
-    to: "/destinations/ladakh",
-  },
-  {
-    title: "Beach Holidays",
-    image: "/cliffhanger/images/cta-3-368x420.jpg",
-    to: "/destinations",
-  },
-];
-
 const POPULAR_DESTINATIONS = [
   {
     slug: "ladakh",
@@ -392,7 +374,7 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section className="relative h-[480px] sm:h-[86vh] sm:min-h-[600px] sm:max-h-[820px] w-full overflow-hidden bg-slate-950">
+      <section className="relative h-screen w-full overflow-hidden bg-slate-950">
         <img
           src={currentSlide.image}
           alt={
@@ -463,41 +445,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 1.5. Featured Category Cards (Non-overlapping clean stack on mobile, overlapping on desktop) */}
-      <section className="relative z-20 pt-8 sm:pt-0 sm:-mt-24 pb-10 bg-white sm:bg-transparent">
-        <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-7">
-            {HERO_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.title}
-                to={cat.to}
-                className="group relative aspect-[368/410] overflow-hidden rounded-2xl bg-white shadow-[0_12px_30px_rgba(0,0,0,0.12)]"
-              >
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  loading="lazy"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
-                <h2 className="absolute bottom-6 inset-x-4 text-center font-serif text-xl sm:text-2xl font-semibold text-white tracking-wide drop-shadow">
-                  {cat.title}
-                </h2>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mt-8 text-center">
-            <Link
-              to="/destinations"
-              className="inline-flex items-center gap-2 font-serif text-sm sm:text-base font-medium text-[#181A1F] hover:text-[#c78529] transition-colors border-b border-stone-300 pb-1"
-            >
-              Other Tours
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
