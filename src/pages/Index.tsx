@@ -976,7 +976,7 @@ const Index = () => {
                     type="button"
                     aria-label={`Slide to card ${idx + 1}`}
                     onClick={() => setTourIndex(idx)}
-                    className="flex h-6 items-center justify-center rounded-full px-[3px]"
+                    className="flex h-6 items-center justify-center rounded-full px-1"
                   >
                     <span
                       className={`h-2 rounded-full transition-all duration-300 ${safeTourIndex === idx
@@ -1021,7 +1021,7 @@ const Index = () => {
                     type="button"
                     aria-label={`Slide to card ${idx + 1}`}
                     onClick={() => scrollMobileTourTo(idx)}
-                    className="flex h-6 shrink-0 items-center justify-center rounded-full px-[3px]"
+                    className="flex h-6 shrink-0 items-center justify-center rounded-full px-1"
                   >
                     <span
                       className={`h-2 rounded-full transition-all duration-300 ${mobileTourIndex === idx
