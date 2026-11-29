@@ -374,7 +374,7 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section className="relative h-screen w-full overflow-hidden bg-slate-950">
+      <section className="relative h-screen w-full overflow-hidden bg-[#0b1118] pt-[200px] pb-[60px]">
         <img
           src={currentSlide.image}
           alt={
@@ -389,12 +389,11 @@ const Index = () => {
         />
 
         {/* Editorial Scrim Overlay - uniform dim level matching hero.png */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/10 sm:via-black/30 sm:to-black/60" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#080e18d9_0%,#080e1899_45%,#080e1833_75%,#0000_100%)]" />
 
         {/* Hero Content - Left aligned on mobile (matching original), Right aligned on desktop */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start sm:justify-end px-5 pr-12 sm:px-8 lg:px-14 pt-14 sm:pt-12">
-          <div className="max-w-2xl flex flex-col text-left sm:text-center items-start sm:items-center">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-14">
+          <div className="max-w-2xl flex flex-col text-left items-start">
             {/* Eyebrow */}
             <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
               <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
