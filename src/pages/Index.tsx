@@ -969,14 +969,14 @@ const Index = () => {
           {/* Desktop Bottom Controls (Dots + Prev/Next) */}
           {totalSlidesCount > 1 && (
             <div className="hidden lg:flex mt-8 items-center justify-between">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center">
                 {Array.from({ length: totalSlidesCount }).map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
                     aria-label={`Slide to card ${idx + 1}`}
                     onClick={() => setTourIndex(idx)}
-                    className="flex h-6 min-w-[24px] items-center justify-center rounded-full"
+                    className="flex h-6 items-center justify-center rounded-full px-[3px]"
                   >
                     <span
                       className={`h-2 rounded-full transition-all duration-300 ${safeTourIndex === idx
@@ -1014,14 +1014,14 @@ const Index = () => {
           {/* Mobile/Tablet Bottom Controls (Synced with both Swipe Scroll and Next/Prev) */}
           {filteredTours.length > 1 && (
             <div className="flex lg:hidden mt-6 items-center justify-between gap-3">
-              <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-hide">
+              <div className="flex items-center overflow-x-auto scrollbar-hide">
                 {filteredTours.map((_, idx) => (
                   <button
                     key={idx}
                     type="button"
                     aria-label={`Slide to card ${idx + 1}`}
                     onClick={() => scrollMobileTourTo(idx)}
-                    className="flex h-6 min-w-[24px] shrink-0 items-center justify-center rounded-full"
+                    className="flex h-6 shrink-0 items-center justify-center rounded-full px-[3px]"
                   >
                     <span
                       className={`h-2 rounded-full transition-all duration-300 ${mobileTourIndex === idx
