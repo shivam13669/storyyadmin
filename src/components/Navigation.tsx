@@ -66,15 +66,15 @@ const Navigation = () => {
 
   const headerBgClass =
     isHome && !scrolled
-      ? "bg-transparent border-b border-transparent"
-      : "bg-slate-950/90 backdrop-blur-lg border-b border-white/10 shadow-lg";
+      ? "bg-white/10 backdrop-blur-md border border-white/20 shadow-lg"
+      : "bg-slate-950/90 backdrop-blur-lg border border-white/10 shadow-lg";
 
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 text-white transition-all duration-300 ${headerBgClass}`}>
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <nav className="fixed inset-x-0 top-3 sm:top-4 z-50 px-3 sm:px-6 text-white">
+      <div className={`mx-auto w-full max-w-6xl rounded-2xl lg:rounded-full px-4 sm:px-6 transition-all duration-300 ${headerBgClass}`}>
         <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo */}
           <Link to="/" onClick={() => setIsOpen(false)} className="flex shrink-0 items-center gap-2.5 no-underline group">
