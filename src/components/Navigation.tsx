@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Menu, X, LogOut, ChevronDown, LayoutDashboard, HelpCircle } from "lucide-react";
+import { Menu, X, LogOut, ChevronDown, LayoutDashboard, HelpCircle, Compass } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "./ui/button";
 import { CurrencyPicker } from "./CurrencyPicker";
@@ -73,9 +73,15 @@ const Navigation = () => {
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
-    <nav className="fixed inset-x-0 top-3 sm:top-4 z-50 px-3 sm:px-6 text-white">
-      <div className={`mx-auto w-full max-w-6xl rounded-2xl lg:rounded-full px-4 sm:px-6 transition-colors duration-300 ${headerBgClass}`}>
-        <div className="flex items-center justify-between gap-3 h-16">
+    <header className="fixed inset-x-0 top-0 z-50 text-white">
+      <div className="flex h-11 items-center justify-center gap-2 bg-[#0c2a5c] px-4 text-xs sm:text-sm font-medium tracking-wide">
+        <Compass className="h-4 w-4 shrink-0 text-[#F29938]" />
+        <span className="truncate">Special Expedition Offers – Explore Now</span>
+      </div>
+
+      <nav className="px-3 sm:px-6 pt-3 sm:pt-4">
+      <div className={`mx-auto w-full max-w-[1395px] h-[62px] rounded-full px-5 sm:px-8 transition-colors duration-300 ${headerBgClass}`}>
+        <div className="flex items-center justify-between gap-3 h-full">
           {/* Logo */}
           <Link to="/" onClick={() => setIsOpen(false)} className="flex shrink-0 items-center gap-2.5 no-underline group">
             <img
@@ -269,10 +275,11 @@ const Navigation = () => {
             </Button>
           </div>
         </div>
+      </div>
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="lg:hidden pb-4">
+          <div className="lg:hidden pt-2 pb-4">
             <div className="px-3 pt-2 pb-4 space-y-1 bg-slate-950/95 border border-white/10 backdrop-blur-xl rounded-2xl mt-1 shadow-2xl">
               {[
                 { name: "Home", to: "/" },
@@ -343,10 +350,10 @@ const Navigation = () => {
             </div>
           </div>
         )}
-      </div>
+      </nav>
 
       <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} />
-    </nav>
+    </header>
   );
 };
 
