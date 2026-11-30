@@ -396,7 +396,7 @@ const Index = () => {
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-14 pt-14 pb-64 sm:pt-12 sm:pb-20">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
           <div className="max-w-6xl flex flex-col text-left items-start">
             {/* Eyebrow */}
             <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
