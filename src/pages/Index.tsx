@@ -1036,7 +1036,7 @@ const Index = () => {
       <ExploreCategories />
 
       {/* 4. Discover New Horizons (About / Why Choose Us / Mission) */}
-      <section className="py-16 sm:py-20 bg-[#FAF8F5]">
+      <section className="py-16 sm:py-20 bg-gradient-to-b from-[#FAF8F5] to-[#F9F7F4]">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
@@ -1056,7 +1056,7 @@ const Index = () => {
                 <span>Our Philosophy</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181A1F] mb-6">
-                Discover New <span className="italic font-medium text-[#C25E00]">Horizons</span>
+                Discover New <span className="italic font-medium text-[#F29938]">Horizons</span>
               </h2>
 
               {/* Tabs - Original clean horizontal underline tabs */}
@@ -1122,7 +1122,7 @@ const Index = () => {
       </section>
 
       {/* 5. Our Services Grid */}
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-gradient-to-b from-white to-[#fefefe]">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600 mb-2.5">
@@ -1131,7 +1131,7 @@ const Index = () => {
               <span className="h-px w-8 bg-[#C25E00]" />
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181A1F]">
-              Crafted for <span className="italic font-medium text-[#C25E00]">Seamless</span> Expeditions
+              Crafted for <span className="italic font-medium text-[#F29938]">Seamless</span> Expeditions
             </h2>
           </div>
 
