@@ -4,7 +4,7 @@ import SEO from "@/components/SEO";
 
 const ContactPage = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-[#fbf0e9] text-[#202020]">
       <SEO
         title="Contact Us | Stories by Foot | Ladakh & Himalayan Trips Support"
         description="Get in touch with the Stories by Foot team. Contact us for booking enquiries, customized Ladakh tour itineraries, Spiti, Zanskar loops and direct assistance."
@@ -24,7 +24,7 @@ const ContactPage = () => {
         }}
       />
       <Navigation />
-      <main className="pt-16">
+      <main className="flex-grow pb-[48px]">
         <Contact />
       </main>
     </div>
