@@ -286,7 +286,7 @@ const Contact = () => {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="john@example.com"
+                    placeholder="you@example.com"
                     required
                     className="h-[48px] w-full rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
                   />
