@@ -8,16 +8,11 @@ import {
   Clock,
   Send,
   Globe,
-  MessageSquare,
   LifeBuoy,
 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { Link } from "react-router-dom";
 import WhatsAppIcon from "./icons/WhatsAppIcon";
-import { Input } from "./ui/input";
-import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
-import { Label } from "./ui/label";
 import { Popover, PopoverTrigger, PopoverContent } from "./ui/popover";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import {
@@ -256,26 +251,27 @@ const Contact = () => {
                 Send Us a Message
               </h2>
               <p className="mt-1 text-[14px] font-medium leading-[20px] text-[#89898b]">
-                Please fill out the form below to get personalized trip recommendations within 24 hours.
+                Please fill out the form below to contact our travel experts.
               </p>
             </div>
 
-            <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-[20px]">
+            <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-[24px]">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="name"
                     className="mb-2 flex items-center gap-1 text-[14px] font-semibold text-[#202020]"
                   >
-                    <span>Full name</span>
+                    <span>Full Name</span>
                     <span className="font-bold text-[#ff4d00]">*</span>
                   </label>
-                  <Input
+                  <input
                     id="name"
                     name="name"
+                    type="text"
                     placeholder="Enter your full name"
                     required
-                    className="h-[48px] rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] text-[#202020] placeholder:text-[#89898b] focus-visible:border-[#f36812] focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className="h-[48px] w-full rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
                   />
                 </div>
                 <div>
@@ -283,16 +279,16 @@ const Contact = () => {
                     htmlFor="email"
                     className="mb-2 flex items-center gap-1 text-[14px] font-semibold text-[#202020]"
                   >
-                    <span>Email address</span>
+                    <span>Email Address</span>
                     <span className="font-bold text-[#ff4d00]">*</span>
                   </label>
-                  <Input
+                  <input
                     id="email"
                     name="email"
                     type="email"
                     placeholder="john@example.com"
                     required
-                    className="h-[48px] rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] text-[#202020] placeholder:text-[#89898b] focus-visible:border-[#f36812] focus-visible:ring-0 focus-visible:ring-offset-0"
+                    className="h-[48px] w-full rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
                   />
                 </div>
               </div>
@@ -302,7 +298,7 @@ const Contact = () => {
                   htmlFor="phone"
                   className="mb-2 flex items-center gap-1 text-[14px] font-semibold text-[#202020]"
                 >
-                  <span>Phone number</span>
+                  <span>Phone Number</span>
                   <span className="font-bold text-[#ff4d00]">*</span>
                 </label>
                 <div className="flex gap-2.5">
@@ -314,22 +310,21 @@ const Contact = () => {
                     }}
                   >
                     <PopoverTrigger asChild>
-                      <Button
+                      <button
                         type="button"
-                        variant="outline"
-                        className={`flex h-[48px] w-[100px] items-center justify-between rounded-[8px] border-[1.5px] bg-white px-[12px] text-[#202020] hover:bg-white hover:text-[#202020] ${
-                          openCountryPopover ? "border-[#f36812]" : "border-[#e8e8eb]"
+                        className={`flex h-[48px] w-[100px] items-center justify-between gap-2 rounded-[8px] border-[1.5px] bg-white px-[12px] text-left text-[14px] text-[#202020] transition ${
+                          openCountryPopover
+                            ? "border-[#f36812]"
+                            : "border-[#e8e8eb]"
                         }`}
                       >
-                        <span className="text-[14px] font-medium">
-                          {selectedCountry.dial}
-                        </span>
+                        <span className="font-medium">{selectedCountry.dial}</span>
                         <ChevronDown
-                          className={`h-4 w-4 text-[#202020] transition-transform duration-150 ${
+                          className={`h-4 w-4 shrink-0 text-[#202020] transition-transform duration-150 ${
                             openCountryPopover ? "rotate-180" : ""
                           }`}
                         />
-                      </Button>
+                      </button>
                     </PopoverTrigger>
                     <PopoverContent
                       className="w-56 rounded-[12px] border border-[#e8e8eb] bg-white p-0 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
@@ -337,13 +332,13 @@ const Contact = () => {
                     >
                       <div className="p-2">
                         <div className="relative mb-2">
-                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#89898b]" />
+                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#68686A]" />
                           <input
                             type="text"
                             placeholder="Search country..."
                             value={countrySearch}
                             onChange={(e) => setCountrySearch(e.target.value)}
-                            className="w-full rounded-[8px] border border-[#e8e8eb] bg-white py-2 pl-9 pr-3 text-sm text-[#202020] placeholder:text-[#89898b] focus:border-[#f36812] focus:outline-none"
+                            className="w-full rounded-[8px] border border-[#e8e8eb] bg-white py-2 pl-9 pr-3 text-sm text-[#202020] focus:border-[#f36812] focus:outline-none"
                             autoFocus
                           />
                         </div>
@@ -353,10 +348,10 @@ const Contact = () => {
                               key={country.code}
                               type="button"
                               onClick={() => handleCountrySelect(country)}
-                              className="group flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-sm font-medium text-[#202020] transition-colors hover:bg-[#fbf0e9]"
+                              className="group flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-sm font-medium text-[#202020] transition hover:bg-[#fbf0e9]"
                             >
                               <span>{country.name}</span>
-                              <span className="text-[#89898b] group-hover:text-[#e9610c]">
+                              <span className="text-[#89898b]">
                                 {country.dial}
                               </span>
                             </button>
@@ -365,12 +360,13 @@ const Contact = () => {
                       </div>
                     </PopoverContent>
                   </Popover>
-                  <Input
+                  <input
                     id="phone"
                     name="phone"
                     type="tel"
                     placeholder="9876543210"
-                    className="h-[48px] flex-1 rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] text-[#202020] placeholder:text-[#89898b] focus-visible:border-[#f36812] focus-visible:ring-0 focus-visible:ring-offset-0"
+                    required
+                    className="h-[48px] flex-1 rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
                   />
                 </div>
               </div>
@@ -383,12 +379,12 @@ const Contact = () => {
                   <span>Message</span>
                   <span className="font-bold text-[#ff4d00]">*</span>
                 </label>
-                <Textarea
+                <textarea
                   id="message"
                   name="message"
-                  placeholder="Tell us about the dream adventure you're planning"
+                  placeholder="Tell us about the dream adventure you're planning..."
                   required
-                  className="min-h-[140px] w-full resize-y rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[14px] py-[12px] text-[14px] font-normal text-[#202020] placeholder:text-[#89898b] focus-visible:border-[#f36812] focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="min-h-[140px] w-full resize-y rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[14px] py-[12px] text-[14px] font-normal text-[#202020] outline-none transition placeholder:text-[#89898b] focus:border-[#f36812]"
                 />
               </div>
 
@@ -581,17 +577,17 @@ const Contact = () => {
 
           <div className="my-5 border-t border-[#f2f2f2]" />
 
-          <Accordion type="single" collapsible className="grid gap-3 md:grid-cols-2">
+          <Accordion type="single" collapsible className="grid items-start gap-3 md:grid-cols-2">
             {CONTACT_FAQS.map((faq) => (
               <AccordionItem
                 key={faq.id}
                 value={faq.id}
-                className="rounded-[14px] border border-[#e8e8eb] bg-[#fcfbfa] px-4 transition hover:border-[#E9610C]/40"
+                className="rounded-[14px] border border-[#e8e8eb] bg-white px-5"
               >
-                <AccordionTrigger className="py-4 text-left text-[14px] font-semibold text-[#202020] hover:text-[#E9610C] hover:no-underline">
+                <AccordionTrigger className="py-4 text-left text-[15px] font-semibold leading-[22px] text-[#202020] hover:no-underline">
                   {faq.question}
                 </AccordionTrigger>
-                <AccordionContent className="pb-4 text-[13.5px] leading-[22px] text-[#68686A]">
+                <AccordionContent className="pb-4 text-[14px] leading-[22px] text-[#4A4A4D]">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
@@ -604,9 +600,9 @@ const Contact = () => {
           <h2 className="text-[22px] font-bold leading-[30px] text-[#202020] sm:text-[24px] sm:leading-[32px]">
             Need help with an existing booking?
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-[14px] font-medium leading-[20px] text-[#68686A]">
+          <p className="mx-auto mt-2 max-w-2xl text-[14px] font-medium leading-[20px] text-[#68686A]">
             Explore our Help Center for permits, packing lists, refund policies,
-            or raise a support ticket directly.
+            or raise a ticket.
           </p>
           <div className="mt-5 flex flex-col items-center justify-center gap-[12px] sm:flex-row">
             <Link
