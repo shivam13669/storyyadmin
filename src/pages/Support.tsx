@@ -283,7 +283,7 @@ const SupportPage = () => {
             </p>
             <div className="mt-5 flex flex-col items-center justify-center gap-[12px] sm:flex-row">
               <Link
-                to="/support/category/feedback-complaints/subcategory/raise-complaint#submit-ticket-form"
+                to="/support/category/feedback-complaints/subcategory/raise-complaint"
                 className="inline-flex h-[40px] w-full items-center justify-center gap-[8px] rounded-[12px] bg-[#F36812] px-[20px] text-[14px] font-semibold text-white transition hover:bg-[#E9610C] sm:w-auto"
               >
                 <Ticket className="h-4 w-4" />
