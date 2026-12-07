@@ -39,6 +39,7 @@ import {
   CheckCircle2,
   Plus,
   LayoutList,
+  Download,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -66,6 +67,8 @@ const AdminDashboard = () => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
+  const exportCustomersRef = useRef<(() => void) | null>(null);
+  const exportUsersRef = useRef<(() => void) | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
   const [activeNav, setActiveNav] = useState("overview");
   const [customerTab, setCustomerTab] = useState("customer");
@@ -866,11 +869,28 @@ const AdminDashboard = () => {
           ) : activeNav === "customers" ? (
             <div className="space-y-6">
               {/* Header */}
-              <div>
-                <h3 className="text-2xl font-bold text-gray-900">Customers</h3>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage customers and user accounts
-                </p>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-900">
+                    {customerTab === "users" ? "User Management" : "Customer Management"}
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {customerTab === "users"
+                      ? "Manage and view all registered users in your system"
+                      : "Manage customers and user accounts"}
+                  </p>
+                </div>
+                <Button
+                  onClick={() =>
+                    customerTab === "users"
+                      ? exportUsersRef.current?.()
+                      : exportCustomersRef.current?.()
+                  }
+                  className="flex items-center gap-2 w-fit"
+                >
+                  <Download className="w-4 h-4" />
+                  Export List
+                </Button>
               </div>
 
               {/* Tab Navigation (CRM Style) */}
@@ -905,12 +925,12 @@ const AdminDashboard = () => {
               <Tabs value={customerTab} onValueChange={setCustomerTab} className="space-y-6">
                 {/* CUSTOMER TAB */}
                 <TabsContent value="customer">
-                  <CustomerManagementView users={users} onDataChange={loadData} />
+                  <CustomerManagementView users={users} onDataChange={loadData} exportRef={exportCustomersRef} />
                 </TabsContent>
 
                 {/* USER MANAGEMENT TAB */}
                 <TabsContent value="users">
-                  <UserManagementSystemView users={users} onDataChange={loadData} />
+                  <UserManagementSystemView users={users} onDataChange={loadData} exportRef={exportUsersRef} />
                 </TabsContent>
               </Tabs>
             </div>

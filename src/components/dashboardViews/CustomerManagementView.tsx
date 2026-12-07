@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MutableRefObject } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Eye, Download, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar } from "lucide-react";
+import { Eye, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { UserDetailsModal } from "@/components/UserDetailsModal";
 
@@ -35,9 +35,10 @@ interface User {
 interface CustomerManagementViewProps {
   users: User[];
   onDataChange: () => void;
+  exportRef?: MutableRefObject<(() => void) | null>;
 }
 
-export function CustomerManagementView({ users, onDataChange }: CustomerManagementViewProps) {
+export function CustomerManagementView({ users, onDataChange, exportRef }: CustomerManagementViewProps) {
   // Filter out admins - only show customers
   const customersOnly = users.filter((u) => u.role !== "admin");
 
@@ -221,22 +222,12 @@ export function CustomerManagementView({ users, onDataChange }: CustomerManageme
     a.click();
   };
 
+  if (exportRef) {
+    exportRef.current = handleExportList;
+  }
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h3 className="text-2xl font-bold text-gray-900">Customer Management</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            Manage and view all registered customers in your healthcare system
-          </p>
-        </div>
-        <Button onClick={handleExportList} className="flex items-center gap-2">
-          <Download className="w-4 h-4" />
-          Export List
-        </Button>
-      </div>
-
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <Card className="rounded-2xl shadow-md border-0 bg-white">

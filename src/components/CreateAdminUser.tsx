@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Card,
   CardContent,
@@ -18,8 +18,21 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
-import { UserPlus, AlertCircle, CheckCircle } from "lucide-react";
+import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const validatePassword = (password: string) => {
+  const requirements = {
+    length: password.length >= 6,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+  };
+
+  const isValid = Object.values(requirements).every((req) => req);
+  return { isValid, requirements };
+};
 
 interface CreateAdminUserProps {
   onSuccess?: () => void;
@@ -30,6 +43,30 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [adminType, setAdminType] = useState<"system" | "state">("state");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordInputRef = useRef<HTMLInputElement>(null);
+
+  const togglePasswordVisibility = (
+    setter: (value: boolean) => void,
+    currentValue: boolean,
+    inputRef: React.RefObject<HTMLInputElement>
+  ) => {
+    if (inputRef.current) {
+      const cursorPosition = inputRef.current.selectionStart || 0;
+      setter(!currentValue);
+      setTimeout(() => {
+        if (inputRef.current) {
+          inputRef.current.setSelectionRange(cursorPosition, cursorPosition);
+          inputRef.current.focus();
+        }
+      }, 0);
+    } else {
+      setter(!currentValue);
+    }
+  };
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
@@ -48,6 +85,8 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
   );
   const districts: string[] = selectedState?.districts || [];
 
+  const passwordValidation = validatePassword(formData.password);
+
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -63,8 +102,8 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
 
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+    } else if (!passwordValidation.isValid) {
+      newErrors.password = "Password does not meet requirements";
     }
 
     if (!formData.confirmPassword) {
@@ -358,22 +397,82 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
               <Label htmlFor="password" className="text-sm font-medium">
                 Password
               </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter password (min 6 characters)"
-                value={formData.password}
-                onChange={(e) => {
-                  setFormData({ ...formData, password: e.target.value });
-                  if (errors.password) {
-                    setErrors({ ...errors, password: "" });
-                  }
-                }}
-                className={cn(
-                  "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
-                  errors.password ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
-                )}
-              />
+              <div className="relative">
+                <Input
+                  ref={passwordInputRef}
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter password (min 6 characters)"
+                  value={formData.password}
+                  onFocus={() => setIsPasswordFocused(true)}
+                  onBlur={() => setIsPasswordFocused(false)}
+                  onChange={(e) => {
+                    setFormData({ ...formData, password: e.target.value });
+                    if (errors.password) {
+                      setErrors({ ...errors, password: "" });
+                    }
+                  }}
+                  disabled={loading}
+                  className={cn(
+                    "pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
+                    errors.password ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
+                  )}
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    togglePasswordVisibility(setShowPassword, showPassword, passwordInputRef);
+                  }}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  disabled={loading}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+              {formData.password && isPasswordFocused && (
+                <div className="mt-2.5 p-3 bg-gray-50 rounded-lg space-y-1.5">
+                  <p className="text-[13px] font-semibold text-gray-900">Password Requirements:</p>
+                  <div className="space-y-1.5 text-[13px]">
+                    <div className={`flex items-center gap-2 ${passwordValidation.requirements.length ? "text-green-600" : "text-gray-600"}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${passwordValidation.requirements.length ? "bg-green-100" : "bg-gray-200"}`}>
+                        {passwordValidation.requirements.length && <span className="text-[11px] text-green-600 font-bold">✓</span>}
+                      </div>
+                      <span>At least 6 characters</span>
+                    </div>
+                    <div className={`flex items-center gap-2 ${passwordValidation.requirements.uppercase ? "text-green-600" : "text-gray-600"}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${passwordValidation.requirements.uppercase ? "bg-green-100" : "bg-gray-200"}`}>
+                        {passwordValidation.requirements.uppercase && <span className="text-[11px] text-green-600 font-bold">✓</span>}
+                      </div>
+                      <span>At least 1 uppercase letter (A-Z)</span>
+                    </div>
+                    <div className={`flex items-center gap-2 ${passwordValidation.requirements.lowercase ? "text-green-600" : "text-gray-600"}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${passwordValidation.requirements.lowercase ? "bg-green-100" : "bg-gray-200"}`}>
+                        {passwordValidation.requirements.lowercase && <span className="text-[11px] text-green-600 font-bold">✓</span>}
+                      </div>
+                      <span>At least 1 lowercase letter (a-z)</span>
+                    </div>
+                    <div className={`flex items-center gap-2 ${passwordValidation.requirements.number ? "text-green-600" : "text-gray-600"}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${passwordValidation.requirements.number ? "bg-green-100" : "bg-gray-200"}`}>
+                        {passwordValidation.requirements.number && <span className="text-[11px] text-green-600 font-bold">✓</span>}
+                      </div>
+                      <span>At least 1 number (0-9)</span>
+                    </div>
+                    <div className={`flex items-center gap-2 ${passwordValidation.requirements.special ? "text-green-600" : "text-gray-600"}`}>
+                      <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${passwordValidation.requirements.special ? "bg-green-100" : "bg-gray-200"}`}>
+                        {passwordValidation.requirements.special && <span className="text-[11px] text-green-600 font-bold">✓</span>}
+                      </div>
+                      <span>At least 1 special character (!@#$%^&*)</span>
+                    </div>
+                  </div>
+                </div>
+              )}
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                   <AlertCircle className="h-4 w-4" />
@@ -387,22 +486,43 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
               <Label htmlFor="confirmPassword" className="text-sm font-medium">
                 Confirm Password
               </Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm password"
-                value={formData.confirmPassword}
-                onChange={(e) => {
-                  setFormData({ ...formData, confirmPassword: e.target.value });
-                  if (errors.confirmPassword) {
-                    setErrors({ ...errors, confirmPassword: "" });
-                  }
-                }}
-                className={cn(
-                  "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
-                  errors.confirmPassword ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
-                )}
-              />
+              <div className="relative">
+                <Input
+                  ref={confirmPasswordInputRef}
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm password"
+                  value={formData.confirmPassword}
+                  onChange={(e) => {
+                    setFormData({ ...formData, confirmPassword: e.target.value });
+                    if (errors.confirmPassword) {
+                      setErrors({ ...errors, confirmPassword: "" });
+                    }
+                  }}
+                  disabled={loading}
+                  className={cn(
+                    "pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
+                    errors.confirmPassword ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
+                  )}
+                />
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    togglePasswordVisibility(setShowConfirmPassword, showConfirmPassword, confirmPasswordInputRef);
+                  }}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  disabled={loading}
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-5 w-5" />
+                  ) : (
+                    <Eye className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
               {errors.confirmPassword && (
                 <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                   <AlertCircle className="h-4 w-4" />
