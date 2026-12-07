@@ -66,7 +66,7 @@ const Navigation = () => {
 
   const headerBgClass =
     isHome && !scrolled
-      ? "bg-transparent border-b border-transparent"
+      ? "bg-slate-950/95 border-b border-white/10 shadow-lg md:bg-transparent md:border-transparent md:shadow-none"
       : "bg-slate-950/95 md:bg-slate-950/90 md:backdrop-blur-lg border-b border-white/10 shadow-lg";
 
   const isActive = (path: string) =>
