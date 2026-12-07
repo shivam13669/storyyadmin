@@ -136,7 +136,7 @@ const SupportPage = () => {
             </h1>
 
             {/* Centered Search Bar (max-w 936px, h 60px, border-radius 12px) */}
-            <div ref={searchWrapperRef} className="relative mx-auto mt-[40px] max-w-[936px]">
+            <div ref={searchWrapperRef} className="relative mx-auto mt-[40px] max-w-[936px] touch-pan-y transform-gpu">
               <div className="flex h-[60px] items-center rounded-[12px] border border-[#e8e8eb] bg-white px-[24px] py-[8px]">
                 <Search className="h-5 w-5 shrink-0 text-[#68686A]" />
                 <input
@@ -148,7 +148,7 @@ const SupportPage = () => {
                     setIsSearchOpen(true);
                   }}
                   placeholder="Search for booking help, permits, refunds, destinations..."
-                  className="h-[40px] w-full border-0 bg-transparent pl-[12px] text-[16px] leading-[32px] text-[#202020] outline-none placeholder:text-[#8E8E93] sm:text-[18px]"
+                  className="h-[40px] w-full touch-pan-y border-0 bg-transparent pl-[12px] text-[16px] leading-[32px] text-[#202020] outline-none placeholder:text-[#8E8E93] sm:text-[18px]"
                 />
                 {searchQuery && (
                   <button

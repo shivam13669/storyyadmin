@@ -67,13 +67,13 @@ const Navigation = () => {
   const headerBgClass =
     isHome && !scrolled
       ? "bg-transparent border-b border-transparent"
-      : "bg-slate-950/90 backdrop-blur-lg border-b border-white/10 shadow-lg";
+      : "bg-slate-950/95 md:bg-slate-950/90 md:backdrop-blur-lg border-b border-white/10 shadow-lg";
 
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 text-white transition-all duration-300 ${headerBgClass}`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transform-gpu text-white transition-all duration-300 ${headerBgClass}`}>
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="flex items-center justify-between gap-3 h-16">
           {/* Logo */}

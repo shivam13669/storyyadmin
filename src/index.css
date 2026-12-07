@@ -133,7 +133,9 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans overflow-x-hidden;
+    @apply bg-background text-foreground font-sans;
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* Admin Dashboard double scrollbar prevention */
