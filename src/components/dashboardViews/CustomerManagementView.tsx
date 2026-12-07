@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Eye, Download, Filter, Search, Mail, Phone, RotateCcw, Users } from "lucide-react";
+import { Eye, Download, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { UserDetailsModal } from "@/components/UserDetailsModal";
 
@@ -238,86 +238,86 @@ export function CustomerManagementView({ users, onDataChange }: CustomerManageme
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-md rounded-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-blue-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-blue-600">👥</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <Users className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Customer</p>
-                <p className="text-2xl font-bold text-gray-900">{totalCustomers}</p>
+                <div className="text-2xl font-bold text-gray-900">{totalCustomers}</div>
+                <div className="text-sm text-gray-600">Total Customer</div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md rounded-2xl">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-blue-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-blue-600">👨</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-sky-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <UserIcon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Male Customer</p>
-                <p className="text-2xl font-bold text-gray-900">{maleCustomers}</p>
+                <div className="text-2xl font-bold text-gray-900">{maleCustomers}</div>
+                <div className="text-sm text-gray-600">Male Customer</div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md rounded-2xl">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-pink-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-pink-600">👩</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-pink-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <UserCheck className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Female Customer</p>
-                <p className="text-2xl font-bold text-gray-900">{femaleCustomers}</p>
+                <div className="text-2xl font-bold text-gray-900">{femaleCustomers}</div>
+                <div className="text-sm text-gray-600">Female Customer</div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md rounded-2xl">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-purple-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-purple-600">👤</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <UserIcon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Others Customers</p>
-                <p className="text-2xl font-bold text-gray-900">{othersCustomers}</p>
+                <div className="text-2xl font-bold text-gray-900">{othersCustomers}</div>
+                <div className="text-sm text-gray-600">Others Customers</div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md rounded-2xl">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-gray-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-gray-600">🤷</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <HelpCircle className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Not Specified</p>
-                <p className="text-2xl font-bold text-gray-900">{notSpecifiedCustomers}</p>
+                <div className="text-2xl font-bold text-gray-900">{notSpecifiedCustomers}</div>
+                <div className="text-sm text-gray-600">Not Specified</div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-0 shadow-md rounded-2xl">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <div className="bg-orange-100 p-3 rounded-xl">
-                <span className="text-2xl font-bold text-orange-600">📅</span>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                <Calendar className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">This Month</p>
-                <p className="text-2xl font-bold text-gray-900">{thisMonth}</p>
+                <div className="text-2xl font-bold text-gray-900">{thisMonth}</div>
+                <div className="text-sm text-gray-600">This Month</div>
               </div>
             </div>
           </CardContent>

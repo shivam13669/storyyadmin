@@ -30,6 +30,7 @@ import {
   Filter,
   Bell,
   Shield,
+  ShieldAlert,
   User as UserIcon,
   Lock,
   Palette,
@@ -956,44 +957,44 @@ const AdminDashboard = () => {
                 {/* ADMIN MANAGEMENT TAB */}
                 <TabsContent value="management" className="space-y-6">
                   {/* Metrics Cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <Card className="border-0 shadow-md rounded-2xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                    <Card className="rounded-2xl shadow-md border-0 bg-white">
                       <CardContent className="p-6">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-blue-100 p-3 rounded-xl">
-                            <span className="text-2xl font-bold text-blue-600">👥</span>
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                            <Shield className="w-6 h-6" />
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">Total Admins</p>
-                            <p className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin").length}</p>
+                            <div className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin").length}</div>
+                            <div className="text-sm text-gray-600">Total Admins</div>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
 
-                    <Card className="border-0 shadow-md rounded-2xl">
+                    <Card className="rounded-2xl shadow-md border-0 bg-white">
                       <CardContent className="p-6">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-green-100 p-3 rounded-xl">
-                            <span className="text-2xl font-bold text-green-600">✅</span>
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                            <CheckCircle2 className="w-6 h-6" />
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">Active Admins</p>
-                            <p className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin" && !u.isSuspended).length}</p>
+                            <div className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin" && !u.isSuspended).length}</div>
+                            <div className="text-sm text-gray-600">Active Admins</div>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
 
-                    <Card className="border-0 shadow-md rounded-2xl">
+                    <Card className="rounded-2xl shadow-md border-0 bg-white">
                       <CardContent className="p-6">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-orange-100 p-3 rounded-xl">
-                            <span className="text-2xl font-bold text-orange-600">⛔</span>
+                        <div className="flex items-center space-x-4">
+                          <div className="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center text-white shrink-0">
+                            <ShieldAlert className="w-6 h-6" />
                           </div>
                           <div>
-                            <p className="text-sm text-gray-600">Suspended</p>
-                            <p className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin" && u.isSuspended).length}</p>
+                            <div className="text-2xl font-bold text-gray-900">{users.filter(u => u.role === "admin" && u.isSuspended).length}</div>
+                            <div className="text-sm text-gray-600">Suspended</div>
                           </div>
                         </div>
                       </CardContent>

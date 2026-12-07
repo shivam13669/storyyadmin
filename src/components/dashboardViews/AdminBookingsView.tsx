@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Calendar, Users } from "lucide-react";
+import { Calendar, CheckCircle, Clock, CheckCheck } from "lucide-react";
 import { format } from "date-fns";
 
 interface Booking {
@@ -66,36 +66,59 @@ export function AdminBookingsView({ bookings, users }: AdminBookingsViewProps) {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-md rounded-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-900">{bookings.length}</div>
-              <div className="text-sm text-gray-600 mt-1">Total Bookings</div>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center text-white">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{bookings.length}</div>
+                <div className="text-sm text-gray-600">Total Bookings</div>
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-md rounded-2xl">
+
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600">{confirmedCount}</div>
-              <div className="text-sm text-gray-600 mt-1">Confirmed</div>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                <CheckCircle className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{confirmedCount}</div>
+                <div className="text-sm text-gray-600">Confirmed</div>
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-md rounded-2xl">
+
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-yellow-600">{pendingCount}</div>
-              <div className="text-sm text-gray-600 mt-1">Pending</div>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center text-white">
+                <Clock className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{pendingCount}</div>
+                <div className="text-sm text-gray-600">Pending</div>
+              </div>
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-md rounded-2xl">
+
+        <Card className="rounded-2xl shadow-md border-0 bg-white">
           <CardContent className="p-6">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600">{completedCount}</div>
-              <div className="text-sm text-gray-600 mt-1">Completed</div>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center text-white">
+                <CheckCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{completedCount}</div>
+                <div className="text-sm text-gray-600">Completed</div>
+              </div>
             </div>
           </CardContent>
         </Card>
