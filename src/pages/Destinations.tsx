@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import NotFound from "./NotFound";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
 import { buildDestinationSEO, buildListingSEO } from "@/lib/seoShared";
@@ -297,6 +298,10 @@ const DestinationsPage = () => {
   );
 
   const activeSortLabel = SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label ?? "Nearest Departure";
+
+  if (pathDest && !destinations.some((d) => d.slug === pathDest)) {
+    return <NotFound />;
+  }
 
   const renderFilterContent = () => (
     <div>
