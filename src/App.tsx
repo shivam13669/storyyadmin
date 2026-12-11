@@ -21,6 +21,7 @@ import PrivacyPolicyPage from "./pages/PrivacyPolicy";
 import CookiePolicyPage from "./pages/CookiePolicy";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import LehLadakhTourPackagesPage from "./pages/LehLadakhTourPackages";
 import SupportPage from "./pages/Support";
 import SupportDetailPage from "./pages/SupportDetail";
 import NotFound from "./pages/NotFound";
@@ -45,8 +46,10 @@ const AppContent = () => {
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/destinations" element={<DestinationsPage />} />
+          <Route path="/destinations/ladakh" element={<LehLadakhTourPackagesPage />} />
           <Route path="/destinations/:slug" element={<DestinationsPage />} />
           <Route path="/destinations/:slug/:packageSlug" element={<DestinationDetailPage />} />
+          <Route path="/leh-ladakh-tour-packages" element={<LehLadakhTourPackagesPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/support" element={<SupportPage />} />

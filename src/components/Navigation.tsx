@@ -6,7 +6,6 @@ import { CurrencyPicker } from "./CurrencyPicker";
 import { LoginModal } from "./LoginModal";
 import { useCurrency } from "@/context/CurrencyContext";
 import { useAuth } from "@/context/AuthContext";
-import logoImg from "@/assets/photopng.png";
 
 const destinationDropdownItems = [
   { name: "All Destinations", to: "/destinations" },
@@ -79,7 +78,7 @@ const Navigation = () => {
           {/* Logo */}
           <Link to="/" onClick={() => setIsOpen(false)} className="flex shrink-0 items-center gap-2.5 no-underline group">
             <img
-              src={logoImg}
+              src="/logo.png"
               alt="Stories by Foot logo"
               className="h-9 w-auto sm:h-10 flex-shrink-0 object-contain"
             />

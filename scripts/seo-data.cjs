@@ -138,6 +138,22 @@ const staticPagesSEO = {
 <p>Account passwords are encrypted, and personal travel documents are used strictly for trip coordination and verification.</p>
 <p>You may contact us anytime to review, update, or request deletion of your stored account information.</p>`
   },
+  '/leh-ladakh-tour-packages': {
+    title: "Leh Ladakh Tour Packages & Bike Trips 2026 | Stories by Foot",
+    description: "Book Leh Ladakh tour packages & bike trips with Stories by Foot. Explore Nubra, Pangong, Hanle, Umling La & Turtuk starting from ₹18,333.",
+    keywords: "leh ladakh tour packages, ladakh bike trip, leh ladakh packages 2026, umling la bike trip, pangong nubra tour, stories by foot ladakh",
+    body: `<h1>Leh Ladakh Tour Packages &amp; Bike Trips</h1>
+<p>Explore curated Leh Ladakh tour packages and guided Himalayan bike expeditions with Stories by Foot. Ride across Khardung La, Chang La, Nubra Valley, Turtuk, Pangong Tso, Hanle, Tso Moriri, and Umling La with verified stays, backup vehicles, and Inner Line Permits.</p>
+<h2>Popular Ladakh Packages</h2>
+<ul>
+<li><a href="/destinations/ladakh/khardungla-changla-loop">Khardungla Changla Loop (6 Days)</a></li>
+<li><a href="/destinations/ladakh/indias-last-turn">India's Last Turn – Nubra, Turtuk &amp; Pangong (7 Days)</a></li>
+<li><a href="/destinations/ladakh/migla-throne-ride">MigLa Throne Ride – Hanle &amp; MigLa (8 Days)</a></li>
+<li><a href="/destinations/ladakh/ultimate-umlingla">Ultimate UmlingLa – Hanle &amp; Tso Moriri (9 Days)</a></li>
+<li><a href="/destinations/ladakh/trans-himalayan-ride">Trans Himalayan Ride – Jammu to Manali (14 Days)</a></li>
+</ul>
+<p>Read our <a href="/blog/leh-ladakh-bike-trip-guide">Leh Ladakh Bike Trip Guide</a> or <a href="/contact">contact our travel experts</a> to customize your itinerary.</p>`
+  },
   '/cookie-policy': {
     title: "Cookie Policy | Stories by Foot",
     description: "Read our cookie policy to understand how we use cookies and tracking technologies to improve your experience on Stories by Foot.",
