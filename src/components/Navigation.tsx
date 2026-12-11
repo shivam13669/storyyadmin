@@ -217,6 +217,7 @@ const Navigation = () => {
                   <div className="absolute right-0 mt-2 w-48 bg-slate-900 border border-white/15 rounded-xl shadow-2xl py-2 z-[100]">
                     <Link
                       to={isAdmin ? "/admin/dashboard" : "/dashboard"}
+                      state={{ from: `${location.pathname}${location.search}` }}
                       className="flex items-center gap-2 px-4 py-2 text-sm text-white/90 hover:text-white hover:bg-white/10 transition-colors"
                       onClick={() => setIsUserMenuOpen(false)}
                     >
@@ -312,6 +313,7 @@ const Navigation = () => {
                   <div className="space-y-1 pt-1">
                     <Link
                       to={isAdmin ? "/admin/dashboard" : "/dashboard"}
+                      state={{ from: `${location.pathname}${location.search}` }}
                       className="flex items-center gap-2 px-3 py-2 text-white/90 hover:text-white hover:bg-white/10 rounded-lg transition-colors text-sm"
                       onClick={() => setIsOpen(false)}
                     >

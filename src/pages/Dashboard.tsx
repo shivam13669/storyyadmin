@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import NotFound from "./NotFound";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -133,6 +133,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const Dashboard = () => {
   const { user, isAuthenticated, isAdmin, logout, refreshUser, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -318,8 +319,9 @@ const Dashboard = () => {
 
   const handleLogout = () => {
     setIsLoggingOut(true);
+    const returnTo = (location.state as { from?: string } | null)?.from || "/";
     logout();
-    navigate("/", { replace: true });
+    navigate(returnTo, { replace: true });
   };
 
   const handleChangePassword = async (
