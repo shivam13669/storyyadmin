@@ -795,7 +795,7 @@ const LehLadakhTourPackagesPage = () => {
         {/* Hero Video Section (original style, keeping current Ladakh video) */}
         <section className="px-4 pt-4">
           <div
-            className="relative overflow-hidden rounded-3xl"
+            className="relative overflow-hidden rounded-2xl"
             style={{ transform: "translate3d(0, 0, 0)", contain: "paint" }}
           >
             <video
