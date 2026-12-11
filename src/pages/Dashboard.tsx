@@ -137,6 +137,7 @@ const Dashboard = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
   const [activeNav, setActiveNav] = useState("overview");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -316,8 +317,9 @@ const Dashboard = () => {
   const myReviews = testimonials.length;
 
   const handleLogout = () => {
+    setIsLoggingOut(true);
     logout();
-    navigate("/");
+    navigate("/", { replace: true });
   };
 
   const handleChangePassword = async (
@@ -520,16 +522,16 @@ const Dashboard = () => {
 
   // Don't render content until auth is verified
   // Show NotFound if not authenticated or if admin (dashboard is for users only)
-  if (!authLoading && (!isAuthenticated || isAdmin)) {
-    return <NotFound />;
-  }
-
-  if (authLoading) {
+  if (isLoggingOut || authLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
+  }
+
+  if (!isAuthenticated || isAdmin) {
+    return <NotFound />;
   }
 
   return (

@@ -67,6 +67,7 @@ const AdminDashboard = () => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const exportCustomersRef = useRef<(() => void) | null>(null);
   const exportUsersRef = useRef<(() => void) | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
@@ -152,8 +153,9 @@ const AdminDashboard = () => {
   }, [isAdmin]);
 
   const handleLogout = () => {
+    setIsLoggingOut(true);
     logout();
-    navigate("/");
+    navigate("/", { replace: true });
   };
 
   const handleChangePassword = async (
@@ -329,17 +331,17 @@ const AdminDashboard = () => {
     });
 
   // Don't render content until auth is verified
-  // Show NotFound if not authenticated, loading while auth is loading or not admin
-  if (!authLoading && !isAuthenticated) {
-    return <NotFound />;
-  }
-
-  if (authLoading || !isAdmin) {
+  // Show NotFound if not authenticated, loading while auth is loading, logging out, or not admin
+  if (isLoggingOut || authLoading || (!isAdmin && isAuthenticated)) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
+  }
+
+  if (!isAuthenticated) {
+    return <NotFound />;
   }
 
   return (
