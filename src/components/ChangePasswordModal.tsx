@@ -276,6 +276,7 @@ export function ChangePasswordModal({
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirm new password"
                 value={confirmPassword}
+                onFocus={() => setIsNewPasswordFocused(false)}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 disabled={loading}
                 className="focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent transition-all"
