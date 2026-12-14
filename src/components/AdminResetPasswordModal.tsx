@@ -111,7 +111,7 @@ export function AdminResetPasswordModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]" hideCloseButton>
         <DialogHeader>
           <DialogTitle>Reset Password</DialogTitle>
           <DialogDescription>
