@@ -148,6 +148,13 @@ export function AdminResetPasswordModal({
                 onChange={(e) => setNewPassword(e.target.value)}
                 onFocus={() => setIsNewPasswordFocused(true)}
                 onBlur={() => setIsNewPasswordFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Tab" && !e.shiftKey) {
+                    e.preventDefault();
+                    setIsNewPasswordFocused(false);
+                    confirmPasswordInputRef.current?.focus();
+                  }
+                }}
                 disabled={loading}
                 className="pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent transition-all"
               />
