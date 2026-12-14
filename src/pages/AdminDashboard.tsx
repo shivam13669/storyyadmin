@@ -58,20 +58,27 @@ import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
 
-const getNumericCountryCode = (code?: string) => {
+const getNumericCountryCode = (code?: string | null) => {
   if (!code) return "91";
+  const normalized = code.replace(/^\+/, "").toUpperCase();
   const countryCodeMap: Record<string, string> = {
     IN: "91",
     US: "1",
-    UK: "44",
     GB: "44",
+    UK: "44",
     CA: "1",
     AU: "61",
     DE: "49",
     FR: "33",
     JP: "81",
+    SG: "65",
+    AE: "971",
+    NP: "977",
+    BD: "880",
+    PK: "92",
+    SL: "94",
   };
-  return countryCodeMap[code.toUpperCase()] || code;
+  return countryCodeMap[normalized] || normalized;
 };
 
 const AdminDashboard = () => {
