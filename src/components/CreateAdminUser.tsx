@@ -500,8 +500,12 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                   </SelectTrigger>
                   <SelectContent>
                     {!formData.state ? (
-                      <SelectItem value="__select_district">
-                        Select District
+                      <SelectItem
+                        value="__select_district"
+                        disabled
+                        className="data-[disabled]:opacity-100"
+                      >
+                        Select State First
                       </SelectItem>
                     ) : (
                       districts.map((district: string) => (
