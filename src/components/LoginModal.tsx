@@ -979,6 +979,13 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                             onChange={(e) => setSignupPassword(e.target.value)}
                             onFocus={() => setIsPasswordFieldFocused(true)}
                             onBlur={() => setIsPasswordFieldFocused(false)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Tab" && !e.shiftKey) {
+                                e.preventDefault();
+                                setIsPasswordFieldFocused(false);
+                                confirmPasswordInputRef.current?.focus();
+                              }
+                            }}
                             className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
                             required
                           />
@@ -1054,6 +1061,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                             type={showConfirmPassword ? "text" : "password"}
                             placeholder="••••••••"
                             value={confirmPassword}
+                            onFocus={() => setIsPasswordFieldFocused(false)}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             className={`w-full pl-11 pr-12 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 bg-gray-50/50 transition-all ${
                               confirmPassword && !passwordsMatch ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-orange-500'
@@ -1264,6 +1272,13 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                               onChange={(e) => setResetPassword(e.target.value)}
                               onFocus={() => setIsPasswordFieldFocused(true)}
                               onBlur={() => setIsPasswordFieldFocused(false)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Tab" && !e.shiftKey) {
+                                  e.preventDefault();
+                                  setIsPasswordFieldFocused(false);
+                                  confirmResetPasswordInputRef.current?.focus();
+                                }
+                              }}
                               className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
                               required
                             />
@@ -1629,6 +1644,13 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                                 onChange={(e) => setResetPassword(e.target.value)}
                                 onFocus={() => setIsPasswordFieldFocused(true)}
                                 onBlur={() => setIsPasswordFieldFocused(false)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Tab" && !e.shiftKey) {
+                                    e.preventDefault();
+                                    setIsPasswordFieldFocused(false);
+                                    confirmResetPasswordInputRef.current?.focus();
+                                  }
+                                }}
                                 className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
                                 required
                               />
