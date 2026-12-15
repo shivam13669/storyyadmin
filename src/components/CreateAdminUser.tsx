@@ -407,7 +407,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                   type="tel"
                   inputMode="numeric"
                   maxLength={selectedCountry.code === "IN" ? 10 : 15}
-                  placeholder={selectedCountry.code === "IN" ? "Enter 10-digit mobile number" : "Enter mobile number"}
+                  placeholder={selectedCountry.code === "IN" ? "Enter mobile number" : "Enter mobile number"}
                   value={formData.mobile_number}
                   onChange={(e) => {
                     const maxLen = selectedCountry.code === "IN" ? 10 : 15;
