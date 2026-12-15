@@ -25,7 +25,6 @@ export interface AuthUser {
   panCardNumber?: string;
   aadhaarCardNo?: string;
   documents?: string | null;
-  mustChangePassword?: boolean;
 }
 
 interface AuthContextType {
@@ -85,7 +84,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   panCardNumber: (dbUser as any).panCardNumber,
                   aadhaarCardNo: (dbUser as any).aadhaarCardNo,
                   documents: (dbUser as any).documents,
-                  mustChangePassword: Boolean((dbUser as any).mustChangePassword),
                 });
               } else {
                 // User deleted from DB, clear session
@@ -119,7 +117,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 panCardNumber: parsed.panCardNumber,
                 aadhaarCardNo: parsed.aadhaarCardNo,
                 documents: parsed.documents,
-                mustChangePassword: Boolean(parsed.mustChangePassword),
               });
             }
           } catch (parseError) {
@@ -164,7 +161,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         panCardNumber: (apiUser as any).panCardNumber,
         aadhaarCardNo: (apiUser as any).aadhaarCardNo,
         documents: (apiUser as any).documents,
-        mustChangePassword: Boolean((apiUser as any).mustChangePassword),
       };
 
       setUser(authUser);
@@ -205,7 +201,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         panCardNumber: (apiUser as any).panCardNumber,
         aadhaarCardNo: (apiUser as any).aadhaarCardNo,
         documents: (apiUser as any).documents,
-        mustChangePassword: Boolean((apiUser as any).mustChangePassword),
       };
 
       setUser(authUser);
@@ -252,7 +247,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             panCardNumber: (dbUser as any).panCardNumber,
             aadhaarCardNo: (dbUser as any).aadhaarCardNo,
             documents: (dbUser as any).documents,
-            mustChangePassword: Boolean((dbUser as any).mustChangePassword),
           };
           setUser(updatedUser);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));

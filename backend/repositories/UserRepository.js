@@ -176,9 +176,9 @@ export class UserRepository {
   }
 
   /**
-   * Reset user password
+   * Reset user password (admin function)
    */
-  static async resetPassword(id, newPassword, mustChangePassword = false) {
+  static async resetPassword(id, newPassword) {
     const db = getDB();
     const user = await db.getUserById(id);
 
@@ -191,43 +191,7 @@ export class UserRepository {
     }
 
     const hashedPassword = await this.hashPassword(newPassword);
-    await db.updateUser(id, {
-      password: hashedPassword,
-      mustChangePassword: mustChangePassword ? 1 : 0,
-    });
-
-    return true;
-  }
-
-  /**
-   * Force change password after admin reset
-   */
-  static async forceChangePassword(userId, newPassword) {
-    const db = getDB();
-    const user = await db.getUserById(userId);
-
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    if (!user.mustChangePassword) {
-      throw new Error('Password change is not required for this account');
-    }
-
-    if (!newPassword || newPassword.length < 6) {
-      throw new Error('New password must be at least 6 characters');
-    }
-
-    const userWithPassword = await db.getUserByEmail(user.email);
-    if (userWithPassword) {
-      const isSamePassword = await this.verifyPassword(userWithPassword.password, newPassword);
-      if (isSamePassword) {
-        throw new Error('New password must be different from temporary password');
-      }
-    }
-
-    const hashedPassword = await this.hashPassword(newPassword);
-    await db.updateUser(userId, { password: hashedPassword, mustChangePassword: 0 });
+    await db.updateUser(id, { password: hashedPassword });
 
     return true;
   }
@@ -265,7 +229,7 @@ export class UserRepository {
     }
 
     const hashedPassword = await this.hashPassword(newPassword);
-    await db.updateUser(userId, { password: hashedPassword, mustChangePassword: 0 });
+    await db.updateUser(userId, { password: hashedPassword });
 
     return true;
   }

@@ -20,63 +20,6 @@ import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
 import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
-
-const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "IT", name: "Italy", dial: "+39" },
-  { code: "ES", name: "Spain", dial: "+34" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "CN", name: "China", dial: "+86" },
-  { code: "SG", name: "Singapore", dial: "+65" },
-  { code: "MY", name: "Malaysia", dial: "+60" },
-  { code: "TH", name: "Thailand", dial: "+66" },
-  { code: "PH", name: "Philippines", dial: "+63" },
-  { code: "ID", name: "Indonesia", dial: "+62" },
-  { code: "SL", name: "Sri Lanka", dial: "+94" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-];
-
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  IT: { min: 10, max: 10 },
-  ES: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  CN: { min: 11, max: 11 },
-  SG: { min: 8, max: 8 },
-  MY: { min: 9, max: 10 },
-  TH: { min: 9, max: 10 },
-  PH: { min: 10, max: 10 },
-  ID: { min: 9, max: 12 },
-  SL: { min: 9, max: 9 },
-  NP: { min: 10, max: 10 },
-};
-
-const validateInternationalMobile = (mobile: string, countryCode: string): boolean => {
-  const digitCount = mobile.replace(/\D/g, "").length;
-  const requirements = COUNTRY_DIGIT_REQUIREMENTS[countryCode];
-  if (!requirements || digitCount < requirements.min || digitCount > requirements.max) {
-    return false;
-  }
-  try {
-    const phoneNumber = parsePhoneNumberFromString(mobile, countryCode as any);
-    return phoneNumber ? phoneNumber.isValid() : false;
-  } catch {
-    return false;
-  }
-};
 
 const validatePassword = (password: string) => {
   const requirements = {
@@ -127,8 +70,6 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
-    country_code: "IN",
-    mobile_number: "",
     password: "",
     confirmPassword: "",
     state: "",
@@ -159,12 +100,6 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
       newErrors.email = "Invalid email format";
     }
 
-    if (!formData.mobile_number.trim()) {
-      newErrors.mobile_number = "Mobile number is required";
-    } else if (!validateInternationalMobile(formData.mobile_number, formData.country_code)) {
-      newErrors.mobile_number = "Please enter a valid mobile number for the selected country";
-    }
-
     if (!formData.password) {
       newErrors.password = "Password is required";
     } else if (!passwordValidation.isValid) {
@@ -177,12 +112,14 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
       newErrors.confirmPassword = "Passwords do not match";
     }
 
-    if (!formData.state) {
-      newErrors.state = "State is required";
-    }
+    if (adminType === "state") {
+      if (!formData.state) {
+        newErrors.state = "State is required";
+      }
 
-    if (!formData.district) {
-      newErrors.district = "District is required";
+      if (!formData.district) {
+        newErrors.district = "District is required";
+      }
     }
 
     setErrors(newErrors);
@@ -212,14 +149,11 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         body: JSON.stringify({
           full_name: formData.full_name,
           email: formData.email,
-          mobile_number: formData.mobile_number.replace(/\D/g, ""),
-          country_code:
-            COUNTRIES.find((c) => c.code === formData.country_code)?.dial.replace("+", "") || "91",
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           admin_type: adminType,
-          state: formData.state,
-          district: formData.district,
+          state: adminType === "state" ? formData.state : null,
+          district: adminType === "state" ? formData.district : null,
         }),
       });
 
@@ -235,8 +169,6 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         setFormData({
           full_name: "",
           email: "",
-          country_code: "IN",
-          mobile_number: "",
           password: "",
           confirmPassword: "",
           state: "",
@@ -376,138 +308,89 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
               )}
             </div>
 
-            {/* Mobile Number Field */}
-            <div>
-              <Label htmlFor="mobile_number" className="text-sm font-medium">
-                Mobile Number
-              </Label>
-              <div className="flex gap-2">
+            {/* State Field - Only for State Admins */}
+            {adminType === "state" && (
+              <div>
+                <Label htmlFor="state" className="text-sm font-medium">
+                  State
+                </Label>
                 <Select
-                  value={formData.country_code}
+                  value={formData.state}
                   onValueChange={(value) => {
-                    setFormData({ ...formData, country_code: value });
-                    if (errors.mobile_number) {
-                      setErrors({ ...errors, mobile_number: "" });
+                    setFormData({ ...formData, state: value, district: "" });
+                    if (errors.state) {
+                      setErrors({ ...errors, state: "" });
                     }
                   }}
                 >
-                  <SelectTrigger className="w-[125px] shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all">
-                    <SelectValue placeholder="+91" />
+                  <SelectTrigger
+                    className={cn(
+                      "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
+                      errors.state ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
+                    )}
+                  >
+                    <SelectValue placeholder="Select state" />
                   </SelectTrigger>
                   <SelectContent>
-                    {COUNTRIES.map((country) => (
-                      <SelectItem key={country.code} value={country.code}>
-                        {country.code} ({country.dial})
+                    {states.map((state: any) => {
+                      const stateName = state.name || state.state;
+                      return (
+                        <SelectItem key={stateName} value={stateName}>
+                          {stateName}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+                {errors.state && (
+                  <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.state}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* District Field - Only for State Admins */}
+            {adminType === "state" && (
+              <div>
+                <Label htmlFor="district" className="text-sm font-medium">
+                  District
+                </Label>
+                <Select
+                  value={formData.district}
+                  onValueChange={(value) => {
+                    setFormData({ ...formData, district: value });
+                    if (errors.district) {
+                      setErrors({ ...errors, district: "" });
+                    }
+                  }}
+                  disabled={!formData.state}
+                >
+                  <SelectTrigger
+                    className={cn(
+                      "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
+                      errors.district ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
+                    )}
+                  >
+                    <SelectValue placeholder="Select district" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {districts.map((district: string) => (
+                      <SelectItem key={district} value={district}>
+                        {district}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <Input
-                  id="mobile_number"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="Enter mobile number"
-                  value={formData.mobile_number}
-                  onChange={(e) => {
-                    const cleaned = e.target.value.replace(/\D/g, "");
-                    setFormData({ ...formData, mobile_number: cleaned });
-                    if (errors.mobile_number) {
-                      setErrors({ ...errors, mobile_number: "" });
-                    }
-                  }}
-                  className={cn(
-                    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
-                    errors.mobile_number ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
-                  )}
-                />
+                {errors.district && (
+                  <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.district}
+                  </p>
+                )}
               </div>
-              {errors.mobile_number && (
-                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                  <AlertCircle className="h-4 w-4" />
-                  {errors.mobile_number}
-                </p>
-              )}
-            </div>
-
-            {/* State Field */}
-            <div>
-              <Label htmlFor="state" className="text-sm font-medium">
-                State
-              </Label>
-              <Select
-                value={formData.state}
-                onValueChange={(value) => {
-                  setFormData({ ...formData, state: value, district: "" });
-                  if (errors.state) {
-                    setErrors({ ...errors, state: "" });
-                  }
-                }}
-              >
-                <SelectTrigger
-                  className={cn(
-                    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
-                    errors.state ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
-                  )}
-                >
-                  <SelectValue placeholder="Select state" />
-                </SelectTrigger>
-                <SelectContent>
-                  {states.map((state: any) => {
-                    const stateName = state.name || state.state;
-                    return (
-                      <SelectItem key={stateName} value={stateName}>
-                        {stateName}
-                      </SelectItem>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-              {errors.state && (
-                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                  <AlertCircle className="h-4 w-4" />
-                  {errors.state}
-                </p>
-              )}
-            </div>
-
-            {/* District Field */}
-            <div>
-              <Label htmlFor="district" className="text-sm font-medium">
-                District
-              </Label>
-              <Select
-                value={formData.district}
-                onValueChange={(value) => {
-                  setFormData({ ...formData, district: value });
-                  if (errors.district) {
-                    setErrors({ ...errors, district: "" });
-                  }
-                }}
-                disabled={!formData.state}
-              >
-                <SelectTrigger
-                  className={cn(
-                    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent focus-visible:ring-offset-0 transition-all",
-                    errors.district ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
-                  )}
-                >
-                  <SelectValue placeholder="Select district" />
-                </SelectTrigger>
-                <SelectContent>
-                  {districts.map((district: string) => (
-                    <SelectItem key={district} value={district}>
-                      {district}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.district && (
-                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
-                  <AlertCircle className="h-4 w-4" />
-                  {errors.district}
-                </p>
-              )}
-            </div>
+            )}
 
             {/* Password Field */}
             <div>

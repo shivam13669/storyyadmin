@@ -26,7 +26,6 @@ import SupportPage from "./pages/Support";
 import SupportDetailPage from "./pages/SupportDetail";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
-import { ForcePasswordChangeModal } from "./components/ForcePasswordChangeModal";
 
 const queryClient = new QueryClient();
 
@@ -74,7 +73,6 @@ const AppContent = () => {
         </Routes>
       </div>
       {!isDashboard && <Footer />}
-      {isDashboard && <ForcePasswordChangeModal />}
     </div>
   );
 };
