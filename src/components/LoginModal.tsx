@@ -983,7 +983,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                               if (e.key === "Tab" && !e.shiftKey) {
                                 e.preventDefault();
                                 setIsPasswordFieldFocused(false);
-                                confirmPasswordInputRef.current?.focus();
+                                requestAnimationFrame(() => {
+                                  confirmPasswordInputRef.current?.focus();
+                                });
                               }
                             }}
                             className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
@@ -1100,6 +1102,12 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                           type="checkbox"
                           checked={agreeTerms}
                           onChange={(e) => setAgreeTerms(e.target.checked)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              setAgreeTerms((prev) => !prev);
+                            }
+                          }}
                           className="w-4 h-4 rounded border-gray-300 accent-orange-500 cursor-pointer mt-0.5"
                           required
                         />
@@ -1276,7 +1284,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                                 if (e.key === "Tab" && !e.shiftKey) {
                                   e.preventDefault();
                                   setIsPasswordFieldFocused(false);
-                                  confirmResetPasswordInputRef.current?.focus();
+                                  requestAnimationFrame(() => {
+                                    confirmResetPasswordInputRef.current?.focus();
+                                  });
                                 }
                               }}
                               className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
@@ -1648,7 +1658,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                                   if (e.key === "Tab" && !e.shiftKey) {
                                     e.preventDefault();
                                     setIsPasswordFieldFocused(false);
-                                    confirmResetPasswordInputRef.current?.focus();
+                                    requestAnimationFrame(() => {
+                                      confirmResetPasswordInputRef.current?.focus();
+                                    });
                                   }
                                 }}
                                 className="w-full pl-11 pr-12 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-gray-50/50 transition-all"
