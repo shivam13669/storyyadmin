@@ -70,6 +70,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
   const [formData, setFormData] = useState({
     full_name: "",
     email: "",
+    mobile_number: "",
     password: "",
     confirmPassword: "",
     state: "",
@@ -98,6 +99,12 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
       newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Invalid email format";
+    }
+
+    if (!formData.mobile_number.trim()) {
+      newErrors.mobile_number = "Mobile number is required";
+    } else if (!/^\d{10}$/.test(formData.mobile_number.trim())) {
+      newErrors.mobile_number = "Mobile number must be 10 digits";
     }
 
     if (!formData.password) {
@@ -149,6 +156,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         body: JSON.stringify({
           full_name: formData.full_name,
           email: formData.email,
+          mobile_number: formData.mobile_number.trim(),
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           admin_type: adminType,
@@ -169,6 +177,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         setFormData({
           full_name: "",
           email: "",
+          mobile_number: "",
           password: "",
           confirmPassword: "",
           state: "",
@@ -304,6 +313,43 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                 <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
                   <AlertCircle className="h-4 w-4" />
                   {errors.email}
+                </p>
+              )}
+            </div>
+
+            {/* Mobile Number Field */}
+            <div>
+              <Label htmlFor="mobile_number" className="text-sm font-medium">
+                Mobile Number
+              </Label>
+              <div className="flex items-center gap-2">
+                <div className="flex h-10 items-center justify-center rounded-md border border-input bg-gray-50 px-3 text-sm font-medium text-gray-700">
+                  +91
+                </div>
+                <Input
+                  id="mobile_number"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  placeholder="Enter 10-digit mobile number"
+                  value={formData.mobile_number}
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    setFormData({ ...formData, mobile_number: digitsOnly });
+                    if (errors.mobile_number) {
+                      setErrors({ ...errors, mobile_number: "" });
+                    }
+                  }}
+                  className={cn(
+                    "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent transition-all",
+                    errors.mobile_number ? "border-red-500 focus:ring-red-500 focus-visible:ring-red-500" : ""
+                  )}
+                />
+              </div>
+              {errors.mobile_number && (
+                <p className="text-red-500 text-sm mt-1 flex items-center gap-1">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.mobile_number}
                 </p>
               )}
             </div>
