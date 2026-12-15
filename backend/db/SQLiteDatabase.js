@@ -86,7 +86,8 @@ export class SQLiteDatabase extends IDatabase {
           passportIssuingCountry TEXT,
           panCardNumber TEXT,
           aadhaarCardNo TEXT,
-          documents TEXT
+          documents TEXT,
+          mustChangePassword INTEGER NOT NULL DEFAULT 0
         )
       `);
 
@@ -96,12 +97,12 @@ export class SQLiteDatabase extends IDatabase {
       const requiredColumns = [
         'phoneLastChangedAt', 'gender', 'dateOfBirth', 'age', 'nationality', 'maritalStatus',
         'anniversary', 'state', 'district', 'passportNumber', 'passportExpiryDate',
-        'passportIssuingCountry', 'panCardNumber', 'aadhaarCardNo', 'documents'
+        'passportIssuingCountry', 'panCardNumber', 'aadhaarCardNo', 'documents', 'mustChangePassword'
       ];
 
       for (const col of requiredColumns) {
         if (!columnNames.includes(col)) {
-          const columnType = col === 'age' ? 'INTEGER' : 'TEXT';
+          const columnType = col === 'age' ? 'INTEGER' : col === 'mustChangePassword' ? 'INTEGER NOT NULL DEFAULT 0' : 'TEXT';
           this.db.run(`ALTER TABLE users ADD COLUMN ${col} ${columnType}`);
         }
       }
@@ -325,7 +326,7 @@ export class SQLiteDatabase extends IDatabase {
   async getUserById(id) {
     try {
       const result = this.db.exec(
-        `SELECT id, fullName, email, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents FROM users WHERE id = ?`,
+        `SELECT id, fullName, email, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents, mustChangePassword FROM users WHERE id = ?`,
         [id]
       );
 
@@ -343,7 +344,7 @@ export class SQLiteDatabase extends IDatabase {
     try {
       const emailLower = email.toLowerCase();
       const result = this.db.exec(
-        `SELECT id, fullName, email, password, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents FROM users WHERE LOWER(email) = ?`,
+        `SELECT id, fullName, email, password, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents, mustChangePassword FROM users WHERE LOWER(email) = ?`,
         [emailLower]
       );
 
@@ -376,7 +377,8 @@ export class SQLiteDatabase extends IDatabase {
         passportIssuingCountry: row[20],
         panCardNumber: row[21],
         aadhaarCardNo: row[22],
-        documents: row[23]
+        documents: row[23],
+        mustChangePassword: row[24] === 1
       };
     } catch (error) {
       throw new Error(`Failed to get user by email: ${error.message}`);
@@ -386,7 +388,7 @@ export class SQLiteDatabase extends IDatabase {
   async getAllUsers() {
     try {
       const result = this.db.exec(
-        `SELECT id, fullName, email, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents FROM users ORDER BY id`
+        `SELECT id, fullName, email, role, mobileNumber, countryCode, testimonialAllowed, isSuspended, signupDate, phoneLastChangedAt, gender, dateOfBirth, age, nationality, maritalStatus, anniversary, state, district, passportNumber, passportExpiryDate, passportIssuingCountry, panCardNumber, aadhaarCardNo, documents, mustChangePassword FROM users ORDER BY id`
       );
 
       if (!result || result.length === 0) {
@@ -467,7 +469,8 @@ export class SQLiteDatabase extends IDatabase {
       passportIssuingCountry: row[20] || null,
       panCardNumber: row[21] || null,
       aadhaarCardNo: row[22] || null,
-      documents: row[23] || null
+      documents: row[23] || null,
+      mustChangePassword: row[24] === 1
     };
   }
 

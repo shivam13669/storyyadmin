@@ -62,6 +62,7 @@ export interface AuthUser {
   panCardNumber?: string | null;
   aadhaarCardNo?: string | null;
   documents?: string | null;
+  mustChangePassword?: boolean;
 }
 
 export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string }> {
@@ -636,6 +637,41 @@ export async function changeUserPassword(
       throw error;
     }
     throw new Error('Failed to change password');
+  }
+}
+
+export async function forceChangeUserPassword(
+  userId: number,
+  newPassword: string
+): Promise<void> {
+  try {
+    const response = await fetch(`${API_URL}/auth/force-change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'userId': userId.toString(),
+      },
+      body: JSON.stringify({ newPassword }),
+    });
+
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      if (!response.ok) {
+        throw new Error(`Failed to set new password with status ${response.status}`);
+      }
+      throw new Error('Invalid response from server');
+    }
+
+    if (!response.ok) {
+      throw new Error(result.error || 'Failed to set new password');
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Failed to set new password');
   }
 }
 

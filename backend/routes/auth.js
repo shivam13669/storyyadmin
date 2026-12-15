@@ -137,7 +137,8 @@ router.post('/login', async (req, res) => {
         passportIssuingCountry: user.passportIssuingCountry || null,
         panCardNumber: user.panCardNumber || null,
         aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
+        documents: user.documents || null,
+        mustChangePassword: Boolean(user.mustChangePassword)
       }
     });
   } catch (error) {
@@ -456,7 +457,7 @@ router.post('/users/:id/reset-password', async (req, res) => {
     const userId = parseInt(req.params.id);
     const { password } = req.body;
 
-    await UserRepository.resetPassword(userId, password);
+    await UserRepository.resetPassword(userId, password, true);
 
     res.json({ message: 'Password reset' });
   } catch (error) {
@@ -498,6 +499,45 @@ router.post('/change-password', async (req, res) => {
     }
 
     if (error.message.includes('incorrect') || error.message.includes('different')) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
+ * POST /api/auth/force-change-password
+ * Force user to set a new password after admin password reset
+ */
+router.post('/force-change-password', async (req, res) => {
+  try {
+    const userId = req.headers.userid;
+    const { newPassword } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
+    if (!newPassword) {
+      return res.status(400).json({ error: 'New password is required' });
+    }
+
+    await UserRepository.forceChangePassword(parseInt(userId), newPassword);
+
+    res.json({ message: 'Password updated successfully' });
+  } catch (error) {
+    console.error('Force change password error:', error);
+
+    if (error.message.includes('not found')) {
+      return res.status(404).json({ error: error.message });
+    }
+
+    if (
+      error.message.includes('different') ||
+      error.message.includes('at least') ||
+      error.message.includes('not required')
+    ) {
       return res.status(400).json({ error: error.message });
     }
 
@@ -734,8 +774,8 @@ router.post('/reset-password-with-email', async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Reset password
-    await UserRepository.resetPassword(user.id, newPassword);
+    // Reset password (user-initiated via OTP, no forced reset required)
+    await UserRepository.resetPassword(user.id, newPassword, false);
 
     console.log(`✅ Password reset for: ${emailLower}`);
 
@@ -817,7 +857,8 @@ router.post('/google', async (req, res) => {
         passportIssuingCountry: user.passportIssuingCountry || null,
         panCardNumber: user.panCardNumber || null,
         aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
+        documents: user.documents || null,
+        mustChangePassword: Boolean(user.mustChangePassword)
       }
     });
   } catch (error) {

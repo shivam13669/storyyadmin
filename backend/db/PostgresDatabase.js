@@ -42,6 +42,7 @@ export class PostgresDatabase extends IDatabase {
     await this._makeCountryCodeNullable();
     await this._syncCountryCodeWithMobileNumber();
     await this._ensureUsersColumnOrder();
+    await this._ensureMustChangePasswordColumn();
     await this._migrateFromSQLiteIfNeeded();
     await this._cleanupGoogleJunkMobileNumbers();
     await this._initializeAdmin();
@@ -67,7 +68,7 @@ export class PostgresDatabase extends IDatabase {
   }
 
   _normalizeBooleanUpdate(key, value) {
-    if (key === 'testimonialAllowed' || key === 'isSuspended' || key === 'isVisible') {
+    if (key === 'testimonialAllowed' || key === 'isSuspended' || key === 'isVisible' || key === 'mustChangePassword') {
       return this._toBoolean(value);
     }
 
@@ -100,6 +101,7 @@ export class PostgresDatabase extends IDatabase {
       panCardNumber: row.pan_card_number,
       aadhaarCardNo: row.aadhaar_card_no,
       documents: row.documents,
+      mustChangePassword: Boolean(row.must_change_password),
     };
   }
 
@@ -159,7 +161,8 @@ export class PostgresDatabase extends IDatabase {
         passport_issuing_country TEXT,
         pan_card_number TEXT,
         aadhaar_card_no TEXT,
-        documents TEXT
+        documents TEXT,
+        must_change_password BOOLEAN NOT NULL DEFAULT FALSE
       )
     `);
 
@@ -274,6 +277,16 @@ export class PostgresDatabase extends IDatabase {
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_send_history_email_purpose ON otp_send_history(email, purpose)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_attempts_email ON otp_attempts(email)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_blocks_email ON otp_blocks(email)`);
+  }
+
+  async _ensureMustChangePasswordColumn() {
+    try {
+      await this._query(
+        `ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE`
+      );
+    } catch (error) {
+      console.warn(`⚠️ Failed to ensure must_change_password column: ${error.message}`);
+    }
   }
 
   async _makeMobileNumberNullable() {
@@ -608,7 +621,7 @@ export class PostgresDatabase extends IDatabase {
   async getUserById(id) {
     try {
       const result = await this._query(
-        `SELECT id, full_name, email, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents FROM users WHERE id = $1`,
+        `SELECT id, full_name, email, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents, must_change_password FROM users WHERE id = $1`,
         [id]
       );
 
@@ -625,7 +638,7 @@ export class PostgresDatabase extends IDatabase {
   async getUserByEmail(email) {
     try {
       const result = await this._query(
-        `SELECT id, full_name, email, password, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents FROM users WHERE LOWER(email) = $1`,
+        `SELECT id, full_name, email, password, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents, must_change_password FROM users WHERE LOWER(email) = $1`,
         [email.toLowerCase()]
       );
 
@@ -660,6 +673,7 @@ export class PostgresDatabase extends IDatabase {
         panCardNumber: row.pan_card_number,
         aadhaarCardNo: row.aadhaar_card_no,
         documents: row.documents,
+        mustChangePassword: Boolean(row.must_change_password),
       };
     } catch (error) {
       throw new Error(`Failed to get user by email: ${error.message}`);
@@ -669,7 +683,7 @@ export class PostgresDatabase extends IDatabase {
   async getAllUsers() {
     try {
       const result = await this._query(
-        `SELECT id, full_name, email, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents FROM users ORDER BY id`
+        `SELECT id, full_name, email, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district, passport_number, passport_expiry_date, passport_issuing_country, pan_card_number, aadhaar_card_no, documents, must_change_password FROM users ORDER BY id`
       );
 
       return result.rows.map((row) => this._mapUserRow(row));
