@@ -358,10 +358,10 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      className="px-3 py-2.5 border border-gray-200 rounded-lg bg-gray-50/50 hover:bg-gray-100 transition-all flex items-center gap-2 min-w-fit focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex h-10 items-center gap-2 min-w-fit rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                     >
-                      <span className="text-sm font-medium">{selectedCountry.dial}</span>
-                      <ChevronDown className="h-4 w-4 text-gray-400" />
+                      <span>{selectedCountry.dial}</span>
+                      <ChevronDown className="h-4 w-4 text-gray-500" />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50" align="start">
