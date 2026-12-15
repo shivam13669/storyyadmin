@@ -483,12 +483,12 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                 <Select
                   value={formData.district}
                   onValueChange={(value) => {
+                    if (value === "__select_district") return;
                     setFormData({ ...formData, district: value });
                     if (errors.district) {
                       setErrors({ ...errors, district: "" });
                     }
                   }}
-                  disabled={!formData.state}
                 >
                   <SelectTrigger
                     className={cn(
@@ -499,11 +499,21 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                     <SelectValue placeholder="Select district" />
                   </SelectTrigger>
                   <SelectContent>
-                    {districts.map((district: string) => (
-                      <SelectItem key={district} value={district}>
-                        {district}
+                    {!formData.state ? (
+                      <SelectItem
+                        value="__select_district"
+                        disabled
+                        className="data-[disabled]:opacity-100"
+                      >
+                        Select District
                       </SelectItem>
-                    ))}
+                    ) : (
+                      districts.map((district: string) => (
+                        <SelectItem key={district} value={district}>
+                          {district}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
                 {errors.district && (
