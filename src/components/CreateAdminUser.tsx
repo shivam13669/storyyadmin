@@ -16,10 +16,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
-import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff } from "lucide-react";
+import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const COUNTRIES = [
+  { code: "IN", name: "India", dial: "+91" },
+  { code: "US", name: "United States", dial: "+1" },
+  { code: "GB", name: "United Kingdom", dial: "+44" },
+  { code: "CA", name: "Canada", dial: "+1" },
+  { code: "AU", name: "Australia", dial: "+61" },
+  { code: "DE", name: "Germany", dial: "+49" },
+  { code: "FR", name: "France", dial: "+33" },
+  { code: "SG", name: "Singapore", dial: "+65" },
+  { code: "AE", name: "UAE", dial: "+971" },
+  { code: "JP", name: "Japan", dial: "+81" },
+  { code: "NP", name: "Nepal", dial: "+977" },
+  { code: "BD", name: "Bangladesh", dial: "+880" },
+  { code: "PK", name: "Pakistan", dial: "+92" },
+  { code: "SL", name: "Sri Lanka", dial: "+94" },
+];
 
 const validatePassword = (password: string) => {
   const requirements = {
@@ -43,6 +61,9 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [adminType, setAdminType] = useState<"system" | "state">("state");
+  const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [openCountryPopover, setOpenCountryPopover] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
@@ -103,8 +124,10 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
 
     if (!formData.mobile_number.trim()) {
       newErrors.mobile_number = "Mobile number is required";
-    } else if (!/^\d{10}$/.test(formData.mobile_number.trim())) {
+    } else if (selectedCountry.code === "IN" && !/^\d{10}$/.test(formData.mobile_number.trim())) {
       newErrors.mobile_number = "Mobile number must be 10 digits";
+    } else if (!/^\d{7,15}$/.test(formData.mobile_number.trim())) {
+      newErrors.mobile_number = "Please enter a valid mobile number";
     }
 
     if (!formData.password) {
@@ -156,6 +179,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         body: JSON.stringify({
           full_name: formData.full_name,
           email: formData.email,
+          country_code: selectedCountry.code,
           mobile_number: formData.mobile_number.trim(),
           password: formData.password,
           confirmPassword: formData.confirmPassword,
@@ -183,6 +207,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
           state: "",
           district: "",
         });
+        setSelectedCountry(COUNTRIES[0]);
         setErrors({});
 
         toast({
@@ -323,18 +348,71 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                 Mobile Number
               </Label>
               <div className="flex items-center gap-2">
-                <div className="flex h-10 items-center justify-center rounded-md border border-input bg-gray-50 px-3 text-sm font-medium text-gray-700">
-                  +91
-                </div>
+                <Popover
+                  open={openCountryPopover}
+                  onOpenChange={(open) => {
+                    setOpenCountryPopover(open);
+                    if (!open) setCountrySearch("");
+                  }}
+                >
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex h-10 w-[96px] shrink-0 items-center justify-between border border-input bg-white px-3 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                      <span>{selectedCountry.dial}</span>
+                      <ChevronDown className="h-4 w-4 text-gray-500" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50" align="start">
+                    <div className="p-2">
+                      <div className="relative mb-2">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <input
+                          type="text"
+                          placeholder="Search country..."
+                          value={countrySearch}
+                          onChange={(e) => setCountrySearch(e.target.value)}
+                          className="w-full pl-9 pr-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          autoFocus
+                        />
+                      </div>
+                      <div className="max-h-56 overflow-y-auto scrollbar-hide">
+                        {COUNTRIES.filter(
+                          (c) =>
+                            c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
+                            c.dial.includes(countrySearch) ||
+                            c.code.toLowerCase().includes(countrySearch.toLowerCase())
+                        ).map((country) => (
+                          <button
+                            key={country.code}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCountry(country);
+                              setOpenCountryPopover(false);
+                              setCountrySearch("");
+                            }}
+                            className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
+                          >
+                            <span>{country.name}</span>
+                            <span className="text-gray-500">{country.dial}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
                 <Input
                   id="mobile_number"
                   type="tel"
                   inputMode="numeric"
-                  maxLength={10}
-                  placeholder="Enter 10-digit mobile number"
+                  maxLength={selectedCountry.code === "IN" ? 10 : 15}
+                  placeholder={selectedCountry.code === "IN" ? "Enter 10-digit mobile number" : "Enter mobile number"}
                   value={formData.mobile_number}
                   onChange={(e) => {
-                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    const maxLen = selectedCountry.code === "IN" ? 10 : 15;
+                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, maxLen);
                     setFormData({ ...formData, mobile_number: digitsOnly });
                     if (errors.mobile_number) {
                       setErrors({ ...errors, mobile_number: "" });
