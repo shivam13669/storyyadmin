@@ -1726,6 +1726,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                               type={showConfirmResetPassword ? "text" : "password"}
                                 placeholder="••••••••"
                                 value={confirmResetPassword}
+                                onFocus={() => setIsPasswordFieldFocused(false)}
                                 onChange={(e) => setConfirmResetPassword(e.target.value)}
                                 className={`w-full pl-11 pr-12 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 bg-gray-50/50 transition-all ${
                                   confirmResetPassword && resetPassword !== confirmResetPassword ? 'border-red-400 focus:border-red-500' : 'border-gray-200 focus:border-orange-500'
