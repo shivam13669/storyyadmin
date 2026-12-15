@@ -74,7 +74,7 @@ const AppContent = () => {
         </Routes>
       </div>
       {!isDashboard && <Footer />}
-      <ForcePasswordChangeModal />
+      {isDashboard && <ForcePasswordChangeModal />}
     </div>
   );
 };

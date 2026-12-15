@@ -66,6 +66,7 @@ router.post('/create-admin', async (req, res) => {
       full_name,
       email,
       mobile_number,
+      country_code,
       password,
       admin_type,
       state,
@@ -87,7 +88,7 @@ router.post('/create-admin', async (req, res) => {
       email: email.toLowerCase(),
       password,
       mobileNumber: mobile_number || '0000000000',
-      countryCode: '91',
+      countryCode: country_code || '91',
       role: 'admin',
       testimonialAllowed: 1,
       isSuspended: 0
