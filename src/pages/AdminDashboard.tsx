@@ -1491,7 +1491,7 @@ const AdminDashboard = () => {
                 </TabsContent>
 
                 {/* Notifications Tab */}
-                <TabsContent value="notifications" className="spacae-y-6">
+                <TabsContent value="notifications" className="space-y-6">
                   <Card className="border-0 shadow-md rounded-2xl bg-white">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2 text-lg">
