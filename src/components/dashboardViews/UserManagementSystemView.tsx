@@ -1,6 +1,3 @@
-//user management
-
-
 import { useState, useEffect, type MutableRefObject } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -536,32 +533,34 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
                 </tbody>
               </table>
             </div>
-            <div className="px-6 py-4 min-h-[68px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-600">
                 Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} users
               </p>
-              <div className="flex items-center gap-5 text-sm font-medium">
-                <button
-                  type="button"
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={safePage === 1}
-                  className="inline-flex items-center gap-1 text-gray-700 hover:text-gray-950 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-1"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  <span>Previous</span>
-                </button>
-                <span className="text-sm font-medium text-gray-600">
+                  Previous
+                </Button>
+                <span className="text-sm font-medium text-gray-700 px-2">
                   Page {safePage} of {totalPages}
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={safePage === totalPages}
-                  className="inline-flex items-center gap-1 text-gray-700 hover:text-gray-950 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-1"
                 >
-                  <span>Next</span>
+                  Next
                   <ChevronRight className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
           </>
