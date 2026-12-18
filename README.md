@@ -74,14 +74,17 @@ storyyadmin/
 │   ├── index.ts                      # Express app handler
 │   └── region.ts                     # User region detection endpoint
 ├── backend/
-│   ├── db/                           # Database abstraction (SQLite / PostgreSQL + schema)
-│   ├── middleware/                   # Auth & request middleware
-│   └── routes/                       # Express route handlers
-│       ├── admin.js
-│       ├── auth.js
-│       ├── bookings.js
-│       ├── coupons.js
-│       └── testimonials.js
+│   ├── db/                           # Database abstraction (SQLite / PostgreSQL)
+│   ├── repositories/                 # Data access repositories (User, Booking, Coupon, Testimonial)
+│   ├── routes/                       # Express route handlers
+│   │   ├── admin.js
+│   │   ├── auth.js
+│   │   ├── bookings.js
+│   │   ├── coupons.js
+│   │   └── testimonials.js
+│   ├── services/                     # Backend services (emailService.js)
+│   ├── utils/                        # Backend helpers (otpUtils.js)
+│   └── db.js                         # Database initialization & connection
 ├── public/                           # Static assets (images, favicons, robots/sitemap output)
 ├── scripts/                          # Build-time SEO & prerender scripts
 │   ├── generate-sitemap.cjs          # Generates XML sitemap
@@ -89,6 +92,7 @@ storyyadmin/
 │   ├── seo-data.cjs                  # Route SEO metadata definitions
 │   └── indexnow.cjs                  # IndexNow search engine ping script
 ├── src/
+│   ├── assets/                       # Local media & graphic assets
 │   ├── components/                   # Reusable UI, navigation, modals & dashboard views
 │   │   ├── booking/                  # Booking flow components
 │   │   ├── dashboardViews/           # Admin & user dashboard views
@@ -99,14 +103,26 @@ storyyadmin/
 │   ├── hooks/                        # Custom React hooks
 │   ├── lib/                          # API client, SEO helpers, currency & blog utilities
 │   ├── pages/                        # Route-level page components
+│   ├── styles/                       # Additional stylesheet modules
+│   ├── utils/                        # Frontend utility functions
+│   ├── App.css                       # App-level styles
 │   ├── App.tsx                       # Router & app shell
 │   ├── main.tsx                      # React entry point
-│   └── index.css                     # Global Tailwind styles
+│   ├── index.css                     # Global Tailwind styles
+│   └── vite-env.d.ts                 # Vite TypeScript declarations
+├── .env.example                      # Environment variable template
+├── components.json                   # shadcn/ui configuration
+├── Dockerfile                        # Container build configuration
+├── eslint.config.js                  # ESLint configuration
 ├── index.html                        # Vite HTML entry point
 ├── package.json                      # Dependencies & npm/pnpm scripts
+├── postcss.config.js                 # PostCSS configuration
 ├── server.js                         # Local Express API server
 ├── tailwind.config.ts                # Tailwind configuration
-├── tsconfig.json                     # TypeScript configuration
+├── tsconfig.app.json                 # App TypeScript configuration
+├── tsconfig.json                     # Root TypeScript configuration
+├── tsconfig.node.json                # Node/Vite TypeScript configuration
+├── vercel.json                       # Vercel routing & deployment config
 └── vite.config.ts                    # Vite configuration
 ```
 
