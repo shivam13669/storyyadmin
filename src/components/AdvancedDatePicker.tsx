@@ -128,6 +128,10 @@ export const AdvancedDatePicker = ({
     for (let i = 1; i <= daysInMonth; i++) {
       days.push(i);
     }
+    // Pad to 6 rows (42 cells) so calendar height stays fixed across all months
+    while (days.length < 42) {
+      days.push(null);
+    }
     return days;
   };
 
