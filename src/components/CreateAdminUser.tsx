@@ -361,27 +361,39 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                           autoFocus
                         />
                       </div>
-                      <div className="max-h-56 overflow-y-auto pr-1">
-                        {COUNTRIES.filter(
-                          (c) =>
-                            c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
-                            c.dial.includes(countrySearch) ||
-                            c.code.toLowerCase().includes(countrySearch.toLowerCase())
-                        ).map((country) => (
-                          <button
-                            key={country.code}
-                            type="button"
-                            onClick={() => {
-                              setSelectedCountry(country);
-                              setOpenCountryPopover(false);
-                              setCountrySearch("");
-                            }}
-                            className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
-                          >
-                            <span>{country.name}</span>
-                            <span className="text-gray-500">{country.dial}</span>
-                          </button>
-                        ))}
+                      <div
+                        className="max-h-56 overflow-y-auto pr-1"
+                        onWheel={(e) => e.stopPropagation()}
+                      >
+                        {(() => {
+                          const filtered = COUNTRIES.filter(
+                            (c) =>
+                              c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
+                              c.dial.includes(countrySearch) ||
+                              c.code.toLowerCase().includes(countrySearch.toLowerCase())
+                          );
+                          return filtered.length > 0 ? (
+                            filtered.map((country) => (
+                              <button
+                                key={country.code}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCountry(country);
+                                  setOpenCountryPopover(false);
+                                  setCountrySearch("");
+                                }}
+                                className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
+                              >
+                                <span>{country.name}</span>
+                                <span className="text-gray-500">{country.dial}</span>
+                              </button>
+                            ))
+                          ) : (
+                            <div className="px-3 py-6 text-sm text-gray-500 text-center">
+                              No countries found
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   </PopoverContent>

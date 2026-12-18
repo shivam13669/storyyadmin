@@ -1362,30 +1362,42 @@ const AdminDashboard = () => {
                                           autoFocus
                                         />
                                       </div>
-                                      <div className="max-h-56 overflow-y-auto pr-1">
-                                        {ADMIN_COUNTRIES.filter((c) =>
-                                          `${c.name} ${c.code} ${c.dial}`
-                                            .toLowerCase()
-                                            .includes(mobileCountrySearch.toLowerCase())
-                                        ).map((country) => (
-                                          <button
-                                            key={country.code}
-                                            type="button"
-                                            onClick={() => {
-                                              setSelectedMobileCountry(country);
-                                              setOpenMobileCountryPopover(false);
-                                              setMobileCountrySearch("");
-                                            }}
-                                            className={`w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between ${
-                                              selectedMobileCountry.code === country.code
-                                                ? "bg-blue-50 font-semibold text-blue-700"
-                                                : ""
-                                            }`}
-                                          >
-                                            <span>{country.name}</span>
-                                            <span className="text-gray-500">{country.dial}</span>
-                                          </button>
-                                        ))}
+                                      <div
+                                        className="max-h-56 overflow-y-auto pr-1"
+                                        onWheel={(e) => e.stopPropagation()}
+                                      >
+                                        {(() => {
+                                          const filtered = ADMIN_COUNTRIES.filter((c) =>
+                                            `${c.name} ${c.code} ${c.dial}`
+                                              .toLowerCase()
+                                              .includes(mobileCountrySearch.toLowerCase())
+                                          );
+                                          return filtered.length > 0 ? (
+                                            filtered.map((country) => (
+                                              <button
+                                                key={country.code}
+                                                type="button"
+                                                onClick={() => {
+                                                  setSelectedMobileCountry(country);
+                                                  setOpenMobileCountryPopover(false);
+                                                  setMobileCountrySearch("");
+                                                }}
+                                                className={`w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between ${
+                                                  selectedMobileCountry.code === country.code
+                                                    ? "bg-blue-50 font-semibold text-blue-700"
+                                                    : ""
+                                                }`}
+                                              >
+                                                <span>{country.name}</span>
+                                                <span className="text-gray-500">{country.dial}</span>
+                                              </button>
+                                            ))
+                                          ) : (
+                                            <div className="px-3 py-6 text-sm text-gray-500 text-center">
+                                              No countries found
+                                            </div>
+                                          );
+                                        })()}
                                       </div>
                                     </div>
                                   </PopoverContent>
