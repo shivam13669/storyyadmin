@@ -40,10 +40,11 @@ import {
   Plus,
   LayoutList,
   Download,
+  Edit2,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { getAllUsers as getAllUsersFromAPI, getAllBookings, getAllTestimonials, Booking, Testimonial } from "@/lib/api";
+import { getAllUsers as getAllUsersFromAPI, getAllBookings, getAllTestimonials, updateUser, Booking, Testimonial } from "@/lib/api";
 import type { User } from "@/lib/db";
 import { Coupon } from "@/utils/couponUtils";
 import { format } from "date-fns";
@@ -57,6 +58,40 @@ import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPMana
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
+
+const ADMIN_COUNTRIES = [
+  { code: "IN", name: "India", dial: "+91" },
+  { code: "US", name: "United States", dial: "+1" },
+  { code: "GB", name: "United Kingdom", dial: "+44" },
+  { code: "CA", name: "Canada", dial: "+1" },
+  { code: "AU", name: "Australia", dial: "+61" },
+  { code: "DE", name: "Germany", dial: "+49" },
+  { code: "FR", name: "France", dial: "+33" },
+  { code: "SG", name: "Singapore", dial: "+65" },
+  { code: "AE", name: "UAE", dial: "+971" },
+  { code: "JP", name: "Japan", dial: "+81" },
+  { code: "NP", name: "Nepal", dial: "+977" },
+  { code: "BD", name: "Bangladesh", dial: "+880" },
+  { code: "PK", name: "Pakistan", dial: "+92" },
+  { code: "SL", name: "Sri Lanka", dial: "+94" },
+];
+
+const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
+  IN: { min: 10, max: 10 },
+  US: { min: 10, max: 10 },
+  GB: { min: 10, max: 11 },
+  CA: { min: 10, max: 10 },
+  AU: { min: 9, max: 9 },
+  DE: { min: 10, max: 11 },
+  FR: { min: 9, max: 9 },
+  SG: { min: 8, max: 8 },
+  AE: { min: 9, max: 9 },
+  JP: { min: 10, max: 11 },
+  NP: { min: 10, max: 10 },
+  BD: { min: 10, max: 10 },
+  PK: { min: 10, max: 10 },
+  SL: { min: 9, max: 9 },
+};
 
 const getNumericCountryCode = (code?: string | null) => {
   if (!code) return "91";
@@ -82,7 +117,7 @@ const getNumericCountryCode = (code?: string | null) => {
 };
 
 const AdminDashboard = () => {
-  const { user, isAuthenticated, isAdmin, logout, isLoading: authLoading } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout, refreshUser, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
@@ -106,6 +141,12 @@ const AdminDashboard = () => {
   const [adminStatusFilter, setAdminStatusFilter] = useState<"all" | "active" | "suspended">("all");
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState("security");
+  const [isEditingMobile, setIsEditingMobile] = useState(false);
+  const [mobileInput, setMobileInput] = useState("");
+  const [selectedMobileCountry, setSelectedMobileCountry] = useState(ADMIN_COUNTRIES[0]);
+  const [openMobileCountryPopover, setOpenMobileCountryPopover] = useState(false);
+  const [mobileCountrySearch, setMobileCountrySearch] = useState("");
+  const [isSavingMobile, setIsSavingMobile] = useState(false);
   const [emailNotifs, setEmailNotifs] = useState(true);
   const [bookingNotifs, setBookingNotifs] = useState(true);
   const [reviewNotifs, setReviewNotifs] = useState(true);
@@ -195,6 +236,68 @@ const AdminDashboard = () => {
       throw new Error("User not authenticated");
     }
     await changeUserPassword(user.id, oldPassword, newPassword);
+  };
+
+  const openMobileEditor = () => {
+    const currentCode = (user?.countryCode || "IN").replace(/^\+/, "").toUpperCase();
+    const matchedCountry =
+      ADMIN_COUNTRIES.find((c) => c.code === currentCode || c.dial === `+${currentCode}`) ||
+      ADMIN_COUNTRIES[0];
+    setSelectedMobileCountry(matchedCountry);
+    const currentMobile = user?.mobileNumber || "";
+    const cleanMobile =
+      currentMobile && !currentMobile.startsWith("GOOGLE_") && currentMobile !== "0000000000"
+        ? currentMobile
+        : "";
+    setMobileInput(cleanMobile);
+    setMobileCountrySearch("");
+    setIsEditingMobile(true);
+  };
+
+  const handleSaveMobile = async () => {
+    if (!user?.id) {
+      toast({ title: "Error", description: "User not authenticated", variant: "destructive" });
+      return;
+    }
+
+    const trimmed = mobileInput.trim();
+    if (!trimmed) {
+      toast({ title: "Error", description: "Please enter your mobile number", variant: "destructive" });
+      return;
+    }
+
+    const req = COUNTRY_DIGIT_REQUIREMENTS[selectedMobileCountry.code] || { min: 7, max: 15 };
+    if (trimmed.length < req.min || trimmed.length > req.max) {
+      toast({
+        title: "Error",
+        description:
+          req.min === req.max
+            ? `Mobile number must be ${req.min} digits for ${selectedMobileCountry.name}`
+            : `Mobile number must be between ${req.min} and ${req.max} digits`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSavingMobile(true);
+    try {
+      await updateUser(user.id, {
+        mobileNumber: trimmed,
+        countryCode: selectedMobileCountry.code,
+      });
+      await refreshUser();
+      await loadData();
+      toast({ title: "Success", description: "Mobile number updated successfully" });
+      setIsEditingMobile(false);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update mobile number",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingMobile(false);
+    }
   };
 
   // Close menus when clicking outside
@@ -1249,10 +1352,122 @@ const AdminDashboard = () => {
                           <p className="text-base font-semibold text-gray-900 mt-1">{user?.email || "—"}</p>
                         </div>
                         <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
-                          <p className="text-xs text-gray-500 font-medium">Phone Number</p>
-                          <p className="text-base font-semibold text-gray-900 mt-1">
-                            +{getNumericCountryCode(user?.countryCode)} {user?.mobileNumber || "—"}
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs text-gray-500 font-medium">Mobile Number</p>
+                            {!isEditingMobile && (
+                              <button
+                                type="button"
+                                onClick={openMobileEditor}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700"
+                              >
+                                <Edit2 className="h-3.5 w-3.5" />
+                                Edit
+                              </button>
+                            )}
+                          </div>
+                          {!isEditingMobile ? (
+                            <p className="text-base font-semibold text-gray-900 mt-1">
+                              +{getNumericCountryCode(user?.countryCode)} {user?.mobileNumber || "—"}
+                            </p>
+                          ) : (
+                            <div className="mt-2 space-y-3">
+                              <div className="flex items-center gap-2">
+                                <Popover
+                                  open={openMobileCountryPopover}
+                                  onOpenChange={(open) => {
+                                    setOpenMobileCountryPopover(open);
+                                    if (!open) setMobileCountrySearch("");
+                                  }}
+                                >
+                                  <PopoverTrigger asChild>
+                                    <button
+                                      type="button"
+                                      className="flex h-10 items-center gap-1.5 min-w-fit rounded-md border border-input bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    >
+                                      <span>{selectedMobileCountry.dial}</span>
+                                      <ChevronDown className="h-4 w-4 text-gray-500" />
+                                    </button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50" align="start">
+                                    <div className="p-2">
+                                      <div className="relative mb-2">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                        <input
+                                          type="text"
+                                          placeholder="Search country..."
+                                          value={mobileCountrySearch}
+                                          onChange={(e) => setMobileCountrySearch(e.target.value)}
+                                          className="w-full pl-9 pr-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                          autoFocus
+                                        />
+                                      </div>
+                                      <div className="max-h-56 overflow-y-auto scrollbar-hide">
+                                        {ADMIN_COUNTRIES.filter((c) =>
+                                          `${c.name} ${c.code} ${c.dial}`
+                                            .toLowerCase()
+                                            .includes(mobileCountrySearch.toLowerCase())
+                                        ).map((country) => (
+                                          <button
+                                            key={country.code}
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedMobileCountry(country);
+                                              setOpenMobileCountryPopover(false);
+                                              setMobileCountrySearch("");
+                                            }}
+                                            className={`w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between ${
+                                              selectedMobileCountry.code === country.code
+                                                ? "bg-blue-50 font-semibold text-blue-700"
+                                                : ""
+                                            }`}
+                                          >
+                                            <span>{country.name}</span>
+                                            <span className="text-gray-500">{country.dial}</span>
+                                          </button>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </PopoverContent>
+                                </Popover>
+
+                                <Input
+                                  type="tel"
+                                  inputMode="numeric"
+                                  value={mobileInput}
+                                  onChange={(e) => {
+                                    const maxDigits =
+                                      COUNTRY_DIGIT_REQUIREMENTS[selectedMobileCountry.code]?.max || 15;
+                                    const digitsOnly = e.target.value
+                                      .replace(/\D/g, "")
+                                      .slice(0, maxDigits);
+                                    setMobileInput(digitsOnly);
+                                  }}
+                                  placeholder="Enter mobile number"
+                                  className="flex-1 bg-white"
+                                />
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  onClick={handleSaveMobile}
+                                  disabled={isSavingMobile}
+                                >
+                                  {isSavingMobile ? "Saving..." : "Save"}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setIsEditingMobile(false)}
+                                  disabled={isSavingMobile}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                         <div className="p-4 border border-gray-100 rounded-xl bg-gray-50/50">
                           <p className="text-xs text-gray-500 font-medium">Role & Permissions</p>
