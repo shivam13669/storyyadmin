@@ -284,6 +284,7 @@ const Contact = () => {
                   <CountryCodeSelect
                     value={selectedCountry}
                     onChange={handleCountrySelect}
+                    triggerClassName="h-[48px] w-[100px] justify-between rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] text-[#202020] focus:ring-0 focus:border-[#f36812]"
                   />
                   <input
                     id="phone"

@@ -178,6 +178,7 @@ const GuestDetailsStep = ({
                   <CountryCodeSelect
                     value={selectedCountry}
                     onChange={handleCountrySelect}
+                    triggerClassName="h-11 rounded-lg border-gray-300"
                   />
 
                   <Input
