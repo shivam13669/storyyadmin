@@ -9,6 +9,7 @@ import { BookingFormData, GuestData } from "@/pages/BookingPage";
 import { DestinationPackage } from "@/data/destinations";
 import AddGuestModal from "./AddGuestModal";
 import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 interface GuestDetailsStepProps {
   formData: BookingFormData;
@@ -174,54 +175,11 @@ const GuestDetailsStep = ({
                   Mobile Number <span className="text-red-500">*</span>
                 </label>
                 <div className="flex gap-2">
-                  <Popover open={openCountryPopover} onOpenChange={(open) => {
-                    setOpenCountryPopover(open);
-                    if (!open) setCountrySearch("");
-                  }}>
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        className="px-3 py-3 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-all flex items-center gap-2 min-w-fit h-11 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <span className="font-semibold text-gray-900">{selectedCountry.dial}</span>
-                        <ChevronDown className="h-4 w-4 text-gray-600" />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-64 p-0" align="start">
-                      <div className="flex flex-col max-h-96">
-                        <div className="sticky top-0 z-10 p-3 border-b border-gray-200 bg-white">
-                          <div className="relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                            <input
-                              type="text"
-                              placeholder="Search country..."
-                              value={countrySearch}
-                              onChange={(e) => setCountrySearch(e.target.value)}
-                              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white"
-                              autoFocus
-                            />
-                          </div>
-                        </div>
-                        <div className="overflow-y-auto">
-                          {filteredCountries.map((country) => (
-                            <button
-                              key={country.code}
-                              type="button"
-                              onClick={() => handleCountrySelect(country)}
-                              className={`w-full text-left px-4 py-3 text-sm hover:bg-blue-50 transition-colors flex items-center justify-between border-b border-gray-100 last:border-0 ${
-                                selectedCountry.code === country.code
-                                  ? "bg-blue-50 font-semibold text-blue-600"
-                                  : "text-gray-700"
-                              }`}
-                            >
-                              <span>{country.name}</span>
-                              <span className="font-medium text-gray-600">{country.dial}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
+                  <CountryCodeSelect
+                    value={selectedCountry}
+                    onChange={handleCountrySelect}
+                    triggerClassName="h-11 rounded-lg border-gray-300"
+                  />
 
                   <Input
                     type="tel"

@@ -24,6 +24,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { FormEvent, useState, useEffect } from "react";
 import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
 const EMAILJS_SERVICE_ID = "storiesbyfoot";
@@ -280,64 +281,11 @@ const Contact = () => {
                   <span className="font-bold text-[#ff4d00]">*</span>
                 </label>
                 <div className="flex gap-2.5">
-                  <Popover
-                    open={openCountryPopover}
-                    onOpenChange={(open) => {
-                      setOpenCountryPopover(open);
-                      if (!open) setCountrySearch("");
-                    }}
-                  >
-                    <PopoverTrigger asChild>
-                      <button
-                        type="button"
-                        className={`flex h-[48px] w-[100px] items-center justify-between gap-2 rounded-[8px] border-[1.5px] bg-white px-[12px] text-left text-[14px] text-[#202020] transition ${
-                          openCountryPopover
-                            ? "border-[#f36812]"
-                            : "border-[#e8e8eb]"
-                        }`}
-                      >
-                        <span className="font-medium">{selectedCountry.dial}</span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-[#202020] transition-transform duration-150 ${
-                            openCountryPopover ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className="w-56 rounded-[12px] border border-[#e8e8eb] bg-white p-0 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-                      align="start"
-                    >
-                      <div className="p-2">
-                        <div className="relative mb-2">
-                          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#68686A]" />
-                          <input
-                            type="text"
-                            placeholder="Search country..."
-                            value={countrySearch}
-                            onChange={(e) => setCountrySearch(e.target.value)}
-                            className="w-full rounded-[8px] border border-[#e8e8eb] bg-white py-2 pl-9 pr-3 text-sm text-[#202020] focus:border-[#f36812] focus:outline-none"
-                            autoFocus
-                          />
-                        </div>
-                        <div className="max-h-60 overflow-y-auto scrollbar-hide">
-                          {filteredCountries.map((country) => (
-                            <button
-                              key={country.code}
-                              type="button"
-                              onClick={() => handleCountrySelect(country)}
-                              className="group flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-sm font-medium text-[#202020] transition hover:bg-[#fbf0e9]"
-                            >
-                              <span>{country.name}</span>
-                              <span className="text-[#89898b]">
-                                {country.dial}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
+                  <CountryCodeSelect
+                    value={selectedCountry}
+                    onChange={handleCountrySelect}
+                    triggerClassName="h-[48px] w-[100px] justify-between rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] text-[#202020] focus:ring-0 focus:border-[#f36812]"
+                  />
                   <input
                     id="phone"
                     name="phone"

@@ -11,6 +11,7 @@ import { AdvancedDatePicker } from "@/components/AdvancedDatePicker";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 import { formatDate, startOfDay } from "date-fns";
 import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
 const EMAILJS_SERVICE_ID = 'storiesbyfoot';
@@ -278,70 +279,11 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
             {/* Phone */}
             <div className="flex gap-2">
               {/* Country Code Selector */}
-              <Popover open={openCountryPopover} onOpenChange={(open) => {
-                setOpenCountryPopover(open);
-                if (!open) {
-                  setCountrySearch("");
-                }
-              }}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className="px-3 py-2.5 border border-border rounded-md bg-background hover:bg-muted transition-all flex items-center gap-2 min-w-fit focus:outline-none focus:ring-1 focus:ring-primary h-12"
-                  >
-                    <span className="text-sm font-medium text-foreground">{selectedCountry.dial}</span>
-                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-56 p-0" align="start">
-                  <div className="flex flex-col">
-                    {/* Search Input */}
-                    <div className="sticky top-0 z-10 p-3 border-b border-border bg-card">
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <input
-                          type="text"
-                          placeholder="Search country..."
-                          value={countrySearch}
-                          onChange={(e) => setCountrySearch(e.target.value)}
-                          className="w-full pl-9 pr-3 py-2 border border-border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary bg-background"
-                          autoFocus
-                        />
-                      </div>
-                    </div>
-
-                    {/* Countries List */}
-                    <div className="max-h-64 overflow-y-auto" onWheel={(e) => e.stopPropagation()}>
-                      {filteredCountries.length > 0 ? (
-                        filteredCountries.map((country) => (
-                          <button
-                            key={country.code}
-                            type="button"
-                            onClick={() => handleCountrySelect(country)}
-                            className={`w-full text-left px-3 py-2.5 text-sm hover:bg-primary/10 transition-colors flex items-center justify-between ${
-                              selectedCountry.code === country.code ? "bg-primary/20 font-semibold text-primary" : "text-foreground"
-                            }`}
-                          >
-                            <span>
-                              <span className="font-medium">{country.dial}</span>
-                              <span className="text-muted-foreground ml-2">
-                                {country.name}
-                              </span>
-                            </span>
-                            {selectedCountry.code === country.code && (
-                              <span className="text-primary">✓</span>
-                            )}
-                          </button>
-                        ))
-                      ) : (
-                        <div className="px-3 py-8 text-sm text-muted-foreground text-center">
-                          No countries found
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <CountryCodeSelect
+                value={selectedCountry}
+                onChange={handleCountrySelect}
+                triggerClassName="h-12 border-border rounded-md bg-background hover:bg-muted focus:ring-1 focus:ring-primary"
+              />
 
               {/* Phone Number Input */}
               <div className="relative flex-1">
@@ -399,7 +341,7 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
               placeholder="Message..."
               value={formData.message}
               onChange={handleMessageChange}
-              className="bg-background border-border min-h-[100px] px-4 py-3 resize-none focus:border-primary focus:ring-1 focus:ring-primary"
+              className="bg-background border-border min-h-[100px] px-4 py-3 resize-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:border-primary"
             />
 
             {/* Send Enquiry Button */}

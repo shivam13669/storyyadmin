@@ -38,6 +38,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import statesAndDistricts from "@/data/states-and-districts.json";
 import countries from "@/data/countries.json";
 import { COUNTRY_CODES as COUNTRIES, getNumericCountryCode } from "@/lib/countryCodes";
+import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
   IN: { min: 10, max: 10 },
@@ -1473,66 +1474,10 @@ const Dashboard = () => {
                       ) : (
                         <div className="space-y-4">
                           <div className="flex flex-col gap-3 sm:flex-row">
-                            <Popover
-                              open={openPhoneCountryPopover}
-                              onOpenChange={(open) => {
-                                setOpenPhoneCountryPopover(open);
-                                if (!open) setPhoneCountrySearch("");
-                              }}
-                            >
-                              <PopoverTrigger asChild>
-                                <button
-                                  type="button"
-                                  className="h-10 px-3 py-2 border border-gray-200 rounded-lg bg-gray-50/50 hover:bg-gray-100 transition-all flex items-center gap-2 min-w-fit focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                                >
-                                  <span className="text-sm font-medium">{selectedPhoneCountry.dial}</span>
-                                  <ChevronDown className="h-4 w-4 text-gray-600" />
-                                </button>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-64 p-0" align="start">
-                                <div className="flex flex-col">
-                                  <div className="sticky top-0 z-10 p-3 border-b border-gray-200 bg-white">
-                                    <div className="relative">
-                                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-600" />
-                                      <input
-                                        type="text"
-                                        placeholder="Search country..."
-                                        value={phoneCountrySearch}
-                                        onChange={(e) => setPhoneCountrySearch(e.target.value)}
-                                        className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-gray-50"
-                                        autoFocus
-                                      />
-                                    </div>
-                                  </div>
-                                  <div className="max-h-64 overflow-y-auto" onWheel={(e) => e.stopPropagation()}>
-                                    {filteredPhoneCountries.length > 0 ? (
-                                      filteredPhoneCountries.map((country) => (
-                                        <button
-                                          key={country.code}
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedPhoneCountry(country);
-                                            setOpenPhoneCountryPopover(false);
-                                            setPhoneCountrySearch("");
-                                          }}
-                                          className={`w-full text-left px-3 py-2.5 text-sm hover:bg-blue-50 transition-colors flex items-center justify-between ${
-                                            selectedPhoneCountry.code === country.code ? "bg-blue-100 font-semibold" : ""
-                                          }`}
-                                        >
-                                          <span>
-                                            <span className="font-medium">{country.dial}</span>
-                                            <span className="text-gray-600 ml-2">{country.name}</span>
-                                          </span>
-                                          {selectedPhoneCountry.code === country.code && <span className="text-blue-600">✓</span>}
-                                        </button>
-                                      ))
-                                    ) : (
-                                      <div className="px-3 py-8 text-sm text-gray-500 text-center">No countries found</div>
-                                    )}
-                                  </div>
-                                </div>
-                              </PopoverContent>
-                            </Popover>
+                            <CountryCodeSelect
+                              value={selectedPhoneCountry}
+                              onChange={(country) => setSelectedPhoneCountry(country)}
+                            />
 
                             <Input
                               type="tel"
