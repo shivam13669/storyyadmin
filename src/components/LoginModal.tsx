@@ -857,7 +857,6 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                           <CountryCodeSelect
                             value={selectedCountry}
                             onChange={handleCountrySelect}
-                            triggerClassName="py-2.5 border-gray-200 rounded-lg bg-gray-50/50 hover:bg-gray-100 focus:ring-orange-500/20"
                           />
 
                           {/* Mobile Number Input */}

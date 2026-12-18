@@ -282,7 +282,6 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
               <CountryCodeSelect
                 value={selectedCountry}
                 onChange={handleCountrySelect}
-                triggerClassName="h-12 border-border rounded-md bg-background hover:bg-muted focus:ring-1 focus:ring-primary"
               />
 
               {/* Phone Number Input */}
