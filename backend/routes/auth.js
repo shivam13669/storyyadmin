@@ -218,7 +218,7 @@ router.patch('/user/:id', async (req, res) => {
         currentUser.mobileNumber !== normalizedMobileNumber || currentUser.countryCode !== normalizedCountryCode;
 
       if (isPhoneActuallyChanging) {
-        if (currentUser.phoneLastChangedAt) {
+        if (currentUser.role !== 'admin' && currentUser.phoneLastChangedAt) {
           const lastChangedAt = new Date(currentUser.phoneLastChangedAt).getTime();
           if (Date.now() - lastChangedAt < THIRTY_DAYS_MS) {
             const daysRemaining = Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastChangedAt)) / (24 * 60 * 60 * 1000));
@@ -236,7 +236,7 @@ router.patch('/user/:id', async (req, res) => {
         updates.countryCode = normalizedCountryCode;
 
         const hadRealPhoneBefore = !!currentUser.mobileNumber && !currentUser.mobileNumber.startsWith('GOOGLE_');
-        if (hadRealPhoneBefore) {
+        if (currentUser.role !== 'admin' && hadRealPhoneBefore) {
           updates.phoneLastChangedAt = new Date().toISOString();
         }
       }
