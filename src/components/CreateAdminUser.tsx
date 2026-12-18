@@ -361,7 +361,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                           autoFocus
                         />
                       </div>
-                      <div className="max-h-56 overflow-y-auto scrollbar-hide">
+                      <div className="max-h-56 overflow-y-auto pr-1">
                         {COUNTRIES.filter(
                           (c) =>
                             c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||

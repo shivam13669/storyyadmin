@@ -1362,7 +1362,7 @@ const AdminDashboard = () => {
                                           autoFocus
                                         />
                                       </div>
-                                      <div className="max-h-56 overflow-y-auto scrollbar-hide">
+                                      <div className="max-h-56 overflow-y-auto pr-1">
                                         {ADMIN_COUNTRIES.filter((c) =>
                                           `${c.name} ${c.code} ${c.dial}`
                                             .toLowerCase()
