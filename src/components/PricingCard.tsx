@@ -341,7 +341,7 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
               placeholder="Message..."
               value={formData.message}
               onChange={handleMessageChange}
-              className="bg-background border-border min-h-[100px] px-4 py-3 resize-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:border-primary"
+              className="bg-background border-border min-h-[100px] px-4 py-3 resize-none focus:border-primary focus:ring-1 focus:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:border-primary"
             />
 
             {/* Send Enquiry Button */}
