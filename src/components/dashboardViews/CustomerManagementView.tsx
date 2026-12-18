@@ -528,7 +528,7 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
             )}
           </div>
           {filteredUsers.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between min-h-[52px]">
+            <div className="mt-4 pt-4 border-t border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-600">
                 Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} customers
               </p>

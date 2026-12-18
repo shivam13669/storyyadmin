@@ -533,7 +533,7 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
                 </tbody>
               </table>
             </div>
-            <div className="px-6 py-4 min-h-[68px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-600">
                 Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} users
               </p>
