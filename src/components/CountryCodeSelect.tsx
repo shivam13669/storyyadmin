@@ -2,18 +2,15 @@ import { useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { COUNTRY_CODES, type CountryOption } from "@/lib/countryCodes";
-import { cn } from "@/lib/utils";
 
 interface CountryCodeSelectProps {
   value: CountryOption;
   onChange: (country: CountryOption) => void;
-  triggerClassName?: string;
 }
 
 export function CountryCodeSelect({
   value,
   onChange,
-  triggerClassName,
 }: CountryCodeSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -33,10 +30,7 @@ export function CountryCodeSelect({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={cn(
-            "flex h-10 items-center gap-1.5 min-w-fit rounded-md border border-input bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-            triggerClassName
-          )}
+          className="flex h-10 items-center gap-1.5 min-w-fit rounded-md border border-input bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <span>{value.dial}</span>
           <ChevronDown className="h-4 w-4 text-gray-500 shrink-0" />
