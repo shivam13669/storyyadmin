@@ -1343,13 +1343,13 @@ const AdminDashboard = () => {
                                   <PopoverTrigger asChild>
                                     <button
                                       type="button"
-                                      className="flex h-10 items-center gap-1.5 min-w-fit rounded-md border border-input bg-white px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                      className="flex h-10 items-center gap-2 min-w-fit rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                                     >
                                       <span>{selectedMobileCountry.dial}</span>
                                       <ChevronDown className="h-4 w-4 text-gray-500" />
                                     </button>
                                   </PopoverTrigger>
-                                  <PopoverContent className="w-60 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden" align="start">
+                                  <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden" align="start">
                                     <div>
                                       <div className="p-2 pb-1.5">
                                         <div className="relative">
@@ -1381,11 +1381,7 @@ const AdminDashboard = () => {
                                               setOpenMobileCountryPopover(false);
                                               setMobileCountrySearch("");
                                             }}
-                                            className={`w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between ${
-                                              selectedMobileCountry.code === country.code
-                                                ? "bg-blue-50 font-semibold text-blue-700"
-                                                : ""
-                                            }`}
+                                            className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
                                           >
                                             <span>{country.name}</span>
                                             <span className="text-gray-500">{country.dial}</span>

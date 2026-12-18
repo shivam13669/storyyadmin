@@ -348,7 +348,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                       <ChevronDown className="h-4 w-4 text-gray-500" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-60 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden" align="start">
+                  <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden" align="start">
                     <div>
                       <div className="p-2 pb-1.5">
                         <div className="relative">
