@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Eye, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar } from "lucide-react";
+import { Eye, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { UserDetailsModal } from "@/components/UserDetailsModal";
 import { getNumericCountryCode } from "@/lib/countryCodes";
@@ -51,6 +51,8 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
   const [filteredUsers, setFilteredUsers] = useState(customersOnly);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   // Active filter count
   const activeFiltersCount =
@@ -122,6 +124,7 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
     }
 
     setFilteredUsers(list);
+    setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
@@ -148,6 +151,11 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
       return !isNaN(d.getTime()) && d.getMonth() === new Date().getMonth();
     }
   ).length;
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedUsers = filteredUsers.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");
@@ -446,7 +454,7 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
         <CardContent>
           <div className="space-y-3">
             {filteredUsers.length > 0 ? (
-              filteredUsers.map((user) => (
+              paginatedUsers.map((user) => (
                 <div
                   key={user.id}
                   className="flex flex-col gap-4 p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow sm:flex-row sm:items-center sm:justify-between"
@@ -519,6 +527,38 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
               </div>
             )}
           </div>
+          {filteredUsers.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600">
+                Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} customers
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  className="flex items-center gap-1"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Previous
+                </Button>
+                <span className="text-sm font-medium text-gray-700 px-2">
+                  Page {safePage} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                  className="flex items-center gap-1"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 

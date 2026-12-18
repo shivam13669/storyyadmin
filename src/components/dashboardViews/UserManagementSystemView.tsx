@@ -37,6 +37,8 @@ import {
   Users,
   UserCheck,
   ShieldAlert,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { format } from "date-fns";
 import { suspendUser, unsuspendUser, deleteUser, resetUserPassword } from "@/lib/api";
@@ -84,6 +86,8 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [selectedUserForDocuments, setSelectedUserForDocuments] = useState<User | null>(null);
   const [isDocumentModalOpen, setIsDocumentModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 10;
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
@@ -96,6 +100,7 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
           user.mobileNumber.includes(query)
       );
     setFilteredUsers(filtered);
+    setCurrentPage(1);
   };
 
   const handleViewDetails = (user: User) => {
@@ -177,6 +182,11 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
       throw error;
     }
   };
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedUsers = filteredUsers.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const getInitials = (name: string) => {
     const parts = name.split(" ");
@@ -335,6 +345,7 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
         </CardHeader>
         <CardContent className="p-0">
           {filteredUsers.length > 0 ? (
+            <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -356,7 +367,7 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredUsers.map((user) => (
+                  {paginatedUsers.map((user) => (
                     <tr
                       key={user.id}
                       className="group border-b border-gray-200 hover:bg-gray-50 transition-colors"
@@ -522,6 +533,37 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
                 </tbody>
               </table>
             </div>
+            <div className="px-6 py-4 border-t border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-600">
+                Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} users
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  className="flex items-center gap-1"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  Previous
+                </Button>
+                <span className="text-sm font-medium text-gray-700 px-2">
+                  Page {safePage} of {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                  className="flex items-center gap-1"
+                >
+                  Next
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </>
           ) : (
             <div className="text-center py-12 text-gray-600">
               <p>No users found matching your search</p>
