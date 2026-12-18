@@ -537,7 +537,7 @@ export function UserManagementSystemView({ users, onDataChange, exportRef }: Use
               <p className="text-sm text-gray-600">
                 Showing {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredUsers.length)} of {filteredUsers.length} users
               </p>
-              <div className="flex items-center gap-5 text-sm font-medium">
+              <div className="flex items-center gap-5 text-sm font-medium min-h-[36px]">
                 <button
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
