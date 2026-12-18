@@ -22,6 +22,7 @@ import { AdminResetPasswordModal } from "@/components/AdminResetPasswordModal";
 import { suspendUser, unsuspendUser, deleteUser, resetUserPassword } from "@/lib/api";
 import { Power, PowerOff, Trash2, Lock, X, User, Mail, Phone } from "lucide-react";
 import { format } from "date-fns";
+import { getNumericCountryCode as getCountryDialCode } from "@/lib/countryCodes";
 
 interface User {
   id: number;
@@ -128,20 +129,6 @@ export function UserDetailsModal({
       "bg-cyan-500",
     ];
     return colors[id % colors.length];
-  };
-
-  const getCountryDialCode = (countryCode: string) => {
-    const dialCodes: { [key: string]: string } = {
-      "IN": "91",
-      "US": "1",
-      "GB": "44",
-      "CA": "1",
-      "AU": "61",
-      "NZ": "64",
-      "SG": "65",
-      "HK": "852",
-    };
-    return dialCodes[countryCode] || countryCode;
   };
 
   const isValidMobileNumber = (number: string | null) => {

@@ -37,26 +37,7 @@ import { changeUserPassword, getBookingsByUser, getTestimonialsByUser, updateUse
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import statesAndDistricts from "@/data/states-and-districts.json";
 import countries from "@/data/countries.json";
-
-// Country code to phone code mapping
-const countryCodeToPhoneCode: { [key: string]: string } = {
-  'IN': '91',   // India
-  'US': '1',    // United States
-  'GB': '44',   // United Kingdom
-  'CA': '1',    // Canada
-  'AU': '61',   // Australia
-  'DE': '49',   // Germany
-  'FR': '33',   // France
-  'JP': '81',   // Japan
-  'CN': '86',   // China
-  'BR': '55',   // Brazil
-  'MX': '52',   // Mexico
-  'ZA': '27',   // South Africa
-  'SG': '65',   // Singapore
-  'HK': '852',  // Hong Kong
-  'PK': '92',   // Pakistan
-  'BD': '880',  // Bangladesh
-};
+import { COUNTRY_CODES as COUNTRIES, getNumericCountryCode } from "@/lib/countryCodes";
 
 const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
   IN: { min: 10, max: 10 },
@@ -85,28 +66,9 @@ const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> =
   BD: { min: 10, max: 10 },
 };
 
-const COUNTRIES = [
-  { code: 'IN', name: 'India', dial: '+91' },
-  { code: 'US', name: 'United States', dial: '+1' },
-  { code: 'GB', name: 'United Kingdom', dial: '+44' },
-  { code: 'CA', name: 'Canada', dial: '+1' },
-  { code: 'AU', name: 'Australia', dial: '+61' },
-  { code: 'DE', name: 'Germany', dial: '+49' },
-  { code: 'FR', name: 'France', dial: '+33' },
-  { code: 'JP', name: 'Japan', dial: '+81' },
-  { code: 'CN', name: 'China', dial: '+86' },
-  { code: 'BR', name: 'Brazil', dial: '+55' },
-  { code: 'MX', name: 'Mexico', dial: '+52' },
-  { code: 'ZA', name: 'South Africa', dial: '+27' },
-  { code: 'SG', name: 'Singapore', dial: '+65' },
-  { code: 'HK', name: 'Hong Kong', dial: '+852' },
-  { code: 'PK', name: 'Pakistan', dial: '+92' },
-  { code: 'BD', name: 'Bangladesh', dial: '+880' },
-];
-
 const formatDisplayPhoneNumber = (countryCode?: string, mobileNumber?: string) => {
   if (!countryCode || !mobileNumber) return '—';
-  const phoneCode = countryCodeToPhoneCode[countryCode] || countryCode;
+  const phoneCode = getNumericCountryCode(countryCode);
   return `+${phoneCode} ${mobileNumber}`;
 };
 

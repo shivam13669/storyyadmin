@@ -23,34 +23,12 @@ import {
 } from "./ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { FormEvent, useState, useEffect } from "react";
+import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
 
 // EmailJS Credentials
 const EMAILJS_SERVICE_ID = "storiesbyfoot";
 const EMAILJS_TEMPLATE_ID = "template_57tfwsw";
 const EMAILJS_PUBLIC_KEY = "JH95W_X6r4YZ6I_-0";
-
-const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "IT", name: "Italy", dial: "+39" },
-  { code: "ES", name: "Spain", dial: "+34" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "CN", name: "China", dial: "+86" },
-  { code: "SG", name: "Singapore", dial: "+65" },
-  { code: "MY", name: "Malaysia", dial: "+60" },
-  { code: "TH", name: "Thailand", dial: "+66" },
-  { code: "PH", name: "Philippines", dial: "+63" },
-  { code: "ID", name: "Indonesia", dial: "+62" },
-  { code: "BD", name: "Bangladesh", dial: "+880" },
-  { code: "PK", name: "Pakistan", dial: "+92" },
-  { code: "SL", name: "Sri Lanka", dial: "+94" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-];
 
 const CONTACT_FAQS = [
   {

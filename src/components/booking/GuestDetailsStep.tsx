@@ -8,6 +8,7 @@ import { formatDate, startOfDay } from "date-fns";
 import { BookingFormData, GuestData } from "@/pages/BookingPage";
 import { DestinationPackage } from "@/data/destinations";
 import AddGuestModal from "./AddGuestModal";
+import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
 
 interface GuestDetailsStepProps {
   formData: BookingFormData;
@@ -19,20 +20,6 @@ const validateEmail = (email: string) => {
   const emailRegex = /^[a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   return emailRegex.test(email);
 };
-
-const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "IT", name: "Italy", dial: "+39" },
-  { code: "ES", name: "Spain", dial: "+34" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-];
 
 const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
   IN: { min: 10, max: 10 },

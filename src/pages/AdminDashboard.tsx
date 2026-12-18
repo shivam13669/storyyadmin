@@ -58,23 +58,7 @@ import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPMana
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
-
-const ADMIN_COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "SG", name: "Singapore", dial: "+65" },
-  { code: "AE", name: "UAE", dial: "+971" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-  { code: "BD", name: "Bangladesh", dial: "+880" },
-  { code: "PK", name: "Pakistan", dial: "+92" },
-  { code: "SL", name: "Sri Lanka", dial: "+94" },
-];
+import { COUNTRY_CODES as ADMIN_COUNTRIES, getNumericCountryCode } from "@/lib/countryCodes";
 
 const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
   IN: { min: 10, max: 10 },
@@ -91,29 +75,6 @@ const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> =
   BD: { min: 10, max: 10 },
   PK: { min: 10, max: 10 },
   SL: { min: 9, max: 9 },
-};
-
-const getNumericCountryCode = (code?: string | null) => {
-  if (!code) return "91";
-  const normalized = code.replace(/^\+/, "").toUpperCase();
-  const countryCodeMap: Record<string, string> = {
-    IN: "91",
-    US: "1",
-    GB: "44",
-    UK: "44",
-    CA: "1",
-    AU: "61",
-    DE: "49",
-    FR: "33",
-    JP: "81",
-    SG: "65",
-    AE: "971",
-    NP: "977",
-    BD: "880",
-    PK: "92",
-    SL: "94",
-  };
-  return countryCodeMap[normalized] || normalized;
 };
 
 const AdminDashboard = () => {

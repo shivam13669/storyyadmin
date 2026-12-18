@@ -16,6 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -26,27 +27,6 @@ interface LoginModalProps {
 function getFirstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] || fullName;
 }
-
-const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "IT", name: "Italy", dial: "+39" },
-  { code: "ES", name: "Spain", dial: "+34" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "CN", name: "China", dial: "+86" },
-  { code: "SG", name: "Singapore", dial: "+65" },
-  { code: "MY", name: "Malaysia", dial: "+60" },
-  { code: "TH", name: "Thailand", dial: "+66" },
-  { code: "PH", name: "Philippines", dial: "+63" },
-  { code: "ID", name: "Indonesia", dial: "+62" },
-  { code: "SL", name: "Sri Lanka", dial: "+94" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-];
 
 const validateEmail = (email: string) => {
   const emailRegex = /^[a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;

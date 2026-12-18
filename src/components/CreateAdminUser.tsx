@@ -21,23 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
 import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const COUNTRIES = [
-  { code: "IN", name: "India", dial: "+91" },
-  { code: "US", name: "United States", dial: "+1" },
-  { code: "GB", name: "United Kingdom", dial: "+44" },
-  { code: "CA", name: "Canada", dial: "+1" },
-  { code: "AU", name: "Australia", dial: "+61" },
-  { code: "DE", name: "Germany", dial: "+49" },
-  { code: "FR", name: "France", dial: "+33" },
-  { code: "SG", name: "Singapore", dial: "+65" },
-  { code: "AE", name: "UAE", dial: "+971" },
-  { code: "JP", name: "Japan", dial: "+81" },
-  { code: "NP", name: "Nepal", dial: "+977" },
-  { code: "BD", name: "Bangladesh", dial: "+880" },
-  { code: "PK", name: "Pakistan", dial: "+92" },
-  { code: "SL", name: "Sri Lanka", dial: "+94" },
-];
+import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
 
 const validatePassword = (password: string) => {
   const requirements = {

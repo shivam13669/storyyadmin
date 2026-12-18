@@ -19,6 +19,7 @@ import {
 import { Eye, Filter, Search, Mail, Phone, RotateCcw, Users, User as UserIcon, UserCheck, HelpCircle, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { UserDetailsModal } from "@/components/UserDetailsModal";
+import { getNumericCountryCode } from "@/lib/countryCodes";
 
 interface User {
   id: number;
@@ -168,20 +169,6 @@ export function CustomerManagementView({ users, onDataChange, exportRef }: Custo
       "bg-cyan-500",
     ];
     return colors[id % colors.length];
-  };
-
-  const getNumericCountryCode = (code: string) => {
-    const countryCodeMap: { [key: string]: string } = {
-      IN: "91",
-      US: "1",
-      UK: "44",
-      CA: "1",
-      AU: "61",
-      DE: "49",
-      FR: "33",
-      JP: "81",
-    };
-    return countryCodeMap[code] || code;
   };
 
   const isValidMobileNumber = (mobileNumber: string | null) => {
