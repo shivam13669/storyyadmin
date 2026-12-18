@@ -105,7 +105,6 @@ storyyadmin/
 │   ├── pages/                        # Route-level page components
 │   ├── styles/                       # Additional stylesheet modules
 │   ├── utils/                        # Frontend utility functions
-│   ├── App.css                       # App-level styles
 │   ├── App.tsx                       # Router & app shell
 │   ├── main.tsx                      # React entry point
 │   ├── index.css                     # Global Tailwind styles
