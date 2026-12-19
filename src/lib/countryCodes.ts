@@ -118,6 +118,7 @@ export const formatPhoneAsYouType = (
   const maxDigits = getCountryMaxDigits(cc);
   const truncated = digits.slice(0, maxDigits);
   if (!truncated) return "";
+  if (cc === "IN") return truncated;
 
   try {
     return new AsYouType(cc).input(truncated);
