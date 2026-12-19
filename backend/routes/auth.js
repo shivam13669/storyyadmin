@@ -11,6 +11,7 @@ import {
   checkEmailBlock
 } from '../utils/otpUtils.js';
 import { getDB } from '../db/index.js';
+import { validateEmailForSignup } from '../utils/emailUtils.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -47,6 +48,12 @@ router.post('/signup', async (req, res) => {
     // Validate input
     if (!fullName || !email || !password || !mobileNumber || !countryCode) {
       return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Block disposable/temp emails and invalid domains
+    const emailCheck = await validateEmailForSignup(email);
+    if (!emailCheck.valid) {
+      return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
     }
 
     // Create user through repository
@@ -559,8 +566,13 @@ router.post('/send-otp', async (req, res) => {
       }
     }
 
-    // If this is for signup, make sure the email/mobile aren't already registered
+    // If this is for signup, validate email domain and make sure the email/mobile aren't already registered
     if (purpose === 'signup') {
+      const emailCheck = await validateEmailForSignup(emailLower);
+      if (!emailCheck.valid) {
+        return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
+      }
+
       if (!mobileNumber || !countryCode) {
         return res.status(400).json({ error: 'Mobile number and country code are required' });
       }

@@ -319,6 +319,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setOtpCode("");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send OTP';
+      if (/disposable|temporary|email domain|valid email/i.test(errorMessage)) {
+        setSignupEmailError(errorMessage);
+      }
       toast.error(errorMessage);
     } finally {
       setIsSigningUp(false);
