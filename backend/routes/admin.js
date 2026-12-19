@@ -1,5 +1,6 @@
 import express from 'express';
 import { getDB } from '../db/index.js';
+import { validatePasswordStrength } from '../utils/passwordUtils.js';
 
 const router = express.Router();
 
@@ -75,6 +76,11 @@ router.post('/create-admin', async (req, res) => {
 
     if (!full_name || !email || !password) {
       return res.status(400).json({ error: 'Name, email and password are required' });
+    }
+
+    const passwordCheck = validatePasswordStrength(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
     const db = getDB();

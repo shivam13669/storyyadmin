@@ -12,6 +12,7 @@ import {
 } from '../utils/otpUtils.js';
 import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
+import { validatePasswordStrength } from '../utils/passwordUtils.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -54,6 +55,12 @@ router.post('/signup', async (req, res) => {
     const emailCheck = await validateEmailForSignup(email);
     if (!emailCheck.valid) {
       return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
+    }
+
+    // Validate password strength
+    const passwordCheck = validatePasswordStrength(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
     // Create user through repository
@@ -463,6 +470,11 @@ router.post('/users/:id/reset-password', async (req, res) => {
     const userId = parseInt(req.params.id);
     const { password } = req.body;
 
+    const passwordCheck = validatePasswordStrength(password);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
+    }
+
     await UserRepository.resetPassword(userId, password);
 
     res.json({ message: 'Password reset' });
@@ -492,6 +504,11 @@ router.post('/change-password', async (req, res) => {
 
     if (!oldPassword || !newPassword) {
       return res.status(400).json({ error: 'Old password and new password required' });
+    }
+
+    const passwordCheck = validatePasswordStrength(newPassword);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
     await UserRepository.changePassword(parseInt(userId), oldPassword, newPassword);
@@ -736,6 +753,11 @@ router.post('/reset-password-with-email', async (req, res) => {
 
     if (!email || !newPassword) {
       return res.status(400).json({ error: 'Email and new password are required' });
+    }
+
+    const passwordCheck = validatePasswordStrength(newPassword);
+    if (!passwordCheck.valid) {
+      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
     const emailLower = email.toLowerCase();

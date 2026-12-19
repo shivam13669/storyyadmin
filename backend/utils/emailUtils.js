@@ -25,9 +25,35 @@ const TRUSTED_DOMAINS = new Set([
   'rediffmail.com',
 ]);
 
-// Cache real-time API results per domain for 24h to keep lookups fast and avoid rate limits
+// Cache real-time API results per domain for 24h (capped at 5,000 entries to prevent memory leaks)
 const DOMAIN_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const DOMAIN_CACHE_MAX_SIZE = 5000;
 const domainReputationCache = new Map();
+
+function setCachedDomain(domain, isDisposable) {
+  const now = Date.now();
+  if (domainReputationCache.has(domain)) {
+    domainReputationCache.delete(domain);
+  } else if (domainReputationCache.size >= DOMAIN_CACHE_MAX_SIZE) {
+    // First remove expired entries
+    for (const [key, entry] of domainReputationCache) {
+      if (entry.expiresAt <= now) {
+        domainReputationCache.delete(key);
+      }
+    }
+    // If still at capacity, evict oldest entry (FIFO / Map insertion order)
+    if (domainReputationCache.size >= DOMAIN_CACHE_MAX_SIZE) {
+      const oldestKey = domainReputationCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        domainReputationCache.delete(oldestKey);
+      }
+    }
+  }
+  domainReputationCache.set(domain, {
+    isDisposable,
+    expiresAt: now + DOMAIN_CACHE_TTL_MS,
+  });
+}
 
 const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -108,10 +134,7 @@ async function checkRealtimeDisposableApis(email, domain) {
       if (settled) return;
       settled = true;
       if (shouldCache) {
-        domainReputationCache.set(domain, {
-          isDisposable,
-          expiresAt: Date.now() + DOMAIN_CACHE_TTL_MS,
-        });
+        setCachedDomain(domain, isDisposable);
       }
       resolve(isDisposable);
     };
