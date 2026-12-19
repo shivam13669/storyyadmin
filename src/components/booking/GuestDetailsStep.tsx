@@ -8,7 +8,7 @@ import { formatDate, startOfDay } from "date-fns";
 import { BookingFormData, GuestData } from "@/pages/BookingPage";
 import { DestinationPackage } from "@/data/destinations";
 import AddGuestModal from "./AddGuestModal";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getPhoneValidationError } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 interface GuestDetailsStepProps {
@@ -38,6 +38,7 @@ const GuestDetailsStep = ({
     formData.travelDate ? new Date(formData.travelDate) : undefined
   );
   const [emailError, setEmailError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   const filteredCountries = COUNTRIES.filter(country =>
     country.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
@@ -47,7 +48,12 @@ const GuestDetailsStep = ({
 
   const handleCountrySelect = (country: typeof COUNTRIES[0]) => {
     setSelectedCountry(country);
-    onFormDataChange({ countryCode: country.dial });
+    const reformatted = formatPhoneAsYouType(
+      formData.phoneNumber.replace(/\D/g, ""),
+      country.code
+    );
+    onFormDataChange({ countryCode: country.dial, phoneNumber: reformatted });
+    setPhoneError(getPhoneValidationError(reformatted, country.code, country.name));
     setOpenCountryPopover(false);
     setCountrySearch("");
   };
@@ -61,13 +67,13 @@ const GuestDetailsStep = ({
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onFormDataChange({
-      phoneNumber: formatPhoneAsYouType(
-        e.target.value,
-        selectedCountry.code,
-        formData.phoneNumber
-      ),
-    });
+    const formatted = formatPhoneAsYouType(
+      e.target.value,
+      selectedCountry.code,
+      formData.phoneNumber
+    );
+    onFormDataChange({ phoneNumber: formatted });
+    setPhoneError(getPhoneValidationError(formatted, selectedCountry.code, selectedCountry.name));
   };
 
   const handleInputChange = (field: keyof Omit<BookingFormData, 'guests' | 'selectedBikeId' | 'countryCode'>) => {
@@ -175,9 +181,16 @@ const GuestDetailsStep = ({
                     placeholder="9876543210"
                     value={formData.phoneNumber}
                     onChange={handlePhoneChange}
-                    className="flex-1 h-11 text-base border-gray-300 focus:ring-blue-500 focus:border-blue-500 rounded-lg"
+                    className={`flex-1 h-11 text-base rounded-lg ${
+                      phoneError
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                        : "border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+                    }`}
                   />
                 </div>
+                {phoneError && (
+                  <p className="text-xs text-red-500 font-medium mt-2">{phoneError}</p>
+                )}
               </div>
 
               {/* Aadhaar Number */}

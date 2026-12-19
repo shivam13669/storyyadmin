@@ -21,7 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
 import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, isValidPhoneForCountry } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 const validatePassword = (password: string) => {
   const requirements = {
@@ -385,6 +385,19 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                               setSelectedCountry(country);
                               setOpenCountryPopover(false);
                               setCountrySearch("");
+                              const reformatted = formatPhoneAsYouType(
+                                formData.mobile_number.replace(/\D/g, ""),
+                                country.code
+                              );
+                              setFormData({ ...formData, mobile_number: reformatted });
+                              setErrors({
+                                ...errors,
+                                mobile_number: getPhoneValidationError(
+                                  reformatted,
+                                  country.code,
+                                  country.name
+                                ),
+                              });
                             }}
                             className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
                           >
@@ -409,7 +422,14 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                       formData.mobile_number
                     );
                     setFormData({ ...formData, mobile_number: formatted });
-                    if (errors.mobile_number) {
+                    const digits = formatted.replace(/\D/g, "");
+                    const { min } = getCountryDigitRange(selectedCountry.code);
+                    if (digits.length >= min && !isValidPhoneForCountry(digits, selectedCountry.code)) {
+                      setErrors({
+                        ...errors,
+                        mobile_number: `Please enter a valid mobile number for ${selectedCountry.name}`,
+                      });
+                    } else if (errors.mobile_number) {
                       setErrors({ ...errors, mobile_number: "" });
                     }
                   }}

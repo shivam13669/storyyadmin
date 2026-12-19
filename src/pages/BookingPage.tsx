@@ -16,6 +16,7 @@ import { parsePrice, useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { validateCouponFromAPI, calculateDiscount, Coupon, incrementCouponUsageFromAPI } from "@/utils/couponUtils";
+import { COUNTRY_CODES, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 // Email validation function
 const validateEmail = (email: string) => {
@@ -219,9 +220,12 @@ const BookingPage = () => {
         return;
       }
 
-      // Validate mobile number is exactly 10 digits
-      if (formData.phoneNumber.length !== 10) {
-        setValidationError("Mobile number must be exactly 10 digits");
+      // Validate mobile number for selected country
+      const cleanPhone = formData.phoneNumber.replace(/\D/g, "");
+      const matchedCountry = COUNTRY_CODES.find((c) => c.dial === formData.countryCode);
+      const countryCode = matchedCountry?.code || "IN";
+      if (!isValidPhoneForCountry(cleanPhone, countryCode)) {
+        setValidationError(`Please enter a valid mobile number for ${matchedCountry?.name || countryCode}`);
         return;
       }
 

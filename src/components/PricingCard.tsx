@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AdvancedDatePicker } from "@/components/AdvancedDatePicker";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 import { formatDate, startOfDay } from "date-fns";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
@@ -40,6 +40,7 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
   const [openDatePopover, setOpenDatePopover] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [loading, setLoading] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
   const [showThankYou, setShowThankYou] = useState(false);
   const [formData, setFormData] = useState({
     packageName: packageName || title || "",
@@ -66,6 +67,12 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
     setSelectedCountry(country);
     setOpenCountryPopover(false);
     setCountrySearch("");
+    const reformatted = formatPhoneAsYouType(
+      formData.phoneNumber.replace(/\D/g, ""),
+      country.code
+    );
+    setFormData({ ...formData, phoneNumber: reformatted });
+    setPhoneError(getPhoneValidationError(reformatted, country.code, country.name));
   };
 
   const handleDateSelect = (date: Date | undefined) => {
@@ -80,14 +87,18 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhoneAsYouType(
+      e.target.value,
+      selectedCountry.code,
+      formData.phoneNumber
+    );
     setFormData({
       ...formData,
-      phoneNumber: formatPhoneAsYouType(
-        e.target.value,
-        selectedCountry.code,
-        formData.phoneNumber
-      ),
+      phoneNumber: formatted,
     });
+    setPhoneError(
+      getPhoneValidationError(formatted, selectedCountry.code, selectedCountry.name)
+    );
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -139,10 +150,16 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
       return;
     }
 
+    const cleanPhone = formData.phoneNumber.replace(/\D/g, '');
+    if (!isValidPhoneForCountry(cleanPhone, selectedCountry.code)) {
+      alert(`Please enter a valid mobile number for ${selectedCountry.name}`);
+      return;
+    }
+
     setLoading(true);
 
     // Combine country code with phone number
-    const fullPhoneNumber = selectedCountry.dial + formData.phoneNumber;
+    const fullPhoneNumber = selectedCountry.dial + cleanPhone;
 
     // Create the data object to send
     const enquiryData = {
@@ -257,26 +274,35 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
             </div>
 
             {/* Phone */}
-            <div className="flex gap-2">
-              {/* Country Code Selector */}
-              <CountryCodeSelect
-                value={selectedCountry}
-                onChange={handleCountrySelect}
-                triggerClassName="h-12 border-border rounded-md bg-background hover:bg-muted focus:ring-1 focus:ring-primary"
-              />
-
-              {/* Phone Number Input */}
-              <div className="relative flex-1">
-                <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="tel"
-                  placeholder="Your Phone"
-                  value={formData.phoneNumber}
-                  onChange={handlePhoneChange}
-                  className="bg-background border-border h-12 px-4 pl-10 focus:border-primary focus:ring-1 focus:ring-primary"
+            <div>
+              <div className="flex gap-2">
+                {/* Country Code Selector */}
+                <CountryCodeSelect
+                  value={selectedCountry}
+                  onChange={handleCountrySelect}
+                  triggerClassName="h-12 border-border rounded-md bg-background hover:bg-muted focus:ring-1 focus:ring-primary"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary">*</span>
+
+                {/* Phone Number Input */}
+                <div className="relative flex-1">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="tel"
+                    placeholder="Your Phone"
+                    value={formData.phoneNumber}
+                    onChange={handlePhoneChange}
+                    className={`bg-background h-12 px-4 pl-10 focus:ring-1 ${
+                      phoneError
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                        : "border-border focus:border-primary focus:ring-primary"
+                    }`}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary">*</span>
+                </div>
               </div>
+              {phoneError && (
+                <p className="text-xs text-red-500 font-medium mt-1.5">{phoneError}</p>
+              )}
             </div>
 
             {/* Travel Date & Traveller Count */}

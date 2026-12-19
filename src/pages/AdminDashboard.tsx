@@ -58,7 +58,7 @@ import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPMana
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
-import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode, isValidPhoneForCountry } from "@/lib/countryCodes";
+import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 const AdminDashboard = () => {
   const { user, isAuthenticated, isAdmin, logout, refreshUser, isLoading: authLoading } = useAuth();
@@ -87,6 +87,7 @@ const AdminDashboard = () => {
   const [settingsTab, setSettingsTab] = useState("security");
   const [isEditingMobile, setIsEditingMobile] = useState(false);
   const [mobileInput, setMobileInput] = useState("");
+  const [mobileError, setMobileError] = useState("");
   const [selectedMobileCountry, setSelectedMobileCountry] = useState(ADMIN_COUNTRIES[0]);
   const [openMobileCountryPopover, setOpenMobileCountryPopover] = useState(false);
   const [mobileCountrySearch, setMobileCountrySearch] = useState("");
@@ -1372,6 +1373,14 @@ const AdminDashboard = () => {
                                               setSelectedMobileCountry(country);
                                               setOpenMobileCountryPopover(false);
                                               setMobileCountrySearch("");
+                                              const reformatted = formatPhoneAsYouType(
+                                                mobileInput.replace(/\D/g, ""),
+                                                country.code
+                                              );
+                                              setMobileInput(reformatted);
+                                              setMobileError(
+                                                getPhoneValidationError(reformatted, country.code, country.name)
+                                              );
                                             }}
                                             className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors flex items-center justify-between"
                                           >
@@ -1389,18 +1398,29 @@ const AdminDashboard = () => {
                                   inputMode="numeric"
                                   value={mobileInput}
                                   onChange={(e) => {
-                                    setMobileInput(
-                                      formatPhoneAsYouType(
-                                        e.target.value,
+                                    const formatted = formatPhoneAsYouType(
+                                      e.target.value,
+                                      selectedMobileCountry.code,
+                                      mobileInput
+                                    );
+                                    setMobileInput(formatted);
+                                    setMobileError(
+                                      getPhoneValidationError(
+                                        formatted,
                                         selectedMobileCountry.code,
-                                        mobileInput
+                                        selectedMobileCountry.name
                                       )
                                     );
                                   }}
                                   placeholder="Enter mobile number"
-                                  className="flex-1 bg-white"
+                                  className={`flex-1 bg-white ${
+                                    mobileError ? "border-red-400 focus-visible:ring-red-500/20" : ""
+                                  }`}
                                 />
                               </div>
+                              {mobileError && (
+                                <p className="text-xs text-red-500 font-medium">{mobileError}</p>
+                              )}
 
                               <div className="flex items-center gap-2">
                                 <Button
@@ -1415,7 +1435,10 @@ const AdminDashboard = () => {
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => setIsEditingMobile(false)}
+                                  onClick={() => {
+                                    setIsEditingMobile(false);
+                                    setMobileError("");
+                                  }}
                                   disabled={isSavingMobile}
                                 >
                                   Cancel

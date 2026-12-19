@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, isValidPhoneForCountry } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 interface LoginModalProps {
@@ -503,6 +503,14 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
     setSelectedCountry(country);
     setOpenCountryPopover(false);
     setCountrySearch("");
+    const reformatted = formatPhoneAsYouType(
+      mobileNumber.replace(/\D/g, ""),
+      country.code
+    );
+    setMobileNumber(reformatted);
+    setMobileNumberError(
+      getPhoneValidationError(reformatted, country.code, country.name)
+    );
   };
 
   const returnToLogin = () => {
@@ -832,10 +840,21 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                               placeholder="9876543210"
                               value={mobileNumber}
                               onChange={(e) => {
-                                setMobileNumber(
-                                  formatPhoneAsYouType(e.target.value, selectedCountry.code, mobileNumber)
+                                const formatted = formatPhoneAsYouType(
+                                  e.target.value,
+                                  selectedCountry.code,
+                                  mobileNumber
                                 );
-                                setMobileNumberError("");
+                                setMobileNumber(formatted);
+                                const digits = formatted.replace(/\D/g, "");
+                                const { min } = getCountryDigitRange(selectedCountry.code);
+                                if (digits.length >= min && !isValidPhoneForCountry(digits, selectedCountry.code)) {
+                                  setMobileNumberError(
+                                    `Please enter a valid mobile number for ${selectedCountry.name}`
+                                  );
+                                } else {
+                                  setMobileNumberError("");
+                                }
                               }}
                               className={`w-full pl-11 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 bg-gray-50/50 transition-all ${
                                 mobileNumberError ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-orange-500/20'

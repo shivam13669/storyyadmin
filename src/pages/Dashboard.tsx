@@ -37,7 +37,7 @@ import { changeUserPassword, getBookingsByUser, getTestimonialsByUser, updateUse
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import statesAndDistricts from "@/data/states-and-districts.json";
 import countries from "@/data/countries.json";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getNumericCountryCode } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getNumericCountryCode, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 const formatDisplayPhoneNumber = (countryCode?: string, mobileNumber?: string) => {
@@ -85,6 +85,7 @@ const Dashboard = () => {
   const [isPhoneEditing, setIsPhoneEditing] = useState(false);
   const [isSavingPhone, setIsSavingPhone] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [phoneCountrySearch, setPhoneCountrySearch] = useState("");
   const [openPhoneCountryPopover, setOpenPhoneCountryPopover] = useState(false);
   const [selectedPhoneCountry, setSelectedPhoneCountry] = useState(COUNTRIES[0]);
@@ -292,6 +293,7 @@ const Dashboard = () => {
     setIsPhoneEditing(false);
     setIsSavingPhone(false);
     setPhoneNumber("");
+    setPhoneError("");
     setPhoneCountrySearch("");
     setOpenPhoneCountryPopover(false);
   };
@@ -309,6 +311,14 @@ const Dashboard = () => {
     const cleanPhone = phoneNumber.replace(/\D/g, "");
     if (!cleanPhone) {
       toast({ title: "Error", description: "Please enter your phone number", variant: "destructive" });
+      return;
+    }
+    if (!isValidPhoneForCountry(cleanPhone, selectedPhoneCountry.code)) {
+      toast({
+        title: "Error",
+        description: `Please enter a valid mobile number for ${selectedPhoneCountry.name}`,
+        variant: "destructive",
+      });
       return;
     }
 
@@ -1450,25 +1460,48 @@ const Dashboard = () => {
                           <div className="flex flex-col gap-3 sm:flex-row">
                             <CountryCodeSelect
                               value={selectedPhoneCountry}
-                              onChange={(country) => setSelectedPhoneCountry(country)}
+                              onChange={(country) => {
+                                setSelectedPhoneCountry(country);
+                                const reformatted = formatPhoneAsYouType(
+                                  phoneNumber.replace(/\D/g, ""),
+                                  country.code
+                                );
+                                setPhoneNumber(reformatted);
+                                setPhoneError(
+                                  getPhoneValidationError(reformatted, country.code, country.name)
+                                );
+                              }}
                             />
 
                             <Input
                               type="tel"
                               value={phoneNumber}
                               onChange={(e) => {
-                                setPhoneNumber(
-                                  formatPhoneAsYouType(
-                                    e.target.value,
+                                const formatted = formatPhoneAsYouType(
+                                  e.target.value,
+                                  selectedPhoneCountry.code,
+                                  phoneNumber
+                                );
+                                setPhoneNumber(formatted);
+                                setPhoneError(
+                                  getPhoneValidationError(
+                                    formatted,
                                     selectedPhoneCountry.code,
-                                    phoneNumber
+                                    selectedPhoneCountry.name
                                   )
                                 );
                               }}
                               placeholder="Enter phone number"
-                              className="flex-1 px-3 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all h-auto"
+                              className={`flex-1 px-3 py-2.5 border rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 transition-all h-auto ${
+                                phoneError
+                                  ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                                  : "border-gray-200 focus:ring-blue-500/20"
+                              }`}
                             />
                           </div>
+                          {phoneError && (
+                            <p className="text-xs text-red-500 font-medium">{phoneError}</p>
+                          )}
 
                           <div className="flex flex-col gap-2 sm:flex-row">
                             <Button onClick={handleSavePhone} disabled={isSavingPhone} className="w-full sm:w-auto">

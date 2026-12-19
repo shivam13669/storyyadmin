@@ -23,7 +23,7 @@ import {
 } from "./ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { FormEvent, useState, useEffect } from "react";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
@@ -76,6 +76,7 @@ const Contact = () => {
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
   const [countrySearch, setCountrySearch] = useState("");
   const [openCountryPopover, setOpenCountryPopover] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
   const [showThankYou, setShowThankYou] = useState(false);
 
   // Initialize EmailJS
@@ -94,6 +95,19 @@ const Contact = () => {
     setSelectedCountry(country);
     setOpenCountryPopover(false);
     setCountrySearch("");
+    const phoneInput = document.getElementById("phone") as HTMLInputElement | null;
+    if (phoneInput && phoneInput.value) {
+      const reformatted = formatPhoneAsYouType(
+        phoneInput.value.replace(/\D/g, ""),
+        country.code
+      );
+      phoneInput.value = reformatted;
+      setPhoneError(
+        getPhoneValidationError(reformatted, country.code, country.name)
+      );
+    } else {
+      setPhoneError("");
+    }
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -113,9 +127,18 @@ const Contact = () => {
       return;
     }
 
+    const cleanPhone = phone.replace(/\D/g, "");
+    if (!isValidPhoneForCountry(cleanPhone, selectedCountry.code)) {
+      toast({
+        title: "Error",
+        description: `Please enter a valid mobile number for ${selectedCountry.name}`,
+      });
+      return;
+    }
+
     setLoading(true);
 
-    const fullPhoneNumber = selectedCountry.dial + phone;
+    const fullPhoneNumber = selectedCountry.dial + cleanPhone;
 
     const contactData = {
       fullName: name,
@@ -293,11 +316,22 @@ const Contact = () => {
                     placeholder="9876543210"
                     required
                     onChange={(e) => {
-                      e.target.value = formatPhoneAsYouType(e.target.value, selectedCountry.code);
+                      const formatted = formatPhoneAsYouType(e.target.value, selectedCountry.code);
+                      e.target.value = formatted;
+                      setPhoneError(
+                        getPhoneValidationError(formatted, selectedCountry.code, selectedCountry.name)
+                      );
                     }}
-                    className="h-[48px] flex-1 rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
+                    className={`h-[48px] flex-1 rounded-[8px] border-[1.5px] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] ${
+                      phoneError
+                        ? "border-red-400 focus:border-red-500"
+                        : "border-[#e8e8eb] focus:border-[#f36812]"
+                    }`}
                   />
                 </div>
+                {phoneError && (
+                  <p className="mt-1.5 text-xs font-medium text-red-500">{phoneError}</p>
+                )}
               </div>
 
               <div>

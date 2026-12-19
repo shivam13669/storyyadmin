@@ -127,6 +127,20 @@ export const formatPhoneAsYouType = (
   }
 };
 
+export const getPhoneValidationError = (
+  value: string,
+  countryCode: string,
+  countryName?: string
+): string => {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  const { min } = getCountryDigitRange(countryCode);
+  if (digits.length >= min && !isValidPhoneForCountry(digits, countryCode)) {
+    return `Please enter a valid mobile number for ${countryName || countryCode}`;
+  }
+  return "";
+};
+
 export const isValidPhoneForCountry = (
   mobile: string,
   countryCode: string
