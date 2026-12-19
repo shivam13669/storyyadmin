@@ -84,9 +84,12 @@ async function fetchJsonWithTimeout(url, timeoutMs = 3000) {
   }
 }
 
+const API_TIMEOUT_MS = 1500;
+const MX_TIMEOUT_MS = 1500;
+
 /**
- * Check real-time free disposable email APIs (MailCheck.ai + DeBounce)
- * to catch newer/rotating temp domains like necub.com not yet in the static npm list.
+ * Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
+ * Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
  */
 async function checkRealtimeDisposableApis(email, domain) {
   if (TRUSTED_DOMAINS.has(domain)) return false;
@@ -96,32 +99,54 @@ async function checkRealtimeDisposableApis(email, domain) {
     return cached.isDisposable;
   }
 
-  const [mailcheckRes, debounceRes] = await Promise.all([
-    fetchJsonWithTimeout(`https://api.mailcheck.ai/domain/${encodeURIComponent(domain)}`, 3000),
-    fetchJsonWithTimeout(`https://disposable.debounce.io/?email=${encodeURIComponent(email)}`, 3000),
-  ]);
+  return new Promise((resolve) => {
+    let settled = false;
+    let remaining = 2;
+    let anyResponded = false;
 
-  const mailcheckFlagged =
-    mailcheckRes && (mailcheckRes.disposable === true || mailcheckRes.spam === true);
-  const debounceFlagged =
-    debounceRes && (debounceRes.disposable === true || debounceRes.disposable === 'true');
+    const finish = (isDisposable, shouldCache = true) => {
+      if (settled) return;
+      settled = true;
+      if (shouldCache) {
+        domainReputationCache.set(domain, {
+          isDisposable,
+          expiresAt: Date.now() + DOMAIN_CACHE_TTL_MS,
+        });
+      }
+      resolve(isDisposable);
+    };
 
-  const isDisposable = Boolean(mailcheckFlagged || debounceFlagged);
+    const handleResult = (data, isFlagged) => {
+      if (data) anyResponded = true;
+      if (isFlagged) {
+        finish(true, true);
+        return;
+      }
+      remaining -= 1;
+      if (remaining === 0) {
+        finish(false, anyResponded);
+      }
+    };
 
-  // Only cache when at least one API returned a real response
-  if (mailcheckRes || debounceRes) {
-    domainReputationCache.set(domain, {
-      isDisposable,
-      expiresAt: Date.now() + DOMAIN_CACHE_TTL_MS,
-    });
-  }
+    fetchJsonWithTimeout(
+      `https://api.mailcheck.ai/domain/${encodeURIComponent(domain)}`,
+      API_TIMEOUT_MS
+    ).then((res) =>
+      handleResult(res, Boolean(res && (res.disposable === true || res.spam === true)))
+    );
 
-  return isDisposable;
+    fetchJsonWithTimeout(
+      `https://disposable.debounce.io/?email=${encodeURIComponent(email)}`,
+      API_TIMEOUT_MS
+    ).then((res) =>
+      handleResult(res, Boolean(res && (res.disposable === true || res.disposable === 'true')))
+    );
+  });
 }
 
 /**
  * Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
- * and verify the domain has MX records.
+ * and verify the domain has MX records in parallel for minimum latency.
  * Returns { valid: true } or { valid: false, error: string, code: string }.
  */
 export async function validateEmailForSignup(email) {
@@ -135,7 +160,7 @@ export async function validateEmailForSignup(email) {
     };
   }
 
-  // Layer 1: Offline static list (121,570+ known disposable domains + subdomains)
+  // Layer 1: Offline static list (0ms, 121,570+ known disposable domains + subdomains)
   if (isDisposableEmail(trimmed)) {
     return {
       valid: false,
@@ -145,37 +170,38 @@ export async function validateEmailForSignup(email) {
   }
 
   const domain = trimmed.split('@')[1];
-
-  // Layer 2: DNS MX record check (rejects fake/non-existent domains)
-  if (!TRUSTED_DOMAINS.has(domain)) {
-    try {
-      const mxRecords = await resolveMxWithTimeout(domain, 3000);
-      if (!mxRecords || mxRecords.length === 0) {
-        return {
-          valid: false,
-          error: 'This email domain cannot receive emails. Please enter a valid email address.',
-          code: 'INVALID_EMAIL_DOMAIN',
-        };
-      }
-    } catch (err) {
-      if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
-        return {
-          valid: false,
-          error: 'This email domain does not exist or cannot receive emails.',
-          code: 'INVALID_EMAIL_DOMAIN',
-        };
-      }
-      console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
-    }
+  if (TRUSTED_DOMAINS.has(domain)) {
+    return { valid: true };
   }
 
-  // Layer 3: Real-time disposable email APIs (catches rotating temp domains like necub.com)
-  const isRealtimeDisposable = await checkRealtimeDisposableApis(trimmed, domain);
+  // Layers 2 & 3 in parallel: DNS MX check + real-time disposable APIs
+  const mxPromise = resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
+    .then((records) => ({ ok: Boolean(records && records.length > 0), definite: true }))
+    .catch((err) => {
+      if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
+        return { ok: false, definite: true, code: err.code };
+      }
+      console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
+      return { ok: true, definite: false };
+    });
+
+  const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
+
+  const [mxResult, isRealtimeDisposable] = await Promise.all([mxPromise, apiPromise]);
+
   if (isRealtimeDisposable) {
     return {
       valid: false,
       error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
       code: 'DISPOSABLE_EMAIL',
+    };
+  }
+
+  if (!mxResult.ok && mxResult.definite) {
+    return {
+      valid: false,
+      error: 'This email domain does not exist or cannot receive emails.',
+      code: 'INVALID_EMAIL_DOMAIN',
     };
   }
 
