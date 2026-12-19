@@ -6,7 +6,7 @@ import {
   parsePhoneNumberFromString,
   validatePhoneNumberLength,
   type CountryCode,
-} from "libphonenumber-js";
+} from "libphonenumber-js/max";
 import examples from "libphonenumber-js/examples.mobile.json";
 
 export interface CountryOption {
@@ -136,7 +136,9 @@ export const isValidPhoneForCountry = (
   const cc = (countryCode === "UK" ? "GB" : countryCode).toUpperCase() as CountryCode;
   try {
     const phoneNumber = parsePhoneNumberFromString(digits, cc);
-    return phoneNumber ? phoneNumber.isValid() : false;
+    if (!phoneNumber || !phoneNumber.isValid()) return false;
+    const type = phoneNumber.getType();
+    return type === "MOBILE" || type === "FIXED_LINE_OR_MOBILE";
   } catch {
     return false;
   }

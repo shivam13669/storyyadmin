@@ -58,7 +58,7 @@ import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPMana
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
-import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode } from "@/lib/countryCodes";
+import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 const AdminDashboard = () => {
   const { user, isAuthenticated, isAdmin, logout, refreshUser, isLoading: authLoading } = useAuth();
@@ -218,6 +218,15 @@ const AdminDashboard = () => {
           req.min === req.max
             ? `Mobile number must be ${req.min} digits for ${selectedMobileCountry.name}`
             : `Mobile number must be between ${req.min} and ${req.max} digits`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!isValidPhoneForCountry(trimmed, selectedMobileCountry.code)) {
+      toast({
+        title: "Error",
+        description: `Please enter a valid mobile number for ${selectedMobileCountry.name}`,
         variant: "destructive",
       });
       return;

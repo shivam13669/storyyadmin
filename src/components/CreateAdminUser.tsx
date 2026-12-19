@@ -21,7 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
 import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 const validatePassword = (password: string) => {
   const requirements = {
@@ -115,6 +115,8 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
         mobileRange.min === mobileRange.max
           ? `Mobile number must be ${mobileRange.min} digits`
           : `Mobile number must be ${mobileRange.min}-${mobileRange.max} digits`;
+    } else if (!isValidPhoneForCountry(cleanMobile, selectedCountry.code)) {
+      newErrors.mobile_number = `Please enter a valid mobile number for ${selectedCountry.name}`;
     }
 
     if (!formData.password) {
