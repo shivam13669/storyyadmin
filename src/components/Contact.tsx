@@ -23,7 +23,7 @@ import {
 } from "./ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { FormEvent, useState, useEffect } from "react";
-import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
@@ -292,6 +292,9 @@ const Contact = () => {
                     type="tel"
                     placeholder="9876543210"
                     required
+                    onChange={(e) => {
+                      e.target.value = formatPhoneAsYouType(e.target.value, selectedCountry.code);
+                    }}
                     className="h-[48px] flex-1 rounded-[8px] border-[1.5px] border-[#e8e8eb] bg-white px-[12px] text-[14px] font-medium text-[#202020] outline-none transition placeholder:font-normal placeholder:text-[#89898b] focus:border-[#f36812]"
                   />
                 </div>

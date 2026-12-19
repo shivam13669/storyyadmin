@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { AdvancedDatePicker } from "@/components/AdvancedDatePicker";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 import { formatDate, startOfDay } from "date-fns";
-import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 // EmailJS Credentials
@@ -30,27 +30,6 @@ interface PricingCardProps {
   packageName?: string;
   packageSlug?: string;
 }
-
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  IT: { min: 10, max: 10 },
-  ES: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  CN: { min: 11, max: 11 },
-  SG: { min: 8, max: 8 },
-  MY: { min: 9, max: 10 },
-  TH: { min: 9, max: 10 },
-  PH: { min: 10, max: 10 },
-  ID: { min: 9, max: 12 },
-  SL: { min: 9, max: 9 },
-  NP: { min: 10, max: 10 },
-};
 
 const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Circle", price = "INR 2,30,206", oldPrice = "INR 3,06,106", saving = "SAVE INR 75,900", itineraryUrl, packageName, packageSlug }: PricingCardProps) => {
   const navigate = useNavigate();
@@ -101,12 +80,13 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, '');
-    const maxDigits = COUNTRY_DIGIT_REQUIREMENTS[selectedCountry.code]?.max || 15;
-    const truncated = digitsOnly.slice(0, maxDigits);
     setFormData({
       ...formData,
-      phoneNumber: truncated,
+      phoneNumber: formatPhoneAsYouType(
+        e.target.value,
+        selectedCountry.code,
+        formData.phoneNumber
+      ),
     });
   };
 

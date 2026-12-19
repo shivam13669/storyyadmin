@@ -16,7 +16,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, isValidPhoneForCountry } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 interface LoginModalProps {
@@ -34,45 +34,8 @@ const validateEmail = (email: string) => {
   return emailRegex.test(email);
 };
 
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  IT: { min: 10, max: 10 },
-  ES: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  CN: { min: 11, max: 11 },
-  SG: { min: 8, max: 8 },
-  MY: { min: 9, max: 10 },
-  TH: { min: 9, max: 10 },
-  PH: { min: 10, max: 10 },
-  ID: { min: 9, max: 12 },
-  SL: { min: 9, max: 9 },
-  NP: { min: 10, max: 10 },
-};
-
 const validateInternationalMobile = (mobile: string, countryCode: string): boolean => {
-  const digitCount = mobile.replace(/\D/g, '').length;
-  const requirements = COUNTRY_DIGIT_REQUIREMENTS[countryCode];
-
-  if (!requirements) {
-    return false;
-  }
-
-  if (digitCount < requirements.min || digitCount > requirements.max) {
-    return false;
-  }
-
-  try {
-    const phoneNumber = parsePhoneNumberFromString(mobile, countryCode as any);
-    return phoneNumber ? phoneNumber.isValid() : false;
-  } catch {
-    return false;
-  }
+  return isValidPhoneForCountry(mobile, countryCode);
 };
 
 const validatePassword = (password: string) => {
@@ -327,18 +290,19 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
     setIsSigningUp(true);
     setIsSendingOTP(true);
     try {
+      const cleanMobile = mobileNumber.replace(/\D/g, "");
       const signupFormDataToUse = {
         fullName,
         email: signupEmail,
         password: signupPassword,
-        mobileNumber,
+        mobileNumber: cleanMobile,
         countryCode: selectedCountry.code,
       };
 
       // Send OTP to email after checking registration details
       setOtpEmail(signupEmail);
       await sendOTP(signupEmail, 'signup', {
-        mobileNumber,
+        mobileNumber: cleanMobile,
         countryCode: selectedCountry.code,
       });
 
@@ -868,10 +832,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                               placeholder="9876543210"
                               value={mobileNumber}
                               onChange={(e) => {
-                                const digitsOnly = e.target.value.replace(/\D/g, '');
-                                const maxDigits = COUNTRY_DIGIT_REQUIREMENTS[selectedCountry.code]?.max || 15;
-                                const truncated = digitsOnly.slice(0, maxDigits);
-                                setMobileNumber(truncated);
+                                setMobileNumber(
+                                  formatPhoneAsYouType(e.target.value, selectedCountry.code, mobileNumber)
+                                );
                                 setMobileNumberError("");
                               }}
                               className={`w-full pl-11 pr-4 py-2.5 border rounded-lg focus:outline-none focus:ring-2 bg-gray-50/50 transition-all ${

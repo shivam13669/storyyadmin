@@ -37,35 +37,8 @@ import { changeUserPassword, getBookingsByUser, getTestimonialsByUser, updateUse
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import statesAndDistricts from "@/data/states-and-districts.json";
 import countries from "@/data/countries.json";
-import { COUNTRY_CODES as COUNTRIES, getNumericCountryCode } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getNumericCountryCode } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
-
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  IT: { min: 10, max: 10 },
-  ES: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  CN: { min: 11, max: 11 },
-  SG: { min: 8, max: 8 },
-  MY: { min: 9, max: 10 },
-  TH: { min: 9, max: 10 },
-  PH: { min: 10, max: 10 },
-  ID: { min: 9, max: 12 },
-  SL: { min: 9, max: 9 },
-  NP: { min: 10, max: 10 },
-  BR: { min: 10, max: 11 },
-  MX: { min: 10, max: 10 },
-  ZA: { min: 10, max: 10 },
-  HK: { min: 8, max: 8 },
-  PK: { min: 10, max: 10 },
-  BD: { min: 10, max: 10 },
-};
 
 const formatDisplayPhoneNumber = (countryCode?: string, mobileNumber?: string) => {
   if (!countryCode || !mobileNumber) return '—';
@@ -333,7 +306,8 @@ const Dashboard = () => {
       return;
     }
 
-    if (!phoneNumber.trim()) {
+    const cleanPhone = phoneNumber.replace(/\D/g, "");
+    if (!cleanPhone) {
       toast({ title: "Error", description: "Please enter your phone number", variant: "destructive" });
       return;
     }
@@ -341,7 +315,7 @@ const Dashboard = () => {
     setIsSavingPhone(true);
     try {
       await updateUser(user.id, {
-        mobileNumber: phoneNumber.trim(),
+        mobileNumber: cleanPhone,
         countryCode: selectedPhoneCountry.code,
       });
       await refreshUser();
@@ -1483,10 +1457,13 @@ const Dashboard = () => {
                               type="tel"
                               value={phoneNumber}
                               onChange={(e) => {
-                                const digitsOnly = e.target.value.replace(/\D/g, "");
-                                const maxDigits = COUNTRY_DIGIT_REQUIREMENTS[selectedPhoneCountry.code]?.max || 15;
-                                const truncated = digitsOnly.slice(0, maxDigits);
-                                setPhoneNumber(truncated);
+                                setPhoneNumber(
+                                  formatPhoneAsYouType(
+                                    e.target.value,
+                                    selectedPhoneCountry.code,
+                                    phoneNumber
+                                  )
+                                );
                               }}
                               placeholder="Enter phone number"
                               className="flex-1 px-3 py-2.5 border border-gray-200 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all h-auto"

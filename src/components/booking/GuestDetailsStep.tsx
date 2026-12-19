@@ -8,7 +8,7 @@ import { formatDate, startOfDay } from "date-fns";
 import { BookingFormData, GuestData } from "@/pages/BookingPage";
 import { DestinationPackage } from "@/data/destinations";
 import AddGuestModal from "./AddGuestModal";
-import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType } from "@/lib/countryCodes";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
 
 interface GuestDetailsStepProps {
@@ -20,20 +20,6 @@ interface GuestDetailsStepProps {
 const validateEmail = (email: string) => {
   const emailRegex = /^[a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   return emailRegex.test(email);
-};
-
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  IT: { min: 10, max: 10 },
-  ES: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  NP: { min: 10, max: 10 },
 };
 
 const GuestDetailsStep = ({
@@ -75,10 +61,13 @@ const GuestDetailsStep = ({
   };
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitsOnly = e.target.value.replace(/\D/g, "");
-    const maxDigits = COUNTRY_DIGIT_REQUIREMENTS[selectedCountry.code]?.max || 15;
-    const truncated = digitsOnly.slice(0, maxDigits);
-    onFormDataChange({ phoneNumber: truncated });
+    onFormDataChange({
+      phoneNumber: formatPhoneAsYouType(
+        e.target.value,
+        selectedCountry.code,
+        formData.phoneNumber
+      ),
+    });
   };
 
   const handleInputChange = (field: keyof Omit<BookingFormData, 'guests' | 'selectedBikeId' | 'countryCode'>) => {

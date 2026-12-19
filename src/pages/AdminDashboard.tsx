@@ -58,24 +58,7 @@ import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPMana
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
-import { COUNTRY_CODES as ADMIN_COUNTRIES, getNumericCountryCode } from "@/lib/countryCodes";
-
-const COUNTRY_DIGIT_REQUIREMENTS: Record<string, { min: number; max: number }> = {
-  IN: { min: 10, max: 10 },
-  US: { min: 10, max: 10 },
-  GB: { min: 10, max: 11 },
-  CA: { min: 10, max: 10 },
-  AU: { min: 9, max: 9 },
-  DE: { min: 10, max: 11 },
-  FR: { min: 9, max: 9 },
-  SG: { min: 8, max: 8 },
-  AE: { min: 9, max: 9 },
-  JP: { min: 10, max: 11 },
-  NP: { min: 10, max: 10 },
-  BD: { min: 10, max: 10 },
-  PK: { min: 10, max: 10 },
-  SL: { min: 9, max: 9 },
-};
+import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode } from "@/lib/countryCodes";
 
 const AdminDashboard = () => {
   const { user, isAuthenticated, isAdmin, logout, refreshUser, isLoading: authLoading } = useAuth();
@@ -221,13 +204,13 @@ const AdminDashboard = () => {
       return;
     }
 
-    const trimmed = mobileInput.trim();
+    const trimmed = mobileInput.replace(/\D/g, "");
     if (!trimmed) {
       toast({ title: "Error", description: "Please enter your mobile number", variant: "destructive" });
       return;
     }
 
-    const req = COUNTRY_DIGIT_REQUIREMENTS[selectedMobileCountry.code] || { min: 7, max: 15 };
+    const req = getCountryDigitRange(selectedMobileCountry.code);
     if (trimmed.length < req.min || trimmed.length > req.max) {
       toast({
         title: "Error",
@@ -1397,12 +1380,13 @@ const AdminDashboard = () => {
                                   inputMode="numeric"
                                   value={mobileInput}
                                   onChange={(e) => {
-                                    const maxDigits =
-                                      COUNTRY_DIGIT_REQUIREMENTS[selectedMobileCountry.code]?.max || 15;
-                                    const digitsOnly = e.target.value
-                                      .replace(/\D/g, "")
-                                      .slice(0, maxDigits);
-                                    setMobileInput(digitsOnly);
+                                    setMobileInput(
+                                      formatPhoneAsYouType(
+                                        e.target.value,
+                                        selectedMobileCountry.code,
+                                        mobileInput
+                                      )
+                                    );
                                   }}
                                   placeholder="Enter mobile number"
                                   className="flex-1 bg-white"

@@ -21,7 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import statesDistrictsData from "@/data/states-and-districts.json";
 import { UserPlus, AlertCircle, CheckCircle, Eye, EyeOff, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COUNTRY_CODES as COUNTRIES } from "@/lib/countryCodes";
+import { COUNTRY_CODES as COUNTRIES, formatPhoneAsYouType, getCountryDigitRange } from "@/lib/countryCodes";
 
 const validatePassword = (password: string) => {
   const requirements = {
@@ -106,12 +106,15 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
       newErrors.email = "Invalid email format";
     }
 
-    if (!formData.mobile_number.trim()) {
+    const cleanMobile = formData.mobile_number.replace(/\D/g, "");
+    const mobileRange = getCountryDigitRange(selectedCountry.code);
+    if (!cleanMobile) {
       newErrors.mobile_number = "Mobile number is required";
-    } else if (selectedCountry.code === "IN" && !/^\d{10}$/.test(formData.mobile_number.trim())) {
-      newErrors.mobile_number = "Mobile number must be 10 digits";
-    } else if (!/^\d{7,15}$/.test(formData.mobile_number.trim())) {
-      newErrors.mobile_number = "Please enter a valid mobile number";
+    } else if (cleanMobile.length < mobileRange.min || cleanMobile.length > mobileRange.max) {
+      newErrors.mobile_number =
+        mobileRange.min === mobileRange.max
+          ? `Mobile number must be ${mobileRange.min} digits`
+          : `Mobile number must be ${mobileRange.min}-${mobileRange.max} digits`;
     }
 
     if (!formData.password) {
@@ -164,7 +167,7 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
           full_name: formData.full_name,
           email: formData.email,
           country_code: selectedCountry.code,
-          mobile_number: formData.mobile_number.trim(),
+          mobile_number: formData.mobile_number.replace(/\D/g, ""),
           password: formData.password,
           confirmPassword: formData.confirmPassword,
           admin_type: adminType,
@@ -395,13 +398,15 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                   id="mobile_number"
                   type="tel"
                   inputMode="numeric"
-                  maxLength={selectedCountry.code === "IN" ? 10 : 15}
                   placeholder={selectedCountry.code === "IN" ? "Enter mobile number" : "Enter mobile number"}
                   value={formData.mobile_number}
                   onChange={(e) => {
-                    const maxLen = selectedCountry.code === "IN" ? 10 : 15;
-                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, maxLen);
-                    setFormData({ ...formData, mobile_number: digitsOnly });
+                    const formatted = formatPhoneAsYouType(
+                      e.target.value,
+                      selectedCountry.code,
+                      formData.mobile_number
+                    );
+                    setFormData({ ...formData, mobile_number: formatted });
                     if (errors.mobile_number) {
                       setErrors({ ...errors, mobile_number: "" });
                     }
