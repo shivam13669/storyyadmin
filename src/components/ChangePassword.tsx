@@ -66,10 +66,10 @@ export const ChangePassword: React.FC<ChangePasswordProps> = ({
       return;
     }
 
-    if (formData.newPassword.length < 6) {
+    if (formData.newPassword.length < 8) {
       setAlert({
         type: "error",
-        message: "New password must be at least 6 characters long",
+        message: "New password must be at least 8 characters long",
       });
       return;
     }

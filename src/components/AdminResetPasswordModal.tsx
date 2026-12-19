@@ -21,7 +21,7 @@ interface AdminResetPasswordModalProps {
 
 const validatePassword = (password: string) => {
   const requirements = {
-    length: password.length >= 6,
+    length: password.length >= 8,
     uppercase: /[A-Z]/.test(password),
     lowercase: /[a-z]/.test(password),
     number: /[0-9]/.test(password),
@@ -185,7 +185,7 @@ export function AdminResetPasswordModal({
                     <div className={`w-4 h-4 rounded-full flex items-center justify-center ${passwordValidation.requirements.length ? "bg-green-100" : "bg-gray-200"}`}>
                       {passwordValidation.requirements.length && <span className="text-green-600 font-bold">✓</span>}
                     </div>
-                    <span>At least 6 characters</span>
+                    <span>At least 8 characters</span>
                   </div>
                   <div className={`flex items-center gap-2 ${passwordValidation.requirements.uppercase ? "text-green-600" : "text-gray-600"}`}>
                     <div className={`w-4 h-4 rounded-full flex items-center justify-center ${passwordValidation.requirements.uppercase ? "bg-green-100" : "bg-gray-200"}`}>

@@ -186,8 +186,8 @@ export class UserRepository {
       throw new Error('User not found');
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters');
+    if (!newPassword || newPassword.length < 8) {
+      throw new Error('Password must be at least 8 characters');
     }
 
     const hashedPassword = await this.hashPassword(newPassword);
@@ -224,8 +224,8 @@ export class UserRepository {
       throw new Error('New password must be different from old password');
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      throw new Error('New password must be at least 6 characters');
+    if (!newPassword || newPassword.length < 8) {
+      throw new Error('New password must be at least 8 characters');
     }
 
     const hashedPassword = await this.hashPassword(newPassword);
