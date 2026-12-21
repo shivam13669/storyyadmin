@@ -1,9 +1,11 @@
+import crypto from 'crypto';
+
 /**
- * Generate a random 6-digit OTP
+ * Generate a cryptographically secure random 6-digit OTP
  * @returns {string} 6-digit OTP code
  */
 export function generateOTP() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return crypto.randomInt(100000, 1000000).toString();
 }
 
 /**
@@ -19,16 +21,17 @@ export function getOTPExpirationTime() {
 /**
  * Check if OTP has expired
  * @param {string} expiresAt - ISO timestamp of expiration
- * @returns {boolean} True if OTP has expired
+ * @returns {boolean} True if OTP has expired or date is invalid
  */
 export function isOTPExpired(expiresAt) {
-  const now = new Date();
-  const expiryDate = new Date(expiresAt);
-  return now > expiryDate;
+  if (!expiresAt) return true;
+  const expiryTime = new Date(expiresAt).getTime();
+  if (Number.isNaN(expiryTime)) return true;
+  return Date.now() > expiryTime;
 }
 
 /**
- * Verify OTP code
+ * Verify OTP code safely using constant-time comparison
  * @param {string} inputOTP - OTP entered by user
  * @param {string} storedOTP - OTP stored in database
  * @param {string} expiresAt - Expiration timestamp
@@ -44,8 +47,27 @@ export function verifyOTP(inputOTP, storedOTP, expiresAt) {
     };
   }
 
-  // Check if OTP matches
-  if (inputOTP.trim() !== storedOTP.trim()) {
+  // Safely convert to trimmed strings to prevent crashes on null/number inputs
+  const inputStr = String(inputOTP ?? '').trim();
+  const storedStr = String(storedOTP ?? '').trim();
+
+  if (!inputStr || !storedStr) {
+    return {
+      success: false,
+      message: 'Invalid OTP. Please check and try again.',
+      code: 'INVALID_OTP',
+    };
+  }
+
+  // Timing-safe comparison
+  const inputBuf = Buffer.from(inputStr, 'utf8');
+  const storedBuf = Buffer.from(storedStr, 'utf8');
+
+  const isMatch =
+    inputBuf.length === storedBuf.length &&
+    crypto.timingSafeEqual(inputBuf, storedBuf);
+
+  if (!isMatch) {
     return {
       success: false,
       message: 'Invalid OTP. Please check and try again.',
@@ -66,8 +88,9 @@ export function verifyOTP(inputOTP, storedOTP, expiresAt) {
  * @param {number} limit - Maximum OTPs allowed (default 3)
  * @returns {Object} Check result with exceeded flag and remaining count
  */
-export function checkOTPSendLimit(sendHistory, limit = 3) {
-  const count = sendHistory.length;
+export function checkOTPSendLimit(sendHistory = [], limit = 3) {
+  const safeHistory = Array.isArray(sendHistory) ? sendHistory : [];
+  const count = safeHistory.length;
   const exceeded = count >= limit;
 
   return {
@@ -93,8 +116,14 @@ export function checkResendCooldown(lastOTPData, cooldownSeconds = 30) {
   }
 
   const createdTime = new Date(lastOTPData.createdAt).getTime();
-  const now = new Date().getTime();
-  const elapsedSeconds = Math.floor((now - createdTime) / 1000);
+  if (Number.isNaN(createdTime)) {
+    return {
+      allowed: true,
+      remaining: 0,
+    };
+  }
+
+  const elapsedSeconds = Math.floor((Date.now() - createdTime) / 1000);
   const remaining = Math.max(0, cooldownSeconds - elapsedSeconds);
 
   return {
@@ -109,8 +138,9 @@ export function checkResendCooldown(lastOTPData, cooldownSeconds = 30) {
  * @param {number} limit - Maximum attempts allowed (default 3)
  * @returns {Object} Check result with exceeded flag and attempt count
  */
-export function checkWrongAttemptLimit(attempts, limit = 3) {
-  const wrongAttempts = attempts.filter(a => !a.isCorrect).length;
+export function checkWrongAttemptLimit(attempts = [], limit = 3) {
+  const safeAttempts = Array.isArray(attempts) ? attempts : [];
+  const wrongAttempts = safeAttempts.filter((a) => !a?.isCorrect).length;
   const exceeded = wrongAttempts >= limit;
 
   return {
@@ -127,16 +157,22 @@ export function checkWrongAttemptLimit(attempts, limit = 3) {
  * @returns {Object} Check result with blocked flag and remaining time
  */
 export function checkEmailBlock(activeBlock) {
-  if (!activeBlock) {
+  if (!activeBlock || !activeBlock.unblockAt) {
     return {
       blocked: false,
       remaining: 0,
     };
   }
 
-  const now = new Date().getTime();
   const unblockTime = new Date(activeBlock.unblockAt).getTime();
-  const remainingMs = Math.max(0, unblockTime - now);
+  if (Number.isNaN(unblockTime)) {
+    return {
+      blocked: false,
+      remaining: 0,
+    };
+  }
+
+  const remainingMs = Math.max(0, unblockTime - Date.now());
   const remainingMinutes = Math.ceil(remainingMs / (60 * 1000));
 
   return {

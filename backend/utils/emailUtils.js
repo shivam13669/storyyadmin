@@ -26,7 +26,7 @@ const TRUSTED_DOMAINS = new Set([
 ]);
 
 // Cache real-time API results per domain for 24h (capped at 5,000 entries to prevent memory leaks)
-const DOMAIN_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const DOMAIN_CACHE_TTL_MS = 60 * 1000;
 const DOMAIN_CACHE_MAX_SIZE = 5000;
 const domainReputationCache = new Map();
 
@@ -58,7 +58,7 @@ function setCachedDomain(domain, isDisposable) {
 const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /**
- * Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
+- Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
  */
 export function isDisposableEmail(email) {
   if (!email || typeof email !== 'string') return false;
@@ -114,8 +114,8 @@ const API_TIMEOUT_MS = 1500;
 const MX_TIMEOUT_MS = 1500;
 
 /**
- * Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
- * Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
+- Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
+- Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
  */
 async function checkRealtimeDisposableApis(email, domain) {
   if (TRUSTED_DOMAINS.has(domain)) return false;
@@ -168,9 +168,9 @@ async function checkRealtimeDisposableApis(email, domain) {
 }
 
 /**
- * Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
- * and verify the domain has MX records in parallel for minimum latency.
- * Returns { valid: true } or { valid: false, error: string, code: string }.
+- Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
+- and verify the domain has MX records in parallel for minimum latency.
+- Returns { valid: true } or { valid: false, error: string, code: string }.
  */
 export async function validateEmailForSignup(email) {
   const trimmed = String(email || '').trim().toLowerCase();
@@ -197,36 +197,59 @@ export async function validateEmailForSignup(email) {
     return { valid: true };
   }
 
-  // Layers 2 & 3 in parallel: DNS MX check + real-time disposable APIs
-  const mxPromise = resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
-    .then((records) => ({ ok: Boolean(records && records.length > 0), definite: true }))
-    .catch((err) => {
-      if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
-        return { ok: false, definite: true, code: err.code };
+  // Layers 2 & 3 in parallel with short-circuit: reject immediately as soon as either MX or API fails
+  return new Promise((resolve) => {
+    let settled = false;
+    let remaining = 2;
+
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+
+    const doneOne = () => {
+      remaining -= 1;
+      if (remaining === 0) {
+        finish({ valid: true });
       }
-      console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
-      return { ok: true, definite: false };
+    };
+
+    resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
+      .then((records) => {
+        if (!records || records.length === 0) {
+          finish({
+            valid: false,
+            error: 'This email domain does not exist or cannot receive emails.',
+            code: 'INVALID_EMAIL_DOMAIN',
+          });
+          return;
+        }
+        doneOne();
+      })
+      .catch((err) => {
+        if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
+          finish({
+            valid: false,
+            error: 'This email domain does not exist or cannot receive emails.',
+            code: 'INVALID_EMAIL_DOMAIN',
+          });
+          return;
+        }
+        console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
+        doneOne();
+      });
+
+    checkRealtimeDisposableApis(trimmed, domain).then((isRealtimeDisposable) => {
+      if (isRealtimeDisposable) {
+        finish({
+          valid: false,
+          error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
+          code: 'DISPOSABLE_EMAIL',
+        });
+        return;
+      }
+      doneOne();
     });
-
-  const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
-
-  const [mxResult, isRealtimeDisposable] = await Promise.all([mxPromise, apiPromise]);
-
-  if (isRealtimeDisposable) {
-    return {
-      valid: false,
-      error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
-      code: 'DISPOSABLE_EMAIL',
-    };
-  }
-
-  if (!mxResult.ok && mxResult.definite) {
-    return {
-      valid: false,
-      error: 'This email domain does not exist or cannot receive emails.',
-      code: 'INVALID_EMAIL_DOMAIN',
-    };
-  }
-
-  return { valid: true };
+  });
 }
