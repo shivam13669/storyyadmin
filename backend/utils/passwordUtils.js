@@ -15,6 +15,14 @@ export function validatePasswordStrength(password) {
     };
   }
 
+  if (password.length > 128) {
+    return {
+      valid: false,
+      error: 'Password must not exceed 128 characters.',
+      code: 'PASSWORD_TOO_LONG',
+    };
+  }
+
   const meetsAll =
     password.length >= 8 &&
     /[A-Z]/.test(password) &&
