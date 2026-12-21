@@ -69,7 +69,7 @@ export async function sendOTPEmail(email, otp) {
       <td align="center" style="padding:28px 12px;">
 
         <!-- Card -->
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 10px 32px rgba(20,30,50,0.10);">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 10px 32px rgba(20,30,50,0.10);">
 
           <!-- Top photo -->
           <tr>
