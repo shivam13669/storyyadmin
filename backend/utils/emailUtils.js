@@ -110,7 +110,7 @@ async function fetchJsonWithTimeout(url, timeoutMs = 3000) {
   }
 }
 
-const API_TIMEOUT_MS = 3000;
+const API_TIMEOUT_MS = 1500;
 const MX_TIMEOUT_MS = 1500;
 
 /**
@@ -128,7 +128,7 @@ async function checkRealtimeDisposableApis(email, domain) {
   return new Promise((resolve) => {
     let settled = false;
     let remaining = 2;
-    let respondedCount = 0;
+    let anyResponded = false;
 
     const finish = (isDisposable, shouldCache = true) => {
       if (settled) return;
@@ -140,15 +140,14 @@ async function checkRealtimeDisposableApis(email, domain) {
     };
 
     const handleResult = (data, isFlagged) => {
-      if (data) respondedCount += 1;
+      if (data) anyResponded = true;
       if (isFlagged) {
         finish(true, true);
         return;
       }
       remaining -= 1;
       if (remaining === 0) {
-        // Only cache "safe" (false) when ALL APIs actually responded (no timeout / 429)
-        finish(false, respondedCount === 2);
+        finish(false, anyResponded);
       }
     };
 
@@ -211,40 +210,23 @@ export async function validateEmailForSignup(email) {
 
   const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
 
-  return new Promise((resolve) => {
-    let settled = false;
-    let remaining = 2;
+  const [mxResult, isRealtimeDisposable] = await Promise.all([mxPromise, apiPromise]);
 
-    const done = (result) => {
-      if (settled) return;
-      settled = true;
-      resolve(result);
+  if (isRealtimeDisposable) {
+    return {
+      valid: false,
+      error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
+      code: 'DISPOSABLE_EMAIL',
     };
+  }
 
-    mxPromise.then((mxResult) => {
-      if (!mxResult.ok && mxResult.definite) {
-        done({
-          valid: false,
-          error: 'This email domain does not exist or cannot receive emails.',
-          code: 'INVALID_EMAIL_DOMAIN',
-        });
-        return;
-      }
-      remaining -= 1;
-      if (remaining === 0) done({ valid: true });
-    });
+  if (!mxResult.ok && mxResult.definite) {
+    return {
+      valid: false,
+      error: 'This email domain does not exist or cannot receive emails.',
+      code: 'INVALID_EMAIL_DOMAIN',
+    };
+  }
 
-    apiPromise.then((isRealtimeDisposable) => {
-      if (isRealtimeDisposable) {
-        done({
-          valid: false,
-          error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
-          code: 'DISPOSABLE_EMAIL',
-        });
-        return;
-      }
-      remaining -= 1;
-      if (remaining === 0) done({ valid: true });
-    });
-  });
+  return { valid: true };
 }
