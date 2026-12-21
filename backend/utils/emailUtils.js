@@ -197,19 +197,7 @@ export async function validateEmailForSignup(email) {
     return { valid: true };
   }
 
-  // Layers 2 & 3 in parallel: short-circuit immediately on the first rejection
-  const mxPromise = resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
-    .then((records) => ({ ok: Boolean(records && records.length > 0), definite: true }))
-    .catch((err) => {
-      if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
-        return { ok: false, definite: true, code: err.code };
-      }
-      console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
-      return { ok: true, definite: false };
-    });
-
-  const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
-
+  // Layers 2 & 3 in parallel with short-circuit: reject immediately as soon as either MX or API fails
   return new Promise((resolve) => {
     let settled = false;
     let remaining = 2;
@@ -220,20 +208,39 @@ export async function validateEmailForSignup(email) {
       resolve(result);
     };
 
-    mxPromise.then((mxResult) => {
-      if (!mxResult.ok && mxResult.definite) {
-        finish({
-          valid: false,
-          error: 'This email domain does not exist or cannot receive emails.',
-          code: 'INVALID_EMAIL_DOMAIN',
-        });
-        return;
-      }
+    const doneOne = () => {
       remaining -= 1;
-      if (remaining === 0) finish({ valid: true });
-    });
+      if (remaining === 0) {
+        finish({ valid: true });
+      }
+    };
 
-    apiPromise.then((isRealtimeDisposable) => {
+    resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
+      .then((records) => {
+        if (!records || records.length === 0) {
+          finish({
+            valid: false,
+            error: 'This email domain does not exist or cannot receive emails.',
+            code: 'INVALID_EMAIL_DOMAIN',
+          });
+          return;
+        }
+        doneOne();
+      })
+      .catch((err) => {
+        if (err.code === 'ENOTFOUND' || err.code === 'ENODATA') {
+          finish({
+            valid: false,
+            error: 'This email domain does not exist or cannot receive emails.',
+            code: 'INVALID_EMAIL_DOMAIN',
+          });
+          return;
+        }
+        console.warn(`⚠️ MX lookup skipped for ${domain} (${err.code || err.message})`);
+        doneOne();
+      });
+
+    checkRealtimeDisposableApis(trimmed, domain).then((isRealtimeDisposable) => {
       if (isRealtimeDisposable) {
         finish({
           valid: false,
@@ -242,8 +249,7 @@ export async function validateEmailForSignup(email) {
         });
         return;
       }
-      remaining -= 1;
-      if (remaining === 0) finish({ valid: true });
+      doneOne();
     });
   });
 }
