@@ -25,7 +25,7 @@ export async function sendOTPEmail(email, otp) {
     // ---------- Email design assets (hosted on the website: public/email/*) ----------
     // Emails cannot use inline <svg> or .svg files (Gmail/Outlook block them) → PNG/JPG only.
     const ASSET = (process.env.EMAIL_ASSET_BASE || 'https://www.storiesbyfoot.com/email').replace(/\/$/, '');
-    const HEADER_IMG = `${ASSET}/email-header.jpg`;       // top photo (logo + mountains + rider), 1200px wide
+    const HEADER_IMG = `${ASSET}/email-header.png`;       // top photo (logo + mountains + rider), 1200px wide
     const MOUNTAINS_IMG = `${ASSET}/email-mountains.png`; // bottom mountain illustration, 1200px wide, transparent PNG
     const ICON_SHIELD = `${ASSET}/email-icon-shield.png`;
     const ICON_CLOCK = `${ASSET}/email-icon-clock.png`;
