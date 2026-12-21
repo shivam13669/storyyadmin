@@ -547,8 +547,30 @@ router.post('/send-otp', async (req, res) => {
     const db = getDB();
     console.log(`📧 Sending OTP to: ${emailLower} for purpose: ${purpose}`);
 
+    if (purpose === 'signup' && (!mobileNumber || !countryCode)) {
+      return res.status(400).json({ error: 'Mobile number and country code are required' });
+    }
+
+    // Run independent DB & email checks in parallel (1 round-trip instead of 6+)
+    const [
+      activeBlock,
+      sendHistory,
+      lastOTP,
+      emailCheck,
+      emailAlreadyExists,
+      mobileAlreadyExists,
+      resetUser,
+    ] = await Promise.all([
+      db.getActiveOTPBlock(emailLower),
+      db.getOTPSendHistory(emailLower, purpose, 24),
+      db.getOTP(emailLower),
+      purpose === 'signup' ? validateEmailForSignup(emailLower) : Promise.resolve(null),
+      purpose === 'signup' ? db.emailExists(emailLower) : Promise.resolve(false),
+      purpose === 'signup' ? db.mobileNumberExists(mobileNumber) : Promise.resolve(false),
+      purpose === 'password-reset' ? UserRepository.getByEmail(emailLower) : Promise.resolve(null),
+    ]);
+
     // Check if email is currently blocked
-    const activeBlock = await db.getActiveOTPBlock(emailLower);
     if (activeBlock) {
       const blockStatus = checkEmailBlock(activeBlock);
       if (blockStatus.blocked) {
@@ -561,7 +583,6 @@ router.post('/send-otp', async (req, res) => {
     }
 
     // Check OTP send history for daily limit (3 per email per purpose per 24h)
-    const sendHistory = await db.getOTPSendHistory(emailLower, purpose, 24);
     const sendLimitCheck = checkOTPSendLimit(sendHistory, 3);
     if (sendLimitCheck.exceeded) {
       return res.status(429).json({
@@ -571,7 +592,6 @@ router.post('/send-otp', async (req, res) => {
     }
 
     // Check resend cooldown (30 seconds)
-    const lastOTP = await db.getOTP(emailLower);
     if (lastOTP) {
       const cooldownCheck = checkResendCooldown(lastOTP, 30);
       if (!cooldownCheck.allowed) {
@@ -583,32 +603,24 @@ router.post('/send-otp', async (req, res) => {
       }
     }
 
-    // If this is for signup, validate email domain and make sure the email/mobile aren't already registered
+    // If this is for signup, enforce email domain & uniqueness checks
     if (purpose === 'signup') {
-      const emailCheck = await validateEmailForSignup(emailLower);
-      if (!emailCheck.valid) {
+      if (emailCheck && !emailCheck.valid) {
         return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
       }
 
-      if (!mobileNumber || !countryCode) {
-        return res.status(400).json({ error: 'Mobile number and country code are required' });
-      }
-
-      if (await db.emailExists(emailLower)) {
+      if (emailAlreadyExists) {
         return res.status(409).json({ error: 'Email already registered' });
       }
 
-      if (await db.mobileNumberExists(mobileNumber)) {
+      if (mobileAlreadyExists) {
         return res.status(409).json({ error: 'Mobile number already registered' });
       }
     }
 
     // If this is for password reset, verify email exists
-    if (purpose === 'password-reset') {
-      const user = await UserRepository.getByEmail(emailLower);
-      if (!user) {
-        return res.status(404).json({ error: 'This email doesn\'t associated to any account' });
-      }
+    if (purpose === 'password-reset' && !resetUser) {
+      return res.status(404).json({ error: 'This email doesn\'t associated to any account' });
     }
 
     // Generate OTP
