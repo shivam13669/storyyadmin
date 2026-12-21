@@ -22,102 +22,156 @@ function getResendClient() {
  */
 export async function sendOTPEmail(email, otp) {
   try {
-    const htmlContent = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-          }
-          .container {
-            max-width: 600px;
-            margin: 0 auto;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-          }
-          .header {
-            text-align: center;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #007bff;
-          }
-          .header h1 {
-            color: #007bff;
-            margin: 0;
-          }
-          .content {
-            padding: 20px 0;
-          }
-          .otp-box {
-            background-color: #f5f5f5;
-            border-left: 4px solid #007bff;
-            padding: 20px;
-            margin: 20px 0;
-            text-align: center;
-          }
-          .otp-code {
-            font-size: 32px;
-            font-weight: bold;
-            color: #007bff;
-            letter-spacing: 5px;
-            margin: 10px 0;
-          }
-          .otp-expiry {
-            color: #666;
-            font-size: 14px;
-            margin-top: 15px;
-          }
-          .footer {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-            color: #666;
-            font-size: 12px;
-          }
-          .warning {
-            background-color: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin: 15px 0;
-            border-radius: 4px;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h1>Stories by Foot</h1>
-          </div>
+    // ---------- Email design assets (hosted on the website: public/email/*) ----------
+    // Emails cannot use inline <svg> or .svg files (Gmail/Outlook block them) → PNG/JPG only.
+    const ASSET = (process.env.EMAIL_ASSET_BASE || 'https://www.storiesbyfoot.com/email').replace(/\/$/, '');
+    const HEADER_IMG = `${ASSET}/email-header.jpg`;       // top photo (logo + mountains + rider), 1200px wide
+    const MOUNTAINS_IMG = `${ASSET}/email-mountains.png`; // bottom mountain illustration, 1200px wide, transparent PNG
+    const ICON_SHIELD = `${ASSET}/email-icon-shield.png`;
+    const ICON_CLOCK = `${ASSET}/email-icon-clock.png`;
+    const ICON_LOCK = `${ASSET}/email-icon-lock.png`;
+    const FONT = "'Segoe UI', -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
-          <div class="content">
-            <p>Hello,</p>
+    // One box per digit (works for any OTP length)
+    const digitCells = String(otp)
+      .split('')
+      .map(
+        (d) => `<td class="otp-cell" width="46" height="54" align="center" valign="middle" style="width:46px;height:54px;background-color:#ffffff;border:1px solid #f6c48d;border-radius:10px;font-family:${FONT};font-size:28px;line-height:54px;font-weight:700;color:#0b1b2b;">${d}</td>`
+      )
+      .join('<td width="8" style="width:8px;font-size:0;line-height:0;">&nbsp;</td>');
 
-            <p>You requested a verification code to complete your action. Use the code below:</p>
+    const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>Verify Your Email - Stories by Foot</title>
+  <style>
+    @media only screen and (max-width: 480px) {
+      .px { padding-left: 22px !important; padding-right: 22px !important; }
+      .otp-cell { width: 38px !important; height: 48px !important; line-height: 48px !important; font-size: 24px !important; }
+      .h1 { font-size: 26px !important; }
+      .exp { font-size: 15px !important; }
+      .lockcell { width: 44px !important; padding-left: 12px !important; }
+      .note { font-size: 14px !important; padding-right: 14px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;">
+  <!-- Inbox preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all;">
+    Your Stories by Foot verification code is ${otp}. It expires in 5 minutes.
+  </div>
 
-            <div class="otp-box">
-              <p style="margin: 0; color: #666;">Your verification code is:</p>
-              <div class="otp-code">${otp}</div>
-              <div class="otp-expiry">This code expires in 5 minutes</div>
-            </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f5f7;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
 
-            <div class="warning">
-              <strong>Security Notice:</strong> If you didn't request this code, please ignore this email. Do not share this code with anyone.
-            </div>
+        <!-- Card -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 10px 32px rgba(20,30,50,0.10);">
 
-            <p>Thank you,<br>Stories by Foot Team</p>
-          </div>
+          <!-- Top photo -->
+          <tr>
+            <td style="padding:0;font-size:0;line-height:0;">
+              <img src="${HEADER_IMG}" width="600" alt="Stories by Foot - Travel, Explore, Experience" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;">
+            </td>
+          </tr>
 
-          <div class="footer">
-            <p>© 2026 Stories by Foot. All rights reserved.</p>
-            <p>This is an automated email. Please do not reply to this message.</p>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
+          <!-- Shield icon + title -->
+          <tr>
+            <td align="center" style="padding:2px 40px 0 40px;font-size:0;line-height:0;">
+              <img src="${ICON_SHIELD}" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;">
+            </td>
+          </tr>
+          <tr>
+            <td align="center" class="h1" style="padding:14px 40px 0 40px;font-family:${FONT};font-size:32px;line-height:40px;font-weight:800;color:#0b1b2b;">
+              Verify Your Email
+            </td>
+          </tr>
+
+          <!-- Intro text -->
+          <tr>
+            <td class="px" style="padding:22px 52px 0 52px;font-family:${FONT};font-size:16px;line-height:26px;color:#0b1b2b;">
+              Hello,<br>
+              You requested a verification code to complete your action. Use the code below:
+            </td>
+          </tr>
+
+          <!-- OTP boxes -->
+          <tr>
+            <td align="center" class="px" style="padding:24px 40px 0 40px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="background-color:#fdeedd;border-radius:14px;">
+                <tr>
+                  <td style="padding:16px 20px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>${digitCells}</tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Expiry -->
+          <tr>
+            <td align="center" style="padding:20px 40px 0 40px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr>
+                  <td valign="middle" style="padding-right:8px;font-size:0;line-height:0;">
+                    <img src="${ICON_CLOCK}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">
+                  </td>
+                  <td valign="middle" class="exp" style="font-family:${FONT};font-size:16px;line-height:24px;color:#0b1b2b;">
+                    This code expires in <span style="color:#f26b1d;font-weight:700;white-space:nowrap;">5 minutes.</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Security notice -->
+          <tr>
+            <td class="px" style="padding:24px 52px 0 52px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fdf3e4;border-radius:14px;">
+                <tr>
+                  <td width="56" class="lockcell" valign="middle" align="center" style="padding:18px 0 18px 18px;font-size:0;line-height:0;">
+                    <img src="${ICON_LOCK}" width="34" height="34" alt="" style="display:block;border:0;width:34px;height:34px;">
+                  </td>
+                  <td valign="middle" class="note" style="padding:16px 20px 16px 12px;font-family:${FONT};font-size:15px;line-height:23px;color:#0b1b2b;">
+                    <strong>Security Notice:</strong> If you didn't request this code, please ignore this email. Do not share this code with anyone.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Thank you + mountains background -->
+          <tr>
+            <td class="px" background="${MOUNTAINS_IMG}" bgcolor="#ffffff" style="padding:30px 52px 92px 52px;background-color:#ffffff;background-image:url('${MOUNTAINS_IMG}');background-repeat:no-repeat;background-position:right bottom;background-size:100% auto;font-family:${FONT};font-size:16px;line-height:24px;color:#0b1b2b;">
+              Thank you,<br>
+              <strong style="font-size:17px;">Stories by Foot Team</strong>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;">
+                <tr><td width="44" height="3" style="width:44px;height:3px;background-color:#f26b1d;font-size:0;line-height:0;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Small footer under the card (delete this block if you do not want it) -->
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+          <tr>
+            <td align="center" style="padding:16px 20px 0 20px;font-family:${FONT};font-size:12px;line-height:18px;color:#8a919b;">
+              &copy; ${new Date().getFullYear()} Stories by Foot. All rights reserved.<br>
+              This is an automated email. Please do not reply to this message.
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 
     const resendClient = getResendClient();
     const result = await resendClient.emails.send({
