@@ -1,3 +1,4 @@
+
 import { Resend } from 'resend';
 
 // Initialize Resend client (lazily)
@@ -25,8 +26,8 @@ export async function sendOTPEmail(email, otp) {
     // ---------- Email design assets (hosted on the website: public/email/*) ----------
     // Emails cannot use inline <svg> or .svg files (Gmail/Outlook block them) → PNG/JPG only.
     const ASSET = (process.env.EMAIL_ASSET_BASE || 'https://www.storiesbyfoot.com/email').replace(/\/$/, '');
-    const HEADER_IMG = `${ASSET}/email-header.png`;       // top photo (logo + mountains + rider), 1200px wide
-    const MOUNTAINS_IMG = `${ASSET}/email-mountains.png`; // bottom mountain illustration, 1200px wide, transparent PNG
+    const HEADER_IMG = `${ASSET}/email-header.png`;
+    const MOUNTAINS_IMG = `${ASSET}/email-mountains.png`;
     const ICON_SHIELD = `${ASSET}/email-icon-shield.png`;
     const ICON_CLOCK = `${ASSET}/email-icon-clock.png`;
     const ICON_LOCK = `${ASSET}/email-icon-lock.png`;
@@ -81,7 +82,16 @@ export async function sendOTPEmail(email, otp) {
           <!-- Shield icon + title -->
           <tr>
             <td align="center" style="padding:2px 40px 0 40px;font-size:0;line-height:0;">
-              <img src="${ICON_SHIELD}" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;">
+
+              <!-- Shield icon background -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="background-color:#fdf3e4;border-radius:14px;">
+                <tr>
+                  <td width="56" height="56" align="center" valign="middle">
+                    <img src="${ICON_SHIELD}" width="56" height="56" alt="" style="display:block;border:0;width:56px;height:56px;">
+                  </td>
+                </tr>
+              </table>
+
             </td>
           </tr>
           <tr>
@@ -116,16 +126,25 @@ export async function sendOTPEmail(email, otp) {
           <!-- Expiry -->
           <tr>
             <td align="center" style="padding:20px 40px 0 40px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+
+              <!-- Expiry background -->
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="background-color:#fdf3e4;border-radius:14px;">
                 <tr>
-                  <td valign="middle" style="padding-right:8px;font-size:0;line-height:0;">
-                    <img src="${ICON_CLOCK}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">
-                  </td>
-                  <td valign="middle" class="exp" style="font-family:${FONT};font-size:16px;line-height:24px;color:#0b1b2b;">
-                    This code expires in <span style="color:#f26b1d;font-weight:700;white-space:nowrap;">5 minutes.</span>
+                  <td style="padding:12px 18px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                      <tr>
+                        <td valign="middle" style="padding-right:8px;font-size:0;line-height:0;">
+                          <img src="${ICON_CLOCK}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">
+                        </td>
+                        <td valign="middle" class="exp" style="font-family:${FONT};font-size:16px;line-height:24px;color:#0b1b2b;">
+                          This code expires in <span style="color:#f26b1d;font-weight:700;white-space:nowrap;">5 minutes.</span>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
+
             </td>
           </tr>
 
@@ -157,7 +176,7 @@ export async function sendOTPEmail(email, otp) {
           </tr>
         </table>
 
-        <!-- Small footer under the card (delete this block if you do not want it) -->
+        <!-- Small footer under the card -->
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
           <tr>
             <td align="center" style="padding:16px 20px 0 20px;font-family:${FONT};font-size:12px;line-height:18px;color:#8a919b;">
