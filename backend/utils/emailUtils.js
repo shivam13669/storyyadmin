@@ -197,7 +197,7 @@ export async function validateEmailForSignup(email) {
     return { valid: true };
   }
 
-  // Layers 2 & 3 in parallel: DNS MX check + real-time disposable APIs
+  // Layers 2 & 3 in parallel: short-circuit immediately on the first rejection
   const mxPromise = resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
     .then((records) => ({ ok: Boolean(records && records.length > 0), definite: true }))
     .catch((err) => {
@@ -210,23 +210,40 @@ export async function validateEmailForSignup(email) {
 
   const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
 
-  const [mxResult, isRealtimeDisposable] = await Promise.all([mxPromise, apiPromise]);
+  return new Promise((resolve) => {
+    let settled = false;
+    let remaining = 2;
 
-  if (isRealtimeDisposable) {
-    return {
-      valid: false,
-      error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
-      code: 'DISPOSABLE_EMAIL',
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
     };
-  }
 
-  if (!mxResult.ok && mxResult.definite) {
-    return {
-      valid: false,
-      error: 'This email domain does not exist or cannot receive emails.',
-      code: 'INVALID_EMAIL_DOMAIN',
-    };
-  }
+    mxPromise.then((mxResult) => {
+      if (!mxResult.ok && mxResult.definite) {
+        finish({
+          valid: false,
+          error: 'This email domain does not exist or cannot receive emails.',
+          code: 'INVALID_EMAIL_DOMAIN',
+        });
+        return;
+      }
+      remaining -= 1;
+      if (remaining === 0) finish({ valid: true });
+    });
 
-  return { valid: true };
+    apiPromise.then((isRealtimeDisposable) => {
+      if (isRealtimeDisposable) {
+        finish({
+          valid: false,
+          error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
+          code: 'DISPOSABLE_EMAIL',
+        });
+        return;
+      }
+      remaining -= 1;
+      if (remaining === 0) finish({ valid: true });
+    });
+  });
 }
