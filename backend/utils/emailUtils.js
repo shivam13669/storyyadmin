@@ -58,7 +58,7 @@ function setCachedDomain(domain, isDisposable) {
 const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /**
- * Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
+- Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
  */
 export function isDisposableEmail(email) {
   if (!email || typeof email !== 'string') return false;
@@ -114,8 +114,8 @@ const API_TIMEOUT_MS = 1500;
 const MX_TIMEOUT_MS = 1500;
 
 /**
- * Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
- * Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
+- Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
+- Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
  */
 async function checkRealtimeDisposableApis(email, domain) {
   if (TRUSTED_DOMAINS.has(domain)) return false;
@@ -168,9 +168,9 @@ async function checkRealtimeDisposableApis(email, domain) {
 }
 
 /**
- * Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
- * and verify the domain has MX records in parallel for minimum latency.
- * Returns { valid: true } or { valid: false, error: string, code: string }.
+- Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
+- and verify the domain has MX records in parallel for minimum latency.
+- Returns { valid: true } or { valid: false, error: string, code: string }.
  */
 export async function validateEmailForSignup(email) {
   const trimmed = String(email || '').trim().toLowerCase();
