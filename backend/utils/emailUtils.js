@@ -128,7 +128,7 @@ async function checkRealtimeDisposableApis(email, domain) {
   return new Promise((resolve) => {
     let settled = false;
     let remaining = 2;
-    let anyResponded = false;
+    let respondedCount = 0;
 
     const finish = (isDisposable, shouldCache = true) => {
       if (settled) return;
@@ -140,14 +140,15 @@ async function checkRealtimeDisposableApis(email, domain) {
     };
 
     const handleResult = (data, isFlagged) => {
-      if (data) anyResponded = true;
+      if (data) respondedCount += 1;
       if (isFlagged) {
         finish(true, true);
         return;
       }
       remaining -= 1;
       if (remaining === 0) {
-        finish(false, anyResponded);
+        // Only cache "safe" (false) when ALL APIs actually responded (no timeout / 429)
+        finish(false, respondedCount === 2);
       }
     };
 
