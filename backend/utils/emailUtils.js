@@ -110,7 +110,7 @@ async function fetchJsonWithTimeout(url, timeoutMs = 3000) {
   }
 }
 
-const API_TIMEOUT_MS = 1500;
+const API_TIMEOUT_MS = 3000;
 const MX_TIMEOUT_MS = 1500;
 
 /**
