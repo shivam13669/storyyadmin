@@ -1,6 +1,8 @@
+const MAX_PASSWORD_LENGTH = 128;
+
 /**
  * Validate password strength matching frontend requirements:
- * - At least 8 characters
+ * - Between 8 and 128 characters
  * - At least one uppercase letter
  * - At least one lowercase letter
  * - At least one number
@@ -15,10 +17,10 @@ export function validatePasswordStrength(password) {
     };
   }
 
-  if (password.length > 128) {
+  if (password.length > MAX_PASSWORD_LENGTH) {
     return {
       valid: false,
-      error: 'Password must not exceed 128 characters.',
+      error: `Password must not exceed ${MAX_PASSWORD_LENGTH} characters.`,
       code: 'PASSWORD_TOO_LONG',
     };
   }
