@@ -1,4 +1,5 @@
 import express from 'express';
+import { createVerify } from 'node:crypto';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { sendOTPEmail } from '../services/emailService.js';
 import {
@@ -16,6 +17,101 @@ import { validatePasswordStrength } from '../utils/passwordUtils.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+let googleCertCache = {
+  certs: null,
+  expiresAt: 0
+};
+
+async function verifyGoogleCredential(credential) {
+  if (typeof credential !== 'string' || credential.length > 16384) {
+    throw new Error('Invalid Google credential');
+  }
+
+  const parts = credential.split('.');
+  if (parts.length !== 3) {
+    throw new Error('Invalid Google credential');
+  }
+
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+  } catch {
+    throw new Error('Invalid Google credential');
+  }
+
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string') {
+    throw new Error('Invalid Google credential');
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    throw new Error('Google sign-in is not configured on the server');
+  }
+
+  if (!googleCertCache.certs || Date.now() >= googleCertCache.expiresAt) {
+    const response = await fetch('https://www.googleapis.com/oauth2/v1/certs');
+    if (!response.ok) {
+      throw new Error('Unable to verify Google credential');
+    }
+
+    const certs = await response.json();
+    const cacheControl = response.headers.get('cache-control') || '';
+    const maxAgeMatch = cacheControl.match(/max-age=(\\d+)/i);
+    const maxAgeSeconds = maxAgeMatch ? Math.min(Number(maxAgeMatch[1]), 86400) : 300;
+
+    googleCertCache = {
+      certs,
+      expiresAt: Date.now() + Math.max(maxAgeSeconds, 60) * 1000
+    };
+  }
+
+  const certificate = googleCertCache.certs[header.kid];
+  if (!certificate) {
+    googleCertCache.expiresAt = 0;
+    throw new Error('Invalid Google credential');
+  }
+
+  const verifier = createVerify('RSA-SHA256');
+  verifier.update(parts[0] + '.' + parts[1]);
+  verifier.end();
+
+  let signatureValid = false;
+  try {
+    signatureValid = verifier.verify(certificate, Buffer.from(parts[2], 'base64url'));
+  } catch {
+    signatureValid = false;
+  }
+
+  if (!signatureValid) {
+    throw new Error('Invalid Google credential');
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const issuerValid = payload.iss === 'accounts.google.com' || payload.iss === 'https://accounts.google.com';
+  const audienceValid = payload.aud === clientId;
+  const authorizedPartyValid = !payload.azp || payload.azp === clientId;
+
+  if (
+    !issuerValid ||
+    !audienceValid ||
+    !authorizedPartyValid ||
+    typeof payload.exp !== 'number' ||
+    payload.exp <= now ||
+    (typeof payload.iat === 'number' && payload.iat > now + 300) ||
+    typeof payload.sub !== 'string' ||
+    !payload.sub ||
+    typeof payload.email !== 'string' ||
+    payload.email_verified !== true
+  ) {
+    throw new Error('Invalid or expired Google credential');
+  }
+
+  return payload;
+}
+
 
 function calculateAgeFromDateOfBirth(dateOfBirth) {
   if (!dateOfBirth) return null;
@@ -827,35 +923,41 @@ router.post('/reset-password-with-email', async (req, res) => {
  * Handle Google OAuth login/signup
  */
 router.post('/google', async (req, res) => {
+  const requestStartedAt = performance.now();
+  let verificationMs = null;
+  let accountLookupMs = null;
+  let loginOutcome = 'error';
+
   try {
     const { credential } = req.body;
 
     if (!credential) {
+      loginOutcome = 'missing-credential';
       return res.status(400).json({ error: 'Google credential required' });
     }
 
-    // Decode the JWT token from Google
-    // The credential is a JWT token from Google
-    const parts = credential.split('.');
-    if (parts.length !== 3) {
-      return res.status(400).json({ error: 'Invalid Google credential' });
-    }
-
-    // Decode the payload (parts[1])
+    const verificationStartedAt = performance.now();
     let googleData;
     try {
-      const decoded = Buffer.from(parts[1], 'base64').toString('utf-8');
-      googleData = JSON.parse(decoded);
-    } catch (e) {
-      return res.status(400).json({ error: 'Failed to decode Google credential' });
+      googleData = await verifyGoogleCredential(credential);
+    } catch (error) {
+      verificationMs = performance.now() - verificationStartedAt;
+      if (error.message === 'Google sign-in is not configured on the server') {
+        console.error('[GOOGLE_AUTH_CONFIG] GOOGLE_CLIENT_ID is missing');
+        loginOutcome = 'server-not-configured';
+        return res.status(503).json({ error: 'Google sign-in is temporarily unavailable' });
+      }
+
+      loginOutcome = 'invalid-credential';
+      return res.status(401).json({ error: 'Invalid Google credential' });
     }
+    verificationMs = performance.now() - verificationStartedAt;
 
-    console.log(`🔍 Google login attempt for email: ${googleData.email}`);
-
-    // Use UserRepository to find or create user
+    const accountLookupStartedAt = performance.now();
     const user = await UserRepository.googleLogin(googleData);
+    accountLookupMs = performance.now() - accountLookupStartedAt;
 
-    console.log(`✅ Google login successful for: ${googleData.email}`);
+    loginOutcome = 'success';
 
     res.json({
       message: 'Google login successful',
@@ -886,13 +988,21 @@ router.post('/google', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Google login error:', error);
-
     if (error.message.includes('suspended')) {
+      loginOutcome = 'suspended';
       return res.status(403).json({ error: error.message });
     }
 
-    res.status(500).json({ error: error.message });
+    console.error('Google login error:', error);
+    res.status(500).json({ error: 'Google login failed' });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'google',
+      outcome: loginOutcome,
+      verificationMs: verificationMs === null ? null : Number(verificationMs.toFixed(2)),
+      accountLookupMs: accountLookupMs === null ? null : Number(accountLookupMs.toFixed(2)),
+      totalMs: Number((performance.now() - requestStartedAt).toFixed(2))
+    });
   }
 });
 
