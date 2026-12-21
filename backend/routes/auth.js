@@ -88,6 +88,11 @@ router.post('/signup', async (req, res) => {
  * Authenticate user
  */
 router.post('/login', async (req, res) => {
+  const requestStartedAt = performance.now();
+  let dbLookupMs = null;
+  let bcryptMs = null;
+  let loginOutcome = 'error';
+
   try {
     const { email, password } = req.body;
 
@@ -100,7 +105,9 @@ router.post('/login', async (req, res) => {
     console.log(`🔍 Login attempt for email: ${emailLower}`);
 
     // Get user by email (includes password for verification)
+    const dbStartedAt = performance.now();
     const user = await UserRepository.getByEmail(emailLower);
+    dbLookupMs = performance.now() - dbStartedAt;
 
     if (!user) {
       console.log(`❌ User not found: ${emailLower}`);
@@ -116,7 +123,9 @@ router.post('/login', async (req, res) => {
 
     // Verify password
     console.log(`🔐 Verifying password for: ${emailLower}`);
+    const bcryptStartedAt = performance.now();
     const isValidPassword = await UserRepository.verifyPassword(user.password, password);
+    bcryptMs = performance.now() - bcryptStartedAt;
 
     if (!isValidPassword) {
       console.log(`❌ Password verification failed for: ${emailLower}`);
@@ -124,6 +133,8 @@ router.post('/login', async (req, res) => {
     }
 
     console.log(`✅ Password verified for: ${emailLower}`);
+
+    loginOutcome = 'success';
 
     // Return user data (without password)
     res.json({
@@ -157,6 +168,14 @@ router.post('/login', async (req, res) => {
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: error.message });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'email-password',
+      outcome: loginOutcome,
+      dbLookupMs: dbLookupMs === null ? null : Number(dbLookupMs.toFixed(2)),
+      bcryptMs: bcryptMs === null ? null : Number(bcryptMs.toFixed(2)),
+      totalMs: Number((performance.now() - requestStartedAt).toFixed(2))
+    });
   }
 });
 
