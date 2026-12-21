@@ -175,7 +175,7 @@ export async function sendOTPEmail(email, otp) {
 
     const resendClient = getResendClient();
     const result = await resendClient.emails.send({
-      from: 'noreply@storiesbyfoot.com',
+      from: 'Stories by Foot <noreply@storiesbyfoot.com>',
       to: email,
       subject: 'Your OTP Verification Code - Stories by Foot',
       html: htmlContent,
