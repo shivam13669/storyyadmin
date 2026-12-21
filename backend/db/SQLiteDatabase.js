@@ -44,8 +44,6 @@ export class SQLiteDatabase extends IDatabase {
       // Sync country_code to NULL where mobile_number is NULL
       this._syncCountryCodeWithMobileNumber();
 
-      // Initialize admin user
-      await this._initializeAdmin();
 
       console.log('✅ Connected to SQLite database');
     } catch (error) {
@@ -264,32 +262,6 @@ export class SQLiteDatabase extends IDatabase {
   /**
    * Initialize admin user
    */
-  async _initializeAdmin() {
-    try {
-      const adminEmail = 'nitinmishra2202@gmail.com';
-
-      const result = this.db.exec(`SELECT * FROM users WHERE email = ?`, [adminEmail]);
-      if (!result || result.length === 0 || result[0].values.length === 0) {
-        const adminPassword = 'stnt@stories123@';
-        const hashedPassword = await bcrypt.hash(adminPassword, 10);
-
-        this.db.run(
-          `INSERT INTO users (fullName, email, password, mobileNumber, countryCode, role, signupDate, testimonialAllowed, isSuspended)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          ['Nitin Mishra', adminEmail, hashedPassword, '0000000000', 'IN', 'admin', new Date().toISOString(), 1, 0]
-        );
-
-        this._save();
-        console.log('👤 Admin user created successfully');
-      } else {
-        console.log('👤 Admin user already exists');
-      }
-    } catch (error) {
-      console.error('Error initializing admin:', error);
-      throw error;
-    }
-  }
-
   // ============ Users Operations ============
 
   async createUser(userData) {
