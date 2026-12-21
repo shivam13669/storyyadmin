@@ -58,7 +58,7 @@ function setCachedDomain(domain, isDisposable) {
 const EMAIL_FORMAT_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /**
-- Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
+ * Check whether an email's domain (or any parent domain) is a known disposable/temp email service.
  */
 export function isDisposableEmail(email) {
   if (!email || typeof email !== 'string') return false;
@@ -114,8 +114,8 @@ const API_TIMEOUT_MS = 1500;
 const MX_TIMEOUT_MS = 1500;
 
 /**
-- Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
-- Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
+ * Check real-time free disposable email APIs (MailCheck.ai + DeBounce) in parallel.
+ * Returns true immediately as soon as either API flags the domain, without waiting for the slower one.
  */
 async function checkRealtimeDisposableApis(email, domain) {
   if (TRUSTED_DOMAINS.has(domain)) return false;
@@ -168,9 +168,9 @@ async function checkRealtimeDisposableApis(email, domain) {
 }
 
 /**
-- Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
-- and verify the domain has MX records in parallel for minimum latency.
-- Returns { valid: true } or { valid: false, error: string, code: string }.
+ * Validate email syntax, reject disposable/temp domains (offline + real-time APIs),
+ * and verify the domain has MX records in parallel for minimum latency.
+ * Returns { valid: true } or { valid: false, error: string, code: string }.
  */
 export async function validateEmailForSignup(email) {
   const trimmed = String(email || '').trim().toLowerCase();
@@ -210,40 +210,23 @@ export async function validateEmailForSignup(email) {
 
   const apiPromise = checkRealtimeDisposableApis(trimmed, domain);
 
-  return new Promise((resolve) => {
-    let settled = false;
-    let remaining = 2;
+  const [mxResult, isRealtimeDisposable] = await Promise.all([mxPromise, apiPromise]);
 
-    const done = (result) => {
-      if (settled) return;
-      settled = true;
-      resolve(result);
+  if (isRealtimeDisposable) {
+    return {
+      valid: false,
+      error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
+      code: 'DISPOSABLE_EMAIL',
     };
+  }
 
-    mxPromise.then((mxResult) => {
-      if (!mxResult.ok && mxResult.definite) {
-        done({
-          valid: false,
-          error: 'This email domain does not exist or cannot receive emails.',
-          code: 'INVALID_EMAIL_DOMAIN',
-        });
-        return;
-      }
-      remaining -= 1;
-      if (remaining === 0) done({ valid: true });
-    });
+  if (!mxResult.ok && mxResult.definite) {
+    return {
+      valid: false,
+      error: 'This email domain does not exist or cannot receive emails.',
+      code: 'INVALID_EMAIL_DOMAIN',
+    };
+  }
 
-    apiPromise.then((isRealtimeDisposable) => {
-      if (isRealtimeDisposable) {
-        done({
-          valid: false,
-          error: 'Temporary or disposable email addresses are not allowed. Please use a permanent email.',
-          code: 'DISPOSABLE_EMAIL',
-        });
-        return;
-      }
-      remaining -= 1;
-      if (remaining === 0) done({ valid: true });
-    });
-  });
+  return { valid: true };
 }
