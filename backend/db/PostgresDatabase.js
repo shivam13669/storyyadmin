@@ -44,7 +44,6 @@ export class PostgresDatabase extends IDatabase {
     await this._ensureUsersColumnOrder();
     await this._migrateFromSQLiteIfNeeded();
     await this._cleanupGoogleJunkMobileNumbers();
-    await this._initializeAdmin();
 
     console.log('✅ Connected to PostgreSQL database');
   }
@@ -454,27 +453,6 @@ export class PostgresDatabase extends IDatabase {
         throw error;
       }
     });
-  }
-
-  async _initializeAdmin() {
-    const adminEmail = 'nitinmishra2202@gmail.com';
-    const result = await this._query(`SELECT id FROM users WHERE LOWER(email) = $1`, [adminEmail.toLowerCase()]);
-
-    if (result.rows.length > 0) {
-      console.log('👤 Admin user already exists');
-      return;
-    }
-
-    const adminPassword = 'stnt@stories123@';
-    const hashedPassword = await bcrypt.hash(adminPassword, 10);
-
-    await this._query(
-      `INSERT INTO users (full_name, email, password, country_code, mobile_number, role, signup_date, testimonial_allowed, is_suspended)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      ['Nitin Mishra', adminEmail.toLowerCase(), hashedPassword, 'IN', '0000000000', 'admin', new Date().toISOString(), true, false]
-    );
-
-    console.log('👤 Admin user created successfully');
   }
 
   async _migrateFromSQLiteIfNeeded() {
