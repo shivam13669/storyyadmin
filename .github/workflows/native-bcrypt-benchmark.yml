@@ -1,5 +1,8 @@
 name: Native bcrypt benchmark
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - perf/native-bcrypt-cost10
