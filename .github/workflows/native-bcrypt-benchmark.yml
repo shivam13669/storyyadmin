@@ -13,23 +13,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
         with:
-          version: 10.24.0
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - name: Regenerate lockfile
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
       - name: Run bcrypt benchmark
-        run: node scripts/benchmark-bcrypt.mjs
+        run: pnpm install --no-frozen-lockfile && node scripts/benchmark-bcrypt.mjs
       - name: Commit regenerated lockfile
+        if: github.event_name == 'push'
         run: |
           if ! git diff --quiet -- pnpm-lock.yaml; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add pnpm-lock.yaml
             git commit -m "Update lockfile for native bcrypt"
-            git push
+            git push origin HEAD:${{ github.ref_name }}
           fi
