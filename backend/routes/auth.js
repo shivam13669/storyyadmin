@@ -59,7 +59,7 @@ async function verifyGoogleCredential(credential) {
 
     const certs = await response.json();
     const cacheControl = response.headers.get('cache-control') || '';
-    const maxAgeMatch = cacheControl.match(/max-age=(\\d+)/i);
+    const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
     const maxAgeSeconds = maxAgeMatch ? Math.min(Number(maxAgeMatch[1]), 86400) : 300;
 
     googleCertCache = {
