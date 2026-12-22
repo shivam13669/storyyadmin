@@ -22,6 +22,40 @@ let googleCertCache = {
   certs: null,
   expiresAt: 0
 };
+let googleCertFetchPromise = null;
+
+async function getGoogleCertificates() {
+  if (googleCertCache.certs && Date.now() < googleCertCache.expiresAt) {
+    return googleCertCache.certs;
+  }
+
+  // Coalesce simultaneous cold-cache requests into one Google certificate fetch.
+  if (!googleCertFetchPromise) {
+    googleCertFetchPromise = (async () => {
+      const response = await fetch('https://www.googleapis.com/oauth2/v1/certs', {
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) {
+        throw new Error('Unable to verify Google credential');
+      }
+
+      const certs = await response.json();
+      const cacheControl = response.headers.get('cache-control') || '';
+      const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
+      const maxAgeSeconds = maxAgeMatch ? Math.min(Number(maxAgeMatch[1]), 86400) : 300;
+
+      googleCertCache = {
+        certs,
+        expiresAt: Date.now() + Math.max(maxAgeSeconds, 60) * 1000
+      };
+      return certs;
+    })().finally(() => {
+      googleCertFetchPromise = null;
+    });
+  }
+
+  return googleCertFetchPromise;
+}
 
 async function verifyGoogleCredential(credential) {
   if (typeof credential !== 'string' || credential.length > 16384) {
@@ -51,24 +85,8 @@ async function verifyGoogleCredential(credential) {
     throw new Error('Google sign-in is not configured on the server');
   }
 
-  if (!googleCertCache.certs || Date.now() >= googleCertCache.expiresAt) {
-    const response = await fetch('https://www.googleapis.com/oauth2/v1/certs');
-    if (!response.ok) {
-      throw new Error('Unable to verify Google credential');
-    }
-
-    const certs = await response.json();
-    const cacheControl = response.headers.get('cache-control') || '';
-    const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
-    const maxAgeSeconds = maxAgeMatch ? Math.min(Number(maxAgeMatch[1]), 86400) : 300;
-
-    googleCertCache = {
-      certs,
-      expiresAt: Date.now() + Math.max(maxAgeSeconds, 60) * 1000
-    };
-  }
-
-  const certificate = googleCertCache.certs[header.kid];
+  const googleCerts = await getGoogleCertificates();
+  const certificate = googleCerts[header.kid];
   if (!certificate) {
     googleCertCache.expiresAt = 0;
     throw new Error('Invalid Google credential');
@@ -219,7 +237,7 @@ router.post('/login', async (req, res) => {
     }
 
     const emailLower = email.toLowerCase();
-    console.log(`🔍 Login attempt for email: ${emailLower}`);
+    // Avoid logging personal email addresses.
 
     // Get user by email (includes password for verification)
     const dbStartedAt = performance.now();
@@ -227,11 +245,11 @@ router.post('/login', async (req, res) => {
     dbLookupMs = performance.now() - dbStartedAt;
 
     if (!user) {
-      console.log(`❌ User not found: ${emailLower}`);
+      console.info('[AUTH_LOGIN] User lookup did not match.');
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    console.log(`✅ User found: ${emailLower}`);
+    console.info('[AUTH_LOGIN] User lookup succeeded.');
 
     // Check if user is suspended
     if (user.isSuspended) {
@@ -239,17 +257,17 @@ router.post('/login', async (req, res) => {
     }
 
     // Verify password
-    console.log(`🔐 Verifying password for: ${emailLower}`);
+    console.info('[AUTH_LOGIN] Verifying password.');
     const bcryptStartedAt = performance.now();
     const isValidPassword = await UserRepository.verifyPassword(user.password, password);
     bcryptMs = performance.now() - bcryptStartedAt;
 
     if (!isValidPassword) {
-      console.log(`❌ Password verification failed for: ${emailLower}`);
+      console.info('[AUTH_LOGIN] Password verification failed.');
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    console.log(`✅ Password verified for: ${emailLower}`);
+    console.info('[AUTH_LOGIN] Password verified.');
 
     loginOutcome = 'success';
 
@@ -688,7 +706,7 @@ router.post('/send-otp', async (req, res) => {
 
     const emailLower = email.toLowerCase();
     const db = getDB();
-    console.log(`📧 Sending OTP to: ${emailLower} for purpose: ${purpose}`);
+    console.info('[AUTH_OTP] Sending OTP.', { purpose });
 
     if (purpose === 'signup' && (!mobileNumber || !countryCode)) {
       return res.status(400).json({ error: 'Mobile number and country code are required' });
@@ -831,7 +849,7 @@ router.post('/verify-otp', async (req, res) => {
 
     const emailLower = email.toLowerCase();
     const db = getDB();
-    console.log(`🔐 Verifying OTP for: ${emailLower}`);
+    console.info('[AUTH_OTP] Verifying OTP.');
 
     // Check if email is currently blocked
     const activeBlock = await db.getActiveOTPBlock(emailLower);
@@ -871,7 +889,7 @@ router.post('/verify-otp', async (req, res) => {
       // If OTP expired, delete it from database and return
       if (verificationResult.code === 'OTP_EXPIRED') {
         await db.deleteOTP(emailLower);
-        console.log(`🗑️ Expired OTP deleted for: ${emailLower}`);
+        console.info('[AUTH_OTP] Expired OTP deleted.');
         return res.status(400).json({ error: verificationResult.message });
       }
 
@@ -887,7 +905,7 @@ router.post('/verify-otp', async (req, res) => {
         // Add OTP block
         await db.addOTPBlock(emailLower, `Too many wrong attempts (${attemptCheck.wrongAttempts})`, blockDuration);
 
-        console.log(`🚫 OTP attempts exceeded for ${emailLower}. Blocked for ${blockDuration} minutes.`);
+        console.info('[AUTH_OTP] Attempt limit exceeded.', { blockDuration });
 
         return res.status(429).json({
           error: `Too many wrong attempts. Try again in ${blockDuration === 1440 ? '24 hours' : '15 minutes'}.`,
@@ -897,7 +915,7 @@ router.post('/verify-otp', async (req, res) => {
 
       // Show remaining attempts (1st and 2nd wrong)
       const remainingAttempts = attemptCheck.remaining;
-      console.log(`❌ Wrong OTP for ${emailLower}. Attempts remaining: ${remainingAttempts}`);
+      console.info('[AUTH_OTP] Incorrect code.', { remainingAttempts });
 
       return res.status(400).json({
         error: `Invalid OTP. Please check and try again. (${remainingAttempts} attempt${remainingAttempts !== 1 ? 's' : ''} remaining)`,
