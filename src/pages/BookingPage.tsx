@@ -15,7 +15,9 @@ import {
 import { parsePrice, useCurrency } from "@/context/CurrencyContext";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import { validateCouponFromAPI, calculateDiscount, Coupon, incrementCouponUsageFromAPI } from "@/utils/couponUtils";
+import { validateCouponFromAPI, calculateDiscount, Coupon } from "@/utils/couponUtils";
+import { createBooking } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { COUNTRY_CODES, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 // Email validation function
@@ -55,6 +57,7 @@ const BookingPage = () => {
   const { packageSlug } = useParams<{ packageSlug: string }>();
   const [validationError, setValidationError] = useState<string>("");
   const { formatPrice } = useCurrency();
+  const { user } = useAuth();
 
   const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatPrice(amount)}`;
 
@@ -304,9 +307,36 @@ const BookingPage = () => {
         totalPrice: formatPrice(finalPrice),
       };
 
-      // Increment coupon usage if applied
-      if (appliedCoupon) {
-        await incrementCouponUsageFromAPI(appliedCoupon.id);
+      // Persist booking (and atomically redeem coupon inside a DB transaction) for logged-in users
+      if (user) {
+        try {
+          await createBooking(
+            user.id,
+            travelPackage.name,
+            new Date().toISOString(),
+            formData.travelDate,
+            'pending',
+            JSON.stringify({
+              destination: destination.name,
+              travelerCount: totalTravelers,
+              primaryName: formData.fullName,
+              primaryEmail: formData.email,
+              primaryPhone: `${formData.countryCode} ${formData.phoneNumber}`,
+              bikeModel: selectedBike?.name || 'Not selected',
+              couponCode: appliedCoupon ? appliedCoupon.code : null,
+              totalPrice: finalPrice,
+            }),
+            appliedCoupon?.id
+          );
+        } catch (bookingError) {
+          const message = bookingError instanceof Error ? bookingError.message : 'Failed to create booking';
+          if (appliedCoupon && /coupon/i.test(message)) {
+            setCouponError(message);
+            setValidationError(message);
+            return;
+          }
+          throw bookingError;
+        }
       }
 
       // Send email via EmailJS

@@ -10,9 +10,11 @@ import couponRoutes from './backend/routes/coupons.js';
 import adminRoutes from './backend/routes/admin.js';
 import proxyMiddleware from 'express-http-proxy';
 import { validateAuthConfig } from './backend/utils/tokenUtils.js';
+import { validateOTPConfig } from './backend/utils/otpUtils.js';
 
-// Fail fast at startup in production if AUTH_TOKEN_SECRET is missing or too weak
+// Fail fast at startup in production if required secrets are missing or too weak
 validateAuthConfig();
+validateOTPConfig();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

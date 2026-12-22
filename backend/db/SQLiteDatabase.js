@@ -467,6 +467,55 @@ export class SQLiteDatabase extends IDatabase {
     }
   }
 
+  async createBookingWithCoupon(bookingData, couponId) {
+    this.db.run('BEGIN TRANSACTION');
+    try {
+      const coupon = this._getCouponById(couponId);
+      if (!coupon) {
+        throw new Error('Coupon not found');
+      }
+      if (!coupon.isActive) {
+        throw new Error('Coupon is inactive');
+      }
+      if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
+        throw new Error('Coupon has expired');
+      }
+      if (Number(coupon.usedCount) >= Number(coupon.maxUses)) {
+        throw new Error('Coupon usage limit reached');
+      }
+
+      this.db.run(
+        `UPDATE coupons SET usedCount = usedCount + 1 WHERE id = ? AND isActive = 1 AND usedCount < maxUses`,
+        [couponId]
+      );
+
+      const { userId, tripName, status = 'pending', bookingDate, tripDate, details } = bookingData;
+      this.db.run(
+        `INSERT INTO bookings (userId, tripName, status, bookingDate, tripDate, details)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [userId, tripName, status, bookingDate, tripDate, details]
+      );
+
+      const result = this.db.exec(`SELECT last_insert_rowid() as id`);
+      const bookingId = result[0].values[0][0];
+
+      this.db.run('COMMIT');
+      this._save();
+
+      return {
+        booking: this._getBookingById(bookingId),
+        coupon: this._getCouponById(couponId),
+      };
+    } catch (error) {
+      try {
+        this.db.run('ROLLBACK');
+      } catch {
+        // Ignore rollback errors if transaction was already closed
+      }
+      throw error;
+    }
+  }
+
   async getAllBookings() {
     try {
       const result = this.db.exec(

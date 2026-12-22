@@ -10,7 +10,7 @@ const router = express.Router();
  */
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const { userId, tripName, bookingDate, tripDate, status = 'pending', details } = req.body;
+    const { userId, tripName, bookingDate, tripDate, status = 'pending', details, couponId } = req.body;
 
     // Validate required fields
     if (!userId || !tripName || !bookingDate || !tripDate) {
@@ -24,23 +24,56 @@ router.post('/', requireAuth, async (req, res) => {
     // Regular users cannot self-confirm bookings; always force 'pending'
     const safeStatus = req.authUser.role === 'admin' ? status : 'pending';
 
-    const booking = await BookingRepository.create(
-      userId,
-      tripName,
-      bookingDate,
-      tripDate,
-      safeStatus,
-      details
-    );
+    let booking;
+    let coupon = null;
+
+    if (couponId !== undefined && couponId !== null && couponId !== '') {
+      const parsedCouponId = Number(couponId);
+      if (!Number.isInteger(parsedCouponId) || parsedCouponId <= 0) {
+        return res.status(400).json({ error: 'Invalid couponId' });
+      }
+
+      const result = await BookingRepository.createWithCoupon(
+        userId,
+        tripName,
+        bookingDate,
+        tripDate,
+        safeStatus,
+        details,
+        parsedCouponId
+      );
+      booking = result.booking;
+      coupon = result.coupon;
+    } else {
+      booking = await BookingRepository.create(
+        userId,
+        tripName,
+        bookingDate,
+        tripDate,
+        safeStatus,
+        details
+      );
+    }
 
     console.log(`✅ Booking created: ${booking.id} for user ${userId}`);
 
     res.status(201).json({
       message: 'Booking created successfully',
-      booking
+      booking,
+      ...(coupon ? { coupon } : {})
     });
   } catch (error) {
     console.error('Create booking error:', error);
+    if (error.message.includes('Coupon not found')) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (
+      error.message.includes('Coupon is inactive') ||
+      error.message.includes('Coupon has expired') ||
+      error.message.includes('Coupon usage limit reached')
+    ) {
+      return res.status(400).json({ error: error.message });
+    }
     res.status(500).json({ error: error.message });
   }
 });

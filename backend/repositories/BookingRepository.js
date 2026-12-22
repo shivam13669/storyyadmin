@@ -24,6 +24,35 @@ export class BookingRepository {
   }
 
   /**
+   * Create a new booking and atomically increment coupon usage inside one DB transaction.
+   */
+  static async createWithCoupon(
+    userId,
+    tripName,
+    bookingDate,
+    tripDate,
+    status = 'pending',
+    details = null,
+    couponId
+  ) {
+    const db = getDB();
+    const bookingData = {
+      userId,
+      tripName,
+      status,
+      bookingDate,
+      tripDate,
+      details,
+    };
+
+    if (typeof db.createBookingWithCoupon === 'function') {
+      return await db.createBookingWithCoupon(bookingData, couponId);
+    }
+
+    throw new Error('Transactional coupon redemption is not supported by this database adapter');
+  }
+
+  /**
    * Get all bookings
    */
   static async getAll() {

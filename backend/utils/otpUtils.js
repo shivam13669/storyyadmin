@@ -30,14 +30,30 @@ export function isOTPExpired(expiresAt) {
   return Date.now() > expiryTime;
 }
 
+const MIN_SECRET_LENGTH = 32;
+
 function getOTPHashSecret() {
-  return (
+  const configuredSecret =
     process.env.OTP_HASH_SECRET ||
     process.env.SIGNUP_TOKEN_SECRET ||
-    process.env.AUTH_TOKEN_SECRET ||
-    process.env.DATABASE_URL ||
-    'sbf-local-dev-otp-secret'
-  );
+    process.env.AUTH_TOKEN_SECRET;
+
+  if (configuredSecret) {
+    if (process.env.NODE_ENV === 'production' && configuredSecret.length < MIN_SECRET_LENGTH) {
+      throw new Error(
+        `OTP_HASH_SECRET (or SIGNUP_TOKEN_SECRET / AUTH_TOKEN_SECRET) must be at least ${MIN_SECRET_LENGTH} characters in production.`
+      );
+    }
+    return configuredSecret;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'OTP_HASH_SECRET (or SIGNUP_TOKEN_SECRET / AUTH_TOKEN_SECRET) must be set in production environment variables.'
+    );
+  }
+
+  return 'sbf-local-dev-otp-secret';
 }
 
 /**
@@ -210,12 +226,35 @@ export function checkEmailBlock(activeBlock) {
 }
 
 function getSignupTokenSecret() {
-  return (
+  const configuredSecret =
     process.env.SIGNUP_TOKEN_SECRET ||
-    process.env.JWT_SECRET ||
-    process.env.DATABASE_URL ||
-    'sbf-local-dev-signup-secret'
-  );
+    process.env.AUTH_TOKEN_SECRET ||
+    process.env.JWT_SECRET;
+
+  if (configuredSecret) {
+    if (process.env.NODE_ENV === 'production' && configuredSecret.length < MIN_SECRET_LENGTH) {
+      throw new Error(
+        `SIGNUP_TOKEN_SECRET (or AUTH_TOKEN_SECRET) must be at least ${MIN_SECRET_LENGTH} characters in production.`
+      );
+    }
+    return configuredSecret;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'SIGNUP_TOKEN_SECRET (or AUTH_TOKEN_SECRET) must be set in production environment variables.'
+    );
+  }
+
+  return 'sbf-local-dev-signup-secret';
+}
+
+/**
+ * Validate required OTP and signup token secret configuration at server startup.
+ */
+export function validateOTPConfig() {
+  getOTPHashSecret();
+  getSignupTokenSecret();
 }
 
 /**

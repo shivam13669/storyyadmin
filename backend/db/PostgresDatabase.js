@@ -727,6 +727,61 @@ export class PostgresDatabase extends IDatabase {
     }
   }
 
+  async createBookingWithCoupon(bookingData, couponId) {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const couponUpdate = await client.query(
+        `UPDATE coupons
+         SET used_count = used_count + 1
+         WHERE id = $1
+           AND is_active = TRUE
+           AND used_count < max_uses
+           AND (expiry_date IS NULL OR expiry_date = '' OR expiry_date::timestamptz >= NOW())
+         RETURNING id, code, discount, discount_type, max_uses, used_count, expiry_date, is_active, created_date, applicable_packages`,
+        [couponId]
+      );
+
+      if (couponUpdate.rows.length === 0) {
+        const existingResult = await client.query(
+          `SELECT id, is_active, used_count, max_uses, expiry_date FROM coupons WHERE id = $1`,
+          [couponId]
+        );
+        if (existingResult.rows.length === 0) {
+          throw new Error('Coupon not found');
+        }
+        const existing = existingResult.rows[0];
+        if (!existing.is_active) {
+          throw new Error('Coupon is inactive');
+        }
+        if (existing.expiry_date && new Date(existing.expiry_date).getTime() < Date.now()) {
+          throw new Error('Coupon has expired');
+        }
+        throw new Error('Coupon usage limit reached');
+      }
+
+      const { userId, tripName, status = 'pending', bookingDate, tripDate, details } = bookingData;
+      const bookingResult = await client.query(
+        `INSERT INTO bookings (user_id, trip_name, status, booking_date, trip_date, details)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, user_id, trip_name, status, booking_date, trip_date, details`,
+        [userId, tripName, status, bookingDate, tripDate, details]
+      );
+
+      await client.query('COMMIT');
+      return {
+        booking: this._mapBookingRow(bookingResult.rows[0]),
+        coupon: this._mapCouponRow(couponUpdate.rows[0]),
+      };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async getAllBookings() {
     try {
       const result = await this._query(

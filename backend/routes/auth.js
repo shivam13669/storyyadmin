@@ -276,7 +276,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
 
     console.info('[AUTH_LOGIN] Password verified.');
 
-    // Return user data (without password) + signed stateless auth token
+    // Return minimal auth user data (sensitive documents are fetched via protected GET /api/auth/user/:id)
     const token = signAuthToken(user);
     res.json({
       message: 'Login successful',
@@ -298,13 +298,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
         maritalStatus: user.maritalStatus || null,
         anniversary: user.anniversary || null,
         state: user.state || null,
-        district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
+        district: user.district || null
       }
     });
   } catch (error) {
@@ -1012,13 +1006,7 @@ router.post('/google', async (req, res) => {
         maritalStatus: user.maritalStatus || null,
         anniversary: user.anniversary || null,
         state: user.state || null,
-        district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
+        district: user.district || null
       }
     });
   } catch (error) {

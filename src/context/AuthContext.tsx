@@ -42,6 +42,69 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'sb_auth_user';
 
+// Strip sensitive identity documents before persisting user session in localStorage
+function toPersistedAuthUser(u: AuthUser): Omit<
+  AuthUser,
+  | 'passportNumber'
+  | 'passportExpiryDate'
+  | 'passportIssuingCountry'
+  | 'panCardNumber'
+  | 'aadhaarCardNo'
+  | 'documents'
+> {
+  return {
+    id: u.id,
+    fullName: u.fullName,
+    email: u.email,
+    countryCode: u.countryCode,
+    mobileNumber: u.mobileNumber,
+    signupDate: u.signupDate,
+    role: u.role,
+    testimonialAllowed: u.testimonialAllowed,
+    phoneLastChangedAt: u.phoneLastChangedAt,
+    gender: u.gender,
+    dateOfBirth: u.dateOfBirth,
+    age: u.age,
+    nationality: u.nationality,
+    maritalStatus: u.maritalStatus,
+    anniversary: u.anniversary,
+    state: u.state,
+    district: u.district,
+  };
+}
+
+function saveAuthUserToStorage(u: AuthUser) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(toPersistedAuthUser(u)));
+}
+
+function mapApiUser(apiUser: any): AuthUser {
+  return {
+    id: apiUser.id,
+    fullName: apiUser.fullName,
+    email: apiUser.email,
+    countryCode: apiUser.countryCode,
+    mobileNumber: apiUser.mobileNumber,
+    signupDate: apiUser.signupDate,
+    role: apiUser.role,
+    testimonialAllowed: apiUser.testimonialAllowed,
+    phoneLastChangedAt: apiUser.phoneLastChangedAt,
+    gender: apiUser.gender,
+    dateOfBirth: apiUser.dateOfBirth,
+    age: apiUser.age,
+    nationality: apiUser.nationality,
+    maritalStatus: apiUser.maritalStatus,
+    anniversary: apiUser.anniversary,
+    state: apiUser.state,
+    district: apiUser.district,
+    passportNumber: apiUser.passportNumber,
+    passportExpiryDate: apiUser.passportExpiryDate,
+    passportIssuingCountry: apiUser.passportIssuingCountry,
+    panCardNumber: apiUser.panCardNumber,
+    aadhaarCardNo: apiUser.aadhaarCardNo,
+    documents: apiUser.documents,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,31 +123,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               // Verify user still exists in database
               const { user: dbUser } = await getUser(parsed.id);
               if (dbUser) {
-                setUser({
-                  id: dbUser.id,
-                  fullName: dbUser.fullName,
-                  email: dbUser.email,
-                  countryCode: dbUser.countryCode,
-                  mobileNumber: dbUser.mobileNumber,
-                  signupDate: dbUser.signupDate,
-                  role: dbUser.role,
-                  testimonialAllowed: dbUser.testimonialAllowed,
-                  phoneLastChangedAt: dbUser.phoneLastChangedAt,
-                  gender: (dbUser as any).gender,
-                  dateOfBirth: (dbUser as any).dateOfBirth,
-                  age: (dbUser as any).age,
-                  nationality: (dbUser as any).nationality,
-                  maritalStatus: (dbUser as any).maritalStatus,
-                  anniversary: (dbUser as any).anniversary,
-                  state: (dbUser as any).state,
-                  district: (dbUser as any).district,
-                  passportNumber: (dbUser as any).passportNumber,
-                  passportExpiryDate: (dbUser as any).passportExpiryDate,
-                  passportIssuingCountry: (dbUser as any).passportIssuingCountry,
-                  panCardNumber: (dbUser as any).panCardNumber,
-                  aadhaarCardNo: (dbUser as any).aadhaarCardNo,
-                  documents: (dbUser as any).documents,
-                });
+                const hydratedUser = mapApiUser(dbUser);
+                setUser(hydratedUser);
+                // Overwrite any legacy cached entry so sensitive docs are never left in localStorage
+                saveAuthUserToStorage(hydratedUser);
               } else {
                 // User deleted from DB, clear session
                 localStorage.removeItem(STORAGE_KEY);
@@ -133,39 +175,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initialize();
   }, []);
 
+  const hydrateProfileInMemory = (userId: number) => {
+    void getUser(userId)
+      .then(({ user: dbUser }) => {
+        if (dbUser) {
+          const fullUser = mapApiUser(dbUser);
+          setUser((prev) => (prev && prev.id === fullUser.id ? fullUser : prev));
+          saveAuthUserToStorage(fullUser);
+        }
+      })
+      .catch(() => {
+        // Non-blocking background profile fetch; Dashboard can also call refreshUser
+      });
+  };
+
   const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
     try {
       const { user: apiUser } = await apiLogin({ email: email.toLowerCase(), password });
 
-      const authUser: AuthUser = {
-        id: apiUser.id,
-        fullName: apiUser.fullName,
-        email: apiUser.email,
-        countryCode: apiUser.countryCode,
-        mobileNumber: apiUser.mobileNumber,
-        signupDate: apiUser.signupDate,
-        role: apiUser.role,
-        testimonialAllowed: apiUser.testimonialAllowed,
-        phoneLastChangedAt: apiUser.phoneLastChangedAt,
-        gender: (apiUser as any).gender,
-        dateOfBirth: (apiUser as any).dateOfBirth,
-        age: (apiUser as any).age,
-        nationality: (apiUser as any).nationality,
-        maritalStatus: (apiUser as any).maritalStatus,
-        anniversary: (apiUser as any).anniversary,
-        state: (apiUser as any).state,
-        district: (apiUser as any).district,
-        passportNumber: (apiUser as any).passportNumber,
-        passportExpiryDate: (apiUser as any).passportExpiryDate,
-        passportIssuingCountry: (apiUser as any).passportIssuingCountry,
-        panCardNumber: (apiUser as any).panCardNumber,
-        aadhaarCardNo: (apiUser as any).aadhaarCardNo,
-        documents: (apiUser as any).documents,
-      };
+      const authUser = mapApiUser(apiUser);
 
       setUser(authUser);
-      // Persist session in localStorage (no expiration for persistent sessions)
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      // Persist only non-sensitive profile fields in localStorage
+      saveAuthUserToStorage(authUser);
+      // Fetch full profile (including documents) into memory only
+      hydrateProfileInMemory(authUser.id);
 
       return { success: true };
     } catch (error: any) {
@@ -177,34 +211,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { user: apiUser } = await apiGoogleLogin(credential);
 
-      const authUser: AuthUser = {
-        id: apiUser.id,
-        fullName: apiUser.fullName,
-        email: apiUser.email,
-        countryCode: apiUser.countryCode,
-        mobileNumber: apiUser.mobileNumber,
-        signupDate: apiUser.signupDate,
-        role: apiUser.role,
-        testimonialAllowed: apiUser.testimonialAllowed,
-        phoneLastChangedAt: apiUser.phoneLastChangedAt,
-        gender: (apiUser as any).gender,
-        dateOfBirth: (apiUser as any).dateOfBirth,
-        age: (apiUser as any).age,
-        nationality: (apiUser as any).nationality,
-        maritalStatus: (apiUser as any).maritalStatus,
-        anniversary: (apiUser as any).anniversary,
-        state: (apiUser as any).state,
-        district: (apiUser as any).district,
-        passportNumber: (apiUser as any).passportNumber,
-        passportExpiryDate: (apiUser as any).passportExpiryDate,
-        passportIssuingCountry: (apiUser as any).passportIssuingCountry,
-        panCardNumber: (apiUser as any).panCardNumber,
-        aadhaarCardNo: (apiUser as any).aadhaarCardNo,
-        documents: (apiUser as any).documents,
-      };
+      const authUser = mapApiUser(apiUser);
 
       setUser(authUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      saveAuthUserToStorage(authUser);
+      hydrateProfileInMemory(authUser.id);
 
       return { success: true };
     } catch (error: any) {
@@ -250,7 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             documents: (dbUser as any).documents,
           };
           setUser(updatedUser);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));
+          saveAuthUserToStorage(updatedUser);
         }
       } catch (error) {
         console.error('Failed to refresh user data:', error);

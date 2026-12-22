@@ -1,6 +1,6 @@
 import express from 'express';
 import { CouponRepository } from '../repositories/CouponRepository.js';
-import { requireAdmin, requireAuth } from '../utils/tokenUtils.js';
+import { requireAdmin } from '../utils/tokenUtils.js';
 
 const router = express.Router();
 
@@ -108,9 +108,9 @@ router.patch('/:id', requireAdmin, async (req, res) => {
 
 /**
  * POST /api/coupons/:id/increment-usage
- * Increment usage count for a coupon
+ * Increment usage count for a coupon (admin only; regular users redeem coupons via POST /api/bookings)
  */
-router.post('/:id/increment-usage', requireAuth, async (req, res) => {
+router.post('/:id/increment-usage', requireAdmin, async (req, res) => {
   try {
     const couponId = parseInt(req.params.id);
     const coupon = await CouponRepository.incrementUsage(couponId);
