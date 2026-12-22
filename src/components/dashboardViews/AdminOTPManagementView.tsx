@@ -91,7 +91,7 @@ export const AdminOTPManagementView = () => {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'userid': user.id.toString(),
+          'Authorization': `Bearer ${localStorage.getItem('sb_auth_token') || ''}`,
         },
       });
 
