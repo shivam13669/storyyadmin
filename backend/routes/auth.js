@@ -43,17 +43,12 @@ async function authorizeProfileAccess(req, res, next) {
     return res.status(400).json({ error: 'Invalid user ID' });
   }
 
-  if (req.auth.userId === targetUserId) {
-    req.targetUserId = targetUserId;
-    return next();
-  }
-
   try {
     const requester = await getDB().getUserById(req.auth.userId);
     if (!requester || requester.isSuspended) {
       return res.status(401).json({ error: 'User session is no longer valid' });
     }
-    if (requester.role !== 'admin') {
+    if (req.auth.userId !== targetUserId && requester.role !== 'admin') {
       return res.status(403).json({ error: 'You can only access your own profile' });
     }
     req.targetUserId = targetUserId;
@@ -63,7 +58,6 @@ async function authorizeProfileAccess(req, res, next) {
     return res.status(500).json({ error: 'Unable to verify profile access' });
   }
 }
-
 let googleCertCache = {
   certs: null,
   expiresAt: 0
