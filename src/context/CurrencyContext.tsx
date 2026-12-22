@@ -211,6 +211,28 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   const lastPricingFetchRef = useRef(0);
 
+  const applyPricingPayload = useCallback((pricing: any) => {
+    if (!pricing || typeof pricing !== "object") return;
+    if (typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
+      setInternationalMarkupMultiplier(pricing.markupMultiplier);
+    }
+    if (pricing.overrides && typeof pricing.overrides === "object") {
+      setPackagePriceOverrides(pricing.overrides);
+    }
+    if (pricing.oldPriceOverrides && typeof pricing.oldPriceOverrides === "object") {
+      setOldPriceOverrides(pricing.oldPriceOverrides);
+    }
+    if (pricing.bikePriceOverrides && typeof pricing.bikePriceOverrides === "object") {
+      setBikePriceOverrides(pricing.bikePriceOverrides);
+    }
+    if (pricing.packageMarkups && typeof pricing.packageMarkups === "object") {
+      setPackageMarkups(pricing.packageMarkups);
+    }
+    if (pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
+      setDestinationMarkups(pricing.destinationMarkups);
+    }
+  }, []);
+
   // Load admin-configured international markup & package/destination/bike overrides from in-memory API
   const refreshPricing = useCallback(async (force = false) => {
     const now = Date.now();
@@ -223,31 +245,32 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/pricing", { cache: "no-store" });
       if (!res.ok) return;
       const pricing = await res.json();
-      if (pricing && typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
-        setInternationalMarkupMultiplier(pricing.markupMultiplier);
-      }
-      if (pricing && pricing.overrides && typeof pricing.overrides === "object") {
-        setPackagePriceOverrides(pricing.overrides);
-      }
-      if (pricing && pricing.oldPriceOverrides && typeof pricing.oldPriceOverrides === "object") {
-        setOldPriceOverrides(pricing.oldPriceOverrides);
-      }
-      if (pricing && pricing.bikePriceOverrides && typeof pricing.bikePriceOverrides === "object") {
-        setBikePriceOverrides(pricing.bikePriceOverrides);
-      }
-      if (pricing && pricing.packageMarkups && typeof pricing.packageMarkups === "object") {
-        setPackageMarkups(pricing.packageMarkups);
-      }
-      if (pricing && pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
-        setDestinationMarkups(pricing.destinationMarkups);
-      }
+      applyPricingPayload(pricing);
     } catch {
       // Keep current cached pricing state on transient network failure
     }
-  }, []);
+  }, [applyPricingPayload]);
 
   useEffect(() => {
     void refreshPricing(true);
+
+    // Subscribe to real-time SSE updates so open tabs reflect pricing changes instantly without refresh
+    let eventSource: EventSource | null = null;
+    if (typeof window !== "undefined" && typeof EventSource !== "undefined") {
+      try {
+        eventSource = new EventSource("/api/pricing/stream");
+        eventSource.addEventListener("pricing-updated", (event) => {
+          try {
+            const payload = JSON.parse((event as MessageEvent).data);
+            applyPricingPayload(payload);
+          } catch {
+            // Ignore malformed SSE payload
+          }
+        });
+      } catch {
+        eventSource = null;
+      }
+    }
 
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -261,10 +284,11 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("focus", handleFocus);
     return () => {
+      eventSource?.close();
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("focus", handleFocus);
     };
-  }, [refreshPricing]);
+  }, [refreshPricing, applyPricingPayload]);
 
   const isIndianUser = detectedRegion === "IN";
 

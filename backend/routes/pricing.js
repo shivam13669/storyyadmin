@@ -12,6 +12,58 @@ import {
 
 const router = express.Router();
 
+// Lightweight SSE client registry for real-time pricing push (zero dependencies, zero polling)
+const MAX_STREAM_CLIENTS = 5000;
+const pricingStreamClients = new Set();
+
+function broadcastPricingUpdate() {
+  if (pricingStreamClients.size === 0) return;
+  const payload = `event: pricing-updated\ndata: ${JSON.stringify(getPublicPricingSnapshot())}\n\n`;
+  for (const clientRes of pricingStreamClients) {
+    try {
+      clientRes.write(payload);
+    } catch {
+      pricingStreamClients.delete(clientRes);
+    }
+  }
+}
+
+/**
+ * GET /api/pricing/stream
+ * Server-Sent Events stream pushing instant pricing updates to all open browser tabs.
+ */
+router.get('/stream', (req, res) => {
+  if (pricingStreamClients.size >= MAX_STREAM_CLIENTS) {
+    return res.status(503).json({ error: 'Too many active pricing stream connections' });
+  }
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') {
+    res.flushHeaders();
+  }
+
+  res.write(': connected\n\n');
+  pricingStreamClients.add(res);
+
+  // Heartbeat keeps proxy/load-balancer connections alive without sending app data
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(heartbeat);
+      pricingStreamClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    pricingStreamClients.delete(res);
+  });
+});
+
 /**
  * GET /api/pricing
  * Public in-memory pricing overrides & international markup % (0 DB queries)
@@ -49,6 +101,7 @@ router.patch('/package/:slug', requireAdmin, async (req, res) => {
     const db = getDB();
     await db.upsertPackagePriceOverride(slug, parsedPrice);
     await refreshPricingCache(db);
+    broadcastPricingUpdate();
 
     res.json({
       message: 'Package price updated successfully',
@@ -75,6 +128,7 @@ router.delete('/package/:slug', requireAdmin, async (req, res) => {
     const db = getDB();
     await db.deletePackagePriceOverride(slug);
     await refreshPricingCache(db);
+    broadcastPricingUpdate();
 
     res.json({
       message: 'Package price reset to default',
@@ -103,6 +157,7 @@ router.patch('/markup', requireAdmin, async (req, res) => {
     const db = getDB();
     await db.upsertPricingSetting(getMarkupSettingKey(), rounded);
     await refreshPricingCache(db);
+    broadcastPricingUpdate();
 
     res.json({
       message: 'International markup updated successfully',
@@ -237,6 +292,7 @@ router.patch('/bulk', requireAdmin, async (req, res) => {
     }
 
     await refreshPricingCache(db);
+    broadcastPricingUpdate();
 
     res.json({
       message: 'Pricing changes saved successfully',
