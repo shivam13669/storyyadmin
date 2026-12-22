@@ -60,6 +60,10 @@ async function getGoogleCertificates() {
   return googleCertFetchPromise;
 }
 
+// Warm the certificate cache in the background after startup. Login verification
+// still uses the same lazy-fetch path if this best-effort request fails.
+void getGoogleCertificates().catch(() => {});
+
 async function verifyGoogleCredential(credential) {
   if (typeof credential !== 'string' || credential.length > 16384) {
     throw new Error('Invalid Google credential');
@@ -183,16 +187,16 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: phoneCheck.error, code: phoneCheck.code });
     }
 
-    // Block disposable/temp emails and invalid domains
-    const emailCheck = await validateEmailForSignup(email);
-    if (!emailCheck.valid) {
-      return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
-    }
-
-    // Validate password strength
+    // Validate password strength before the potentially slower email-domain check.
     const passwordCheck = validatePasswordStrength(password);
     if (!passwordCheck.valid) {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
+    }
+
+    // Block disposable/temp emails and invalid domains.
+    const emailCheck = await validateEmailForSignup(email);
+    if (!emailCheck.valid) {
+      return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
     }
 
     // Create user through repository
@@ -691,12 +695,11 @@ router.post('/send-otp', async (req, res) => {
       }
     }
 
-    // Run independent DB & email checks in parallel (1 round-trip instead of 6+)
+    // Run fast database checks in parallel before any external email-domain validation.
     const [
       activeBlock,
       sendHistory,
       lastOTP,
-      emailCheck,
       emailAlreadyExists,
       mobileAlreadyExists,
       resetUser,
@@ -704,7 +707,6 @@ router.post('/send-otp', async (req, res) => {
       db.getActiveOTPBlock(emailLower),
       db.getOTPSendHistory(emailLower, purpose, 24),
       db.getOTP(emailLower),
-      purpose === 'signup' ? validateEmailForSignup(emailLower) : Promise.resolve(null),
       purpose === 'signup' ? db.emailExists(emailLower) : Promise.resolve(false),
       purpose === 'signup' ? db.mobileNumberExists(mobileNumber) : Promise.resolve(false),
       purpose === 'password-reset' ? UserRepository.getByEmail(emailLower) : Promise.resolve(null),
@@ -743,18 +745,19 @@ router.post('/send-otp', async (req, res) => {
       }
     }
 
-    // If this is for signup, enforce email domain & uniqueness checks
+    // If this is for signup, reject duplicates before the slower external email-domain check.
     if (purpose === 'signup') {
-      if (emailCheck && !emailCheck.valid) {
-        return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
-      }
-
       if (emailAlreadyExists) {
         return res.status(409).json({ error: 'Email already registered' });
       }
 
       if (mobileAlreadyExists) {
         return res.status(409).json({ error: 'Mobile number already registered' });
+      }
+
+      const emailCheck = await validateEmailForSignup(emailLower);
+      if (!emailCheck.valid) {
+        return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
       }
     }
 
