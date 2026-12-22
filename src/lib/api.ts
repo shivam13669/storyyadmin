@@ -102,7 +102,14 @@ export async function signup(data: SignupData): Promise<{ user: AuthUser; messag
 }
 
 export async function login(data: LoginData): Promise<{ user: AuthUser; message: string }> {
+  const requestStartedAt = performance.now();
+  let fetchMs = 0;
+  let jsonParseMs = 0;
+  let responseStatus: number | null = null;
+  let serverTiming: string | null = null;
+
   try {
+    const fetchStartedAt = performance.now();
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: {
@@ -110,17 +117,41 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
       },
       body: JSON.stringify(data),
     });
+    fetchMs = performance.now() - fetchStartedAt;
+    responseStatus = response.status;
+    serverTiming = response.headers.get('server-timing');
 
     let result;
     try {
+      const jsonStartedAt = performance.now();
       result = await response.json();
+      jsonParseMs = performance.now() - jsonStartedAt;
     } catch {
-      // Response body is not valid JSON
+      jsonParseMs = performance.now() - requestStartedAt - fetchMs;
+      console.info('[AUTH_HTTP_TIMING]', {
+        flow: 'password-login',
+        fetchMs: Number(fetchMs.toFixed(2)),
+        jsonParseMs: Number(jsonParseMs.toFixed(2)),
+        totalMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+        status: responseStatus,
+        serverTiming,
+        outcome: 'invalid-response',
+      });
       if (!response.ok) {
         throw new Error(`Login failed with status ${response.status}`);
       }
       throw new Error('Invalid response from server');
     }
+
+    console.info('[AUTH_HTTP_TIMING]', {
+      flow: 'password-login',
+      fetchMs: Number(fetchMs.toFixed(2)),
+      jsonParseMs: Number(jsonParseMs.toFixed(2)),
+      totalMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+      status: responseStatus,
+      serverTiming,
+      outcome: response.ok ? 'success' : 'error',
+    });
 
     if (!response.ok) {
       throw new Error(result.error || 'Login failed');
@@ -130,6 +161,15 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
   } catch (error) {
     if (error instanceof Error) {
       if (error.message.includes('Failed to fetch')) {
+        console.info('[AUTH_HTTP_TIMING]', {
+          flow: 'password-login',
+          fetchMs: Number(fetchMs.toFixed(2)),
+          jsonParseMs: Number(jsonParseMs.toFixed(2)),
+          totalMs: Number((performance.now() - requestStartedAt).toFixed(2)),
+          status: responseStatus,
+          serverTiming,
+          outcome: 'network-error',
+        });
         throw new Error(`Cannot connect to API at ${API_URL}. Make sure the backend server is running.`);
       }
       throw error;
