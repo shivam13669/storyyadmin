@@ -90,6 +90,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isPasswordResetOTPVerified, setIsPasswordResetOTPVerified] = useState(false);
   const [passwordResetToken, setPasswordResetToken] = useState<string | null>(null);
+  const [passwordResetToken, setPasswordResetToken] = useState<string | null>(null);
   const [isGoogleLoggingIn, setIsGoogleLoggingIn] = useState(false);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
 
@@ -452,6 +453,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setShowOTPVerification(false);
       setOtpCode("");
       setOtpEmail("");
+      setPasswordResetToken(null);
       setSignupFormData(null);
       setResetPassword("");
       setConfirmResetPassword("");
