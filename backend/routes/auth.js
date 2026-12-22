@@ -9,11 +9,14 @@ import {
   checkOTPSendLimit,
   checkResendCooldown,
   checkWrongAttemptLimit,
-  checkEmailBlock
+  checkEmailBlock,
+  createSignupVerificationToken,
+  verifySignupVerificationToken
 } from '../utils/otpUtils.js';
 import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
+import { validateMobileNumber } from '../utils/phoneUtils.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -158,11 +161,26 @@ function calculateAgeFromDateOfBirth(dateOfBirth) {
  */
 router.post('/signup', async (req, res) => {
   try {
-    const { fullName, email, password, mobileNumber, countryCode } = req.body;
+    const { fullName, email, password, mobileNumber, countryCode, verificationToken } = req.body;
 
     // Validate input
     if (!fullName || !email || !password || !mobileNumber || !countryCode) {
       return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    // Require proof that this email completed OTP verification before creating an account
+    const tokenCheck = verifySignupVerificationToken(verificationToken, email);
+    if (!tokenCheck.valid) {
+      return res.status(403).json({
+        error: 'Please verify your email with OTP before signing up.',
+        code: 'OTP_VERIFICATION_REQUIRED'
+      });
+    }
+
+    // Validate mobile number for the selected country (length + prefix)
+    const phoneCheck = validateMobileNumber(mobileNumber, countryCode);
+    if (!phoneCheck.valid) {
+      return res.status(400).json({ error: phoneCheck.error, code: phoneCheck.code });
     }
 
     // Block disposable/temp emails and invalid domains
@@ -211,7 +229,7 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password required' });
     }
 
-    const emailLower = email.toLowerCase();
+    const emailLower = email.trim().toLowerCase();
     // Avoid logging personal email addresses.
 
     // Get user by email (includes password for verification)
@@ -658,12 +676,19 @@ router.post('/send-otp', async (req, res) => {
       return res.status(400).json({ error: 'Email is required' });
     }
 
-    const emailLower = email.toLowerCase();
+    const emailLower = email.trim().toLowerCase();
     const db = getDB();
     console.info('[AUTH_OTP] Sending OTP.', { purpose });
 
     if (purpose === 'signup' && (!mobileNumber || !countryCode)) {
       return res.status(400).json({ error: 'Mobile number and country code are required' });
+    }
+
+    if (purpose === 'signup') {
+      const phoneCheck = validateMobileNumber(mobileNumber, countryCode);
+      if (!phoneCheck.valid) {
+        return res.status(400).json({ error: phoneCheck.error, code: phoneCheck.code });
+      }
     }
 
     // Run independent DB & email checks in parallel (1 round-trip instead of 6+)
@@ -778,7 +803,7 @@ router.post('/verify-otp', async (req, res) => {
       return res.status(400).json({ error: 'Email and OTP are required' });
     }
 
-    const emailLower = email.toLowerCase();
+    const emailLower = email.trim().toLowerCase();
     const db = getDB();
     console.info('[AUTH_OTP] Verifying OTP.');
 
@@ -857,11 +882,14 @@ router.post('/verify-otp', async (req, res) => {
     // A password-reset OTP must produce a short-lived, single-use capability.
     // The raw token is returned once; only its SHA-256 hash is stored.
     let resetToken;
+    let verificationToken;
     if (storedOTPData.purpose === 'password-reset') {
       resetToken = randomBytes(32).toString('base64url');
       const tokenHash = createHash('sha256').update(resetToken).digest('hex');
       const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
       await db.storePasswordResetToken(emailLower, tokenHash, expiresAt);
+    } else if (storedOTPData.purpose === 'signup') {
+      verificationToken = createSignupVerificationToken(emailLower);
     }
 
     res.json({
@@ -869,7 +897,8 @@ router.post('/verify-otp', async (req, res) => {
       email: emailLower,
       verified: true,
       purpose: storedOTPData.purpose,
-      ...(resetToken ? { resetToken } : {})
+      ...(resetToken ? { resetToken } : {}),
+      ...(verificationToken ? { verificationToken } : {})
     });
   } catch (error) {
     console.error('Verify OTP error:', error);

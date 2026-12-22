@@ -128,6 +128,26 @@ app.get('/api/region', (req, res) => {
   res.json({ region: null });
 });
 
+// Return JSON 404 for unknown API endpoints (instead of Express default HTML error page)
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
+
+// Return clean JSON errors (prevents leaking HTML stack traces and internal file paths)
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    return res.status(413).json({ error: 'Request payload is too large' });
+  }
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ error: 'Invalid JSON payload' });
+  }
+  console.error('Unhandled server error:', err);
+  return res.status(err.status || 500).json({ error: 'Internal server error' });
+});
+
 // Serve frontend
 if (process.env.NODE_ENV === 'production') {
   // Production: Serve static files from dist folder

@@ -1,6 +1,7 @@
 import express from 'express';
 import { getDB } from '../db/index.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
+import { validateMobileNumber } from '../utils/phoneUtils.js';
 
 const router = express.Router();
 
@@ -83,15 +84,22 @@ router.post('/create-admin', async (req, res) => {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
+    if (mobile_number) {
+      const phoneCheck = validateMobileNumber(mobile_number, country_code || 'IN');
+      if (!phoneCheck.valid) {
+        return res.status(400).json({ error: phoneCheck.error, code: phoneCheck.code });
+      }
+    }
+
     const db = getDB();
-    const existing = await db.getUserByEmail(email.toLowerCase());
+    const existing = await db.getUserByEmail(email.trim().toLowerCase());
     if (existing) {
       return res.status(400).json({ error: 'An account with this email already exists' });
     }
 
     const newUser = await db.createUser({
       fullName: full_name,
-      email: email.toLowerCase(),
+      email: email.trim().toLowerCase(),
       password,
       mobileNumber: mobile_number || '0000000000',
       countryCode: country_code || 'IN',

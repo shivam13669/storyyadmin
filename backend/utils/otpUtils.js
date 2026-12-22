@@ -181,3 +181,85 @@ export function checkEmailBlock(activeBlock) {
     unblockAt: activeBlock.unblockAt,
   };
 }
+
+function getSignupTokenSecret() {
+  return (
+    process.env.SIGNUP_TOKEN_SECRET ||
+    process.env.JWT_SECRET ||
+    process.env.DATABASE_URL ||
+    'sbf-local-dev-signup-secret'
+  );
+}
+
+/**
+ * Create a short-lived HMAC-signed token proving an email passed signup OTP verification.
+ */
+export function createSignupVerificationToken(email, ttlMs = 10 * 60 * 1000) {
+  const payload = Buffer.from(
+    JSON.stringify({
+      email: String(email || '').trim().toLowerCase(),
+      purpose: 'signup',
+      exp: Date.now() + ttlMs,
+    }),
+    'utf8'
+  ).toString('base64url');
+
+  const sig = crypto
+    .createHmac('sha256', getSignupTokenSecret())
+    .update(payload)
+    .digest('base64url');
+
+  return `${payload}.${sig}`;
+}
+
+/**
+ * Verify a signup OTP verification token against the expected email address.
+ */
+export function verifySignupVerificationToken(token, expectedEmail) {
+  if (!token || typeof token !== 'string') {
+    return { valid: false, reason: 'missing' };
+  }
+
+  const parts = token.split('.');
+  if (parts.length !== 2) {
+    return { valid: false, reason: 'malformed' };
+  }
+
+  const [payload, providedSig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', getSignupTokenSecret())
+    .update(payload)
+    .digest('base64url');
+
+  const providedBuf = Buffer.from(providedSig, 'utf8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf8');
+
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    return { valid: false, reason: 'invalid_signature' };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch {
+    return { valid: false, reason: 'invalid_payload' };
+  }
+
+  if (data.purpose !== 'signup') {
+    return { valid: false, reason: 'wrong_purpose' };
+  }
+
+  if (!data.exp || Date.now() > data.exp) {
+    return { valid: false, reason: 'expired' };
+  }
+
+  const normalizedExpected = String(expectedEmail || '').trim().toLowerCase();
+  if (!normalizedExpected || data.email !== normalizedExpected) {
+    return { valid: false, reason: 'email_mismatch' };
+  }
+
+  return { valid: true };
+}

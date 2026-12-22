@@ -4,9 +4,9 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"node server.js\" \"vite\"",
+    "dev": "concurrently \"node --env-file-if-exists=.env server.js\" \"vite\"",
     "dev:frontend": "vite",
-    "dev:server": "node server.js",
+    "dev:server": "node --env-file-if-exists=.env server.js",
     "build": "node scripts/generate-sitemap.cjs && vite build && node scripts/prerender.cjs",
     "build:dev": "node scripts/generate-sitemap.cjs && vite build --mode development && node scripts/prerender.cjs",
     "lint": "eslint .",

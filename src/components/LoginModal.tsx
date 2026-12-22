@@ -358,8 +358,14 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         setIsPasswordResetOTPVerified(Boolean(verification.resetToken));
         // Keep the OTP verification screen visible and show password fields
       } else if (signupFormData) {
+        if (!verification.verificationToken) {
+          throw new Error("Email OTP verification token missing. Please try again.");
+        }
         // For signup: create user account after OTP is verified
-        await signup(signupFormData);
+        await signup({
+          ...signupFormData,
+          verificationToken: verification.verificationToken,
+        });
         toast.success("Account created successfully! Please log in now.");
 
         // Reset form

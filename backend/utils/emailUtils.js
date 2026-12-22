@@ -217,7 +217,13 @@ export async function validateEmailForSignup(email) {
 
     resolveMxWithTimeout(domain, MX_TIMEOUT_MS)
       .then((records) => {
-        if (!records || records.length === 0) {
+        const hasValidMx =
+          Array.isArray(records) &&
+          records.some((r) => {
+            const exchange = typeof r?.exchange === 'string' ? r.exchange.trim() : '';
+            return exchange !== '' && exchange !== '.';
+          });
+        if (!hasValidMx) {
           finish({
             valid: false,
             error: 'This email domain does not exist or cannot receive emails.',

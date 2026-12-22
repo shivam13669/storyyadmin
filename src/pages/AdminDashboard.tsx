@@ -413,8 +413,13 @@ const AdminDashboard = () => {
     });
 
   // Don't render content until auth is verified
-  // Show NotFound if not authenticated, loading while auth is loading, logging out, or not admin
-  if (isLoggingOut || authLoading || (!isAdmin && isAuthenticated)) {
+  // Prevent NotFound flash and spinner during logout redirect
+  if (isLoggingOut) {
+    return null;
+  }
+
+  // Show NotFound if not authenticated, loading while auth is loading, or not admin
+  if (authLoading || (!isAdmin && isAuthenticated)) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>

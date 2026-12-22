@@ -473,8 +473,13 @@ const Dashboard = () => {
     : 0;
 
   // Don't render content until auth is verified
+  // Prevent NotFound flash and spinner during logout redirect
+  if (isLoggingOut) {
+    return null;
+  }
+
   // Show NotFound if not authenticated or if admin (dashboard is for users only)
-  if (isLoggingOut || authLoading) {
+  if (authLoading) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>

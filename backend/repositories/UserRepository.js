@@ -244,7 +244,7 @@ export class UserRepository {
    */
   static async googleLogin(googleData) {
     const db = getDB();
-    const email = googleData.email.toLowerCase();
+    const email = googleData.email.trim().toLowerCase();
 
     // Check if user exists by email
     let user = await db.getUserByEmail(email);

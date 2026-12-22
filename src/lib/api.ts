@@ -31,6 +31,7 @@ export interface SignupData {
   password: string;
   mobileNumber: string;
   countryCode: string;
+  verificationToken?: string;
 }
 
 export interface LoginData {
@@ -214,7 +215,7 @@ export async function sendOTP(
   }
 }
 
-export async function verifyOTP(email: string, otp: string): Promise<{ message: string; email: string; verified: boolean; purpose?: string; resetToken?: string }> {
+export async function verifyOTP(email: string, otp: string): Promise<{ message: string; email: string; verified: boolean; purpose?: string; resetToken?: string; verificationToken?: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/verify-otp`, {
       method: 'POST',
