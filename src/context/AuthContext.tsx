@@ -134,9 +134,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
+    const loginStartedAt = performance.now();
+    let apiCallMs = 0;
+    let userMappingMs = 0;
+    let persistenceMs = 0;
     try {
+      const apiStartedAt = performance.now();
       const { user: apiUser } = await apiLogin({ email: email.toLowerCase(), password });
+      apiCallMs = performance.now() - apiStartedAt;
 
+      const mappingStartedAt = performance.now();
       const authUser: AuthUser = {
         id: apiUser.id,
         fullName: apiUser.fullName,
@@ -163,12 +170,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         documents: (apiUser as any).documents,
       };
 
+      userMappingMs = performance.now() - mappingStartedAt;
+      const persistenceStartedAt = performance.now();
       setUser(authUser);
       // Persist session in localStorage (no expiration for persistent sessions)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      persistenceMs = performance.now() - persistenceStartedAt;
 
+      console.info('[AUTH_FRONTEND_TIMING]', {
+        flow: 'password-login',
+        apiCallMs: Number(apiCallMs.toFixed(2)),
+        userMappingMs: Number(userMappingMs.toFixed(2)),
+        persistenceMs: Number(persistenceMs.toFixed(2)),
+        totalMs: Number((performance.now() - loginStartedAt).toFixed(2)),
+        outcome: 'success',
+      });
       return { success: true };
     } catch (error: any) {
+      console.info('[AUTH_FRONTEND_TIMING]', {
+        flow: 'password-login',
+        apiCallMs: Number(apiCallMs.toFixed(2)),
+        userMappingMs: Number(userMappingMs.toFixed(2)),
+        persistenceMs: Number(persistenceMs.toFixed(2)),
+        totalMs: Number((performance.now() - loginStartedAt).toFixed(2)),
+        outcome: 'error',
+      });
       return { success: false, message: error.message || 'An error occurred during login' };
     }
   };
