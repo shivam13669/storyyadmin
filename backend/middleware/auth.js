@@ -29,7 +29,7 @@ export function verifyAuthToken(token) {
     if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
     const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     const now = Math.floor(Date.now() / 1000);
-    if (!claims.sub || !/^\d+$/.test(claims.sub) || !Number.isInteger(claims.iat) || !Number.isInteger(claims.exp) || claims.iat > now + 60 || claims.exp <= now || claims.exp <= claims.iat) return null;
+    if (!claims.sub || !/^\d+$/.test(claims.sub) || !Number.isInteger(claims.iat) || !Number.isInteger(claims.exp) || claims.iat > now + 60 || claims.exp <= now || claims.exp <= claims.iat || !Number.isSafeInteger(Number(claims.sub)) || Number(claims.sub) <= 0) return null;
     return { userId: Number(claims.sub), expiresAt: claims.exp };
   } catch {
     return null;
