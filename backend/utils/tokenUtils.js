@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { getDB } from '../db/index.js';
 
 const AUTH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const MIN_SECRET_LENGTH = 32;
 const AUTH_STATUS_CACHE_TTL_MS = 30 * 1000; // 30 seconds
 const AUTH_STATUS_CACHE_MAX_SIZE = 1000;
 const authStatusCache = new Map();
@@ -13,6 +14,11 @@ function getAuthSecret() {
     process.env.SIGNUP_TOKEN_SECRET;
 
   if (configuredSecret) {
+    if (process.env.NODE_ENV === 'production' && configuredSecret.length < MIN_SECRET_LENGTH) {
+      throw new Error(
+        `AUTH_TOKEN_SECRET must be at least ${MIN_SECRET_LENGTH} characters in production.`
+      );
+    }
     return configuredSecret;
   }
 
@@ -23,6 +29,13 @@ function getAuthSecret() {
   }
 
   return process.env.DATABASE_URL || 'sbf-local-dev-auth-secret';
+}
+
+/**
+ * Validate required authentication secret configuration at server startup.
+ */
+export function validateAuthConfig() {
+  getAuthSecret();
 }
 
 function setCachedUserStatus(userId, status) {

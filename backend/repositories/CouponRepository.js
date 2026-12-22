@@ -72,6 +72,21 @@ export class CouponRepository {
    */
   static async incrementUsage(id) {
     const db = getDB();
+    if (typeof db.incrementCouponUsageAtomic === 'function') {
+      const updated = await db.incrementCouponUsageAtomic(id);
+      if (updated) return updated;
+
+      const existing = await db.getCouponById(id);
+      if (!existing) throw new Error('Coupon not found');
+      if (existing.isActive === false || existing.isActive === 0) {
+        throw new Error('Coupon is inactive');
+      }
+      if (existing.expiryDate && new Date(existing.expiryDate).getTime() < Date.now()) {
+        throw new Error('Coupon has expired');
+      }
+      throw new Error('Coupon usage limit reached');
+    }
+
     const coupon = await db.getCouponById(id);
 
     if (!coupon) {

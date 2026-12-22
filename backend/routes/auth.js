@@ -5,6 +5,7 @@ import { sendOTPEmail } from '../services/emailService.js';
 import {
   generateOTP,
   getOTPExpirationTime,
+  hashOTP,
   verifyOTP,
   checkOTPSendLimit,
   checkResendCooldown,
@@ -788,8 +789,8 @@ router.post('/send-otp', async (req, res) => {
     const otp = generateOTP();
     const expiresAt = getOTPExpirationTime();
 
-    // Store OTP in database (with purpose)
-    await db.storeOTP(emailLower, otp, expiresAt, purpose);
+    // Store keyed HMAC hash of OTP in database (never plaintext)
+    await db.storeOTP(emailLower, hashOTP(otp, emailLower), expiresAt, purpose);
 
     // Send OTP via email
     await sendOTPEmail(emailLower, otp);
@@ -847,8 +848,8 @@ router.post('/verify-otp', async (req, res) => {
       return res.status(400).json({ error: 'Please request a new OTP.' });
     }
 
-    // Verify OTP
-    const verificationResult = verifyOTP(otp, storedOTPData.otp, storedOTPData.expiresAt);
+    // Verify OTP (bound to email hash)
+    const verificationResult = verifyOTP(otp, storedOTPData.otp, storedOTPData.expiresAt, emailLower);
 
     if (!verificationResult.success) {
       // Record the failed attempt

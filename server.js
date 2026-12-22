@@ -9,6 +9,10 @@ import testimonialRoutes from './backend/routes/testimonials.js';
 import couponRoutes from './backend/routes/coupons.js';
 import adminRoutes from './backend/routes/admin.js';
 import proxyMiddleware from 'express-http-proxy';
+import { validateAuthConfig } from './backend/utils/tokenUtils.js';
+
+// Fail fast at startup in production if AUTH_TOKEN_SECRET is missing or too weak
+validateAuthConfig();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

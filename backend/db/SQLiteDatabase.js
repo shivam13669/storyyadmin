@@ -1057,6 +1057,23 @@ export class SQLiteDatabase extends IDatabase {
     }
   }
 
+  async incrementCouponUsageAtomic(id) {
+    const coupon = this._getCouponById(id);
+    if (!coupon) return null;
+    if (!coupon.isActive || Number(coupon.usedCount) >= Number(coupon.maxUses)) {
+      return null;
+    }
+    if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
+      return null;
+    }
+    this.db.run(
+      `UPDATE coupons SET usedCount = usedCount + 1 WHERE id = ? AND isActive = 1 AND usedCount < maxUses`,
+      [id]
+    );
+    this._save();
+    return this._getCouponById(id);
+  }
+
   async deleteCoupon(id) {
     try {
       this.db.run(`DELETE FROM coupons WHERE id = ?`, [id]);

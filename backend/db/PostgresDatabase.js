@@ -1256,4 +1256,21 @@ export class PostgresDatabase extends IDatabase {
       throw new Error(`Failed to get coupon by id: ${error.message}`);
     }
   }
+
+  async incrementCouponUsageAtomic(id) {
+    const result = await this._query(
+      `UPDATE coupons
+       SET used_count = used_count + 1
+       WHERE id = $1
+         AND is_active = TRUE
+         AND used_count < max_uses
+         AND (expiry_date IS NULL OR expiry_date = '' OR expiry_date::timestamptz >= NOW())
+       RETURNING id, code, discount, discount_type, max_uses, used_count, expiry_date, is_active, created_date, applicable_packages`,
+      [id]
+    );
+    if (result.rows.length === 0) {
+      return null;
+    }
+    return this._mapCouponRow(result.rows[0]);
+  }
 }

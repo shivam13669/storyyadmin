@@ -30,14 +30,37 @@ export function isOTPExpired(expiresAt) {
   return Date.now() > expiryTime;
 }
 
+function getOTPHashSecret() {
+  return (
+    process.env.OTP_HASH_SECRET ||
+    process.env.SIGNUP_TOKEN_SECRET ||
+    process.env.AUTH_TOKEN_SECRET ||
+    process.env.DATABASE_URL ||
+    'sbf-local-dev-otp-secret'
+  );
+}
+
 /**
- * Verify OTP code safely using constant-time comparison
+ * Hash a 6-digit OTP bound to the email using HMAC-SHA256 before storing in DB.
+ */
+export function hashOTP(otp, email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const normalizedOTP = String(otp ?? '').trim();
+  return crypto
+    .createHmac('sha256', getOTPHashSecret())
+    .update(`${normalizedEmail}:${normalizedOTP}`)
+    .digest('hex');
+}
+
+/**
+ * Verify OTP code safely using constant-time comparison (supports HMAC-hashed OTPs).
  * @param {string} inputOTP - OTP entered by user
- * @param {string} storedOTP - OTP stored in database
+ * @param {string} storedOTP - Hashed OTP stored in database
  * @param {string} expiresAt - Expiration timestamp
+ * @param {string} [email] - Email address bound to the OTP hash
  * @returns {Object} Verification result with status and message
  */
-export function verifyOTP(inputOTP, storedOTP, expiresAt) {
+export function verifyOTP(inputOTP, storedOTP, expiresAt, email = '') {
   // Check if OTP has expired
   if (isOTPExpired(expiresAt)) {
     return {
@@ -59,9 +82,13 @@ export function verifyOTP(inputOTP, storedOTP, expiresAt) {
     };
   }
 
+  // Compare against HMAC-SHA256 hash when stored value is a 64-char hex digest
+  const isStoredHashed = /^[a-f0-9]{64}$/i.test(storedStr);
+  const candidate = isStoredHashed ? hashOTP(inputStr, email) : inputStr;
+
   // Timing-safe comparison
-  const inputBuf = Buffer.from(inputStr, 'utf8');
-  const storedBuf = Buffer.from(storedStr, 'utf8');
+  const inputBuf = Buffer.from(candidate, 'utf8');
+  const storedBuf = Buffer.from(storedStr.toLowerCase(), 'utf8');
 
   const isMatch =
     inputBuf.length === storedBuf.length &&
