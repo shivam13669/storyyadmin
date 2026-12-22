@@ -1,7 +1,6 @@
 import express from 'express';
 import { getDB } from '../db/index.js';
-import { validatePasswordStrength } from '../utils/passwordUtils.js';
-import { validateMobileNumber } from '../utils/phoneUtils.js';
+import { verifyAuthToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -14,124 +13,31 @@ router.get('/health', (req, res) => {
 });
 
 /**
- * Middleware to check if user is admin
+ * Verify a signed session, then read the current role from the database.
+ * The database role is authoritative so manual role changes/revocations apply immediately.
  */
 async function isAdmin(req, res, next) {
   try {
-    // Get userId from header (sent by frontend)
-    // Express converts header names to lowercase
-    const userIdHeader = req.headers.userid;
+    const authorization = req.headers.authorization || '';
+    const match = authorization.match(/^Bearer (.+)$/i);
+    const claims = match ? verifyAuthToken(match[1]) : null;
+    if (!claims) return res.status(401).json({ error: 'Authentication required' });
 
-    if (!userIdHeader) {
-      console.warn('⚠️ Admin request missing userid header');
-      return res.status(401).json({ error: 'Unauthorized - User ID required' });
+    const user = await getDB().getUserById(claims.userId);
+    if (!user || user.isSuspended) {
+      return res.status(401).json({ error: 'User session is no longer valid' });
     }
-
-    const userId = parseInt(userIdHeader);
-
-    if (!userId || isNaN(userId)) {
-      console.warn('⚠️ Admin request invalid userid:', userIdHeader);
-      return res.status(401).json({ error: 'Unauthorized - Invalid User ID' });
-    }
-
-    const db = getDB();
-    const user = await db.getUserById(userId);
-
-    if (!user) {
-      console.warn(`⚠️ User not found: ${userId}`);
-      return res.status(401).json({ error: 'User not found' });
-    }
-
     if (user.role !== 'admin') {
-      console.warn(`⚠️ Non-admin user ${userId} attempted admin access`);
-      return res.status(403).json({ error: 'Forbidden - Admin access required' });
+      return res.status(403).json({ error: 'Admin access required' });
     }
 
-    console.log(`✅ Admin request authorized for user: ${user.email}`);
-
-    // Attach user to request for use in route handlers
     req.user = user;
-    next();
+    return next();
   } catch (error) {
-    console.error('❌ Admin check error:', error);
-    res.status(500).json({ error: error.message });
+    console.error('Admin authorization error:', error);
+    return res.status(500).json({ error: 'Unable to verify admin access' });
   }
 }
-
-/**
- * POST /api/admin/create-admin
- * Create a new admin user
- */
-router.post('/create-admin', async (req, res) => {
-  try {
-    const {
-      full_name,
-      email,
-      country_code,
-      mobile_number,
-      password,
-      admin_type,
-      state,
-      district
-    } = req.body;
-
-    if (!full_name || !email || !password) {
-      return res.status(400).json({ error: 'Name, email and password are required' });
-    }
-
-    const passwordCheck = validatePasswordStrength(password);
-    if (!passwordCheck.valid) {
-      return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
-    }
-
-    if (mobile_number) {
-      const phoneCheck = validateMobileNumber(mobile_number, country_code || 'IN');
-      if (!phoneCheck.valid) {
-        return res.status(400).json({ error: phoneCheck.error, code: phoneCheck.code });
-      }
-    }
-
-    const db = getDB();
-    const existing = await db.getUserByEmail(email.trim().toLowerCase());
-    if (existing) {
-      return res.status(400).json({ error: 'An account with this email already exists' });
-    }
-
-    const newUser = await db.createUser({
-      fullName: full_name,
-      email: email.trim().toLowerCase(),
-      password,
-      mobileNumber: mobile_number || '0000000000',
-      countryCode: country_code || 'IN',
-      role: 'admin',
-      testimonialAllowed: 1,
-      isSuspended: 0
-    });
-
-    if (state || district) {
-      try {
-        await db.updateUserProfile(newUser.id, { state, district });
-      } catch (e) {
-        console.warn('Could not update admin state/district:', e);
-      }
-    }
-
-    console.log(`👤 New admin user created: ${newUser.email}`);
-
-    res.status(201).json({
-      message: 'Admin user created successfully',
-      user: {
-        id: newUser.id,
-        full_name: newUser.fullName,
-        email: newUser.email,
-        role: newUser.role
-      }
-    });
-  } catch (error) {
-    console.error('❌ Create admin error:', error);
-    res.status(500).json({ error: error.message || 'Failed to create admin user' });
-  }
-});
 
 /**
  * GET /api/admin/otp/customer/:email
