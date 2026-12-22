@@ -55,7 +55,6 @@ import { AdminReportsView } from "@/components/dashboardViews/AdminReportsView";
 import { CustomerManagementView } from "@/components/dashboardViews/CustomerManagementView";
 import { UserManagementSystemView } from "@/components/dashboardViews/UserManagementSystemView";
 import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPManagementView";
-import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword } from "@/lib/api";
 import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
@@ -1047,18 +1046,6 @@ const AdminDashboard = () => {
                   <LayoutList className="w-4 h-4" />
                   Manage Admins
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setAdminTab("create")}
-                  className={`flex items-center gap-2 px-6 py-2 rounded-md text-sm font-medium transition-colors ${
-                    adminTab === "create"
-                      ? "bg-white text-[#1e88e5] shadow-sm"
-                      : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  <Plus className="w-4 h-4" />
-                  Create Admin
-                </button>
               </div>
 
               <Tabs value={adminTab} onValueChange={setAdminTab} className="space-y-6">
@@ -1224,10 +1211,6 @@ const AdminDashboard = () => {
                   </Card>
                 </TabsContent>
 
-                {/* CREATE ADMIN TAB */}
-                <TabsContent value="create">
-                  <CreateAdminUser onSuccess={() => { loadData(); setAdminTab("management"); }} />
-                </TabsContent>
               </Tabs>
             </div>
           ) : activeNav === "bookings" ? (
