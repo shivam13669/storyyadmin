@@ -26,7 +26,7 @@ const TRUSTED_DOMAINS = new Set([
 ]);
 
 // Cache real-time API results per domain for 24h (capped at 5,000 entries to prevent memory leaks)
-const DOMAIN_CACHE_TTL_MS = 60 * 1000;
+const DOMAIN_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const DOMAIN_CACHE_MAX_SIZE = 5000;
 const domainReputationCache = new Map();
 
