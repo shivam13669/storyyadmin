@@ -1,4 +1,6 @@
 import { Worker } from 'node:worker_threads';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
 import bcrypt from 'bcryptjs';
 
