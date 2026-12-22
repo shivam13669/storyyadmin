@@ -78,6 +78,18 @@ export class CouponRepository {
       throw new Error('Coupon not found');
     }
 
+    if (coupon.isActive === false || coupon.isActive === 0) {
+      throw new Error('Coupon is inactive');
+    }
+
+    if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
+      throw new Error('Coupon has expired');
+    }
+
+    if (coupon.maxUses && Number(coupon.usedCount) >= Number(coupon.maxUses)) {
+      throw new Error('Coupon usage limit reached');
+    }
+
     return await db.updateCoupon(id, { usedCount: coupon.usedCount + 1 });
   }
 }

@@ -29,10 +29,18 @@ router.post('/', requireAuth, async (req, res) => {
       });
     }
 
+    // Enforce ownership: regular users can only post testimonials under their own authenticated identity
+    if (req.authUser.role !== 'admin' && Number(userId) !== req.authUser.id) {
+      return res.status(403).json({ error: 'Forbidden - Cannot submit testimonial for another user' });
+    }
+
+    const safeUserId = req.authUser.role === 'admin' ? Number(userId) : req.authUser.id;
+    const safeEmail = req.authUser.role === 'admin' ? email : req.authUser.email;
+
     const testimonial = await TestimonialRepository.create(
-      userId,
+      safeUserId,
       userName,
-      email,
+      safeEmail,
       tripName,
       quote,
       rating,

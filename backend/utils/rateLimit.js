@@ -7,8 +7,8 @@ export function createRateLimiter({ windowMs, max, message }) {
   const hits = new Map();
 
   return (req, res, next) => {
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.ip) || 'unknown';
+    // Use Express's verified req.ip (respects app.set('trust proxy', 1)) instead of trusting raw X-Forwarded-For
+    const ip = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
 
     let entry = hits.get(ip);

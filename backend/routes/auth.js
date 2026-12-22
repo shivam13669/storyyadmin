@@ -21,7 +21,8 @@ import {
   signAuthToken,
   requireAuth,
   requireAdmin,
-  requireSelfOrAdmin
+  requireSelfOrAdmin,
+  invalidateAuthUserCache
 } from '../utils/tokenUtils.js';
 import { createRateLimiter } from '../utils/rateLimit.js';
 
@@ -549,6 +550,7 @@ router.post('/users/:id/suspend', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.suspend(userId);
+    invalidateAuthUserCache(userId);
 
     res.json({ message: 'User suspended' });
   } catch (error) {
@@ -574,6 +576,7 @@ router.post('/users/:id/unsuspend', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.unsuspend(userId);
+    invalidateAuthUserCache(userId);
 
     res.json({ message: 'User unsuspended' });
   } catch (error) {
@@ -595,6 +598,7 @@ router.delete('/users/:id', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.delete(userId);
+    invalidateAuthUserCache(userId);
 
     res.json({ message: 'User deleted' });
   } catch (error) {

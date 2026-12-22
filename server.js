@@ -14,6 +14,16 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+// Trust the first proxy hop (e.g., Render) so req.ip cannot be spoofed via raw X-Forwarded-For
+app.set('trust proxy', 1);
+
+// Basic security headers (zero dependencies, ~0 ms overhead)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 // Use PORT env variable if available, otherwise use 3001 for dev, 5000 for production
 const PORT = parseInt(process.env.PORT || (process.env.NODE_ENV === 'production' ? '5000' : '3001'));
 

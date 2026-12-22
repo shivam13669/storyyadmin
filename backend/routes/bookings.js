@@ -21,12 +21,15 @@ router.post('/', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'Forbidden - Cannot create booking for another user' });
     }
 
+    // Regular users cannot self-confirm bookings; always force 'pending'
+    const safeStatus = req.authUser.role === 'admin' ? status : 'pending';
+
     const booking = await BookingRepository.create(
       userId,
       tripName,
       bookingDate,
       tripDate,
-      status,
+      safeStatus,
       details
     );
 

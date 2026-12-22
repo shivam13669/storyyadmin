@@ -123,6 +123,16 @@ router.post('/:id/increment-usage', requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('Increment coupon usage error:', error);
+    if (error.message.includes('not found')) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (
+      error.message.includes('inactive') ||
+      error.message.includes('expired') ||
+      error.message.includes('limit reached')
+    ) {
+      return res.status(400).json({ error: error.message });
+    }
     res.status(500).json({ error: error.message });
   }
 });

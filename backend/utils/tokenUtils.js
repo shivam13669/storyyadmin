@@ -1,19 +1,72 @@
 import crypto from 'node:crypto';
+import { getDB } from '../db/index.js';
 
 const AUTH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const AUTH_STATUS_CACHE_TTL_MS = 30 * 1000; // 30 seconds
+const AUTH_STATUS_CACHE_MAX_SIZE = 1000;
+const authStatusCache = new Map();
 
 function getAuthSecret() {
-  return (
+  const configuredSecret =
     process.env.AUTH_TOKEN_SECRET ||
     process.env.JWT_SECRET ||
-    process.env.SIGNUP_TOKEN_SECRET ||
-    process.env.DATABASE_URL ||
-    'sbf-local-dev-auth-secret'
-  );
+    process.env.SIGNUP_TOKEN_SECRET;
+
+  if (configuredSecret) {
+    return configuredSecret;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'AUTH_TOKEN_SECRET must be set in production environment variables.'
+    );
+  }
+
+  return process.env.DATABASE_URL || 'sbf-local-dev-auth-secret';
+}
+
+function setCachedUserStatus(userId, status) {
+  const now = Date.now();
+  if (authStatusCache.has(userId)) {
+    authStatusCache.delete(userId);
+  } else if (authStatusCache.size >= AUTH_STATUS_CACHE_MAX_SIZE) {
+    for (const [key, entry] of authStatusCache) {
+      if (entry.expiresAt <= now) authStatusCache.delete(key);
+    }
+    if (authStatusCache.size >= AUTH_STATUS_CACHE_MAX_SIZE) {
+      const oldestKey = authStatusCache.keys().next().value;
+      if (oldestKey !== undefined) authStatusCache.delete(oldestKey);
+    }
+  }
+  authStatusCache.set(userId, { ...status, expiresAt: now + AUTH_STATUS_CACHE_TTL_MS });
 }
 
 /**
- * Create a stateless HMAC-SHA256 signed auth token (0 DB queries to verify).
+ * Immediately invalidate cached role/suspension status for a user (e.g., on suspend/delete).
+ */
+export function invalidateAuthUserCache(userId) {
+  authStatusCache.delete(Number(userId));
+}
+
+async function getLiveUserStatus(userId) {
+  const id = Number(userId);
+  const cached = authStatusCache.get(id);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached;
+  }
+
+  const db = getDB();
+  const user = await db.getUserById(id);
+  const status = user
+    ? { exists: true, role: user.role, isSuspended: Boolean(user.isSuspended) }
+    : { exists: false, role: null, isSuspended: true };
+
+  setCachedUserStatus(id, status);
+  return status;
+}
+
+/**
+ * Create a stateless HMAC-SHA256 signed auth token.
  */
 export function signAuthToken(user, ttlMs = AUTH_TOKEN_TTL_MS) {
   const payload = Buffer.from(
@@ -84,49 +137,73 @@ export function extractBearerToken(req) {
 }
 
 /**
- * Require a valid signed Bearer token.
+ * Require a valid signed Bearer token (and verify account isn't suspended via 30s cache).
  */
-export function requireAuth(req, res, next) {
-  const token = extractBearerToken(req);
-  const authUser = verifyAuthToken(token);
-  if (!authUser) {
-    return res.status(401).json({ error: 'Unauthorized - Please log in again' });
-  }
-  req.authUser = authUser;
-  next();
-}
-
-/**
- * Require a valid signed Bearer token with role === 'admin'.
- */
-export function requireAdmin(req, res, next) {
-  const token = extractBearerToken(req);
-  const authUser = verifyAuthToken(token);
-  if (!authUser) {
-    return res.status(401).json({ error: 'Unauthorized - Admin login required' });
-  }
-  if (authUser.role !== 'admin') {
-    return res.status(403).json({ error: 'Forbidden - Admin access required' });
-  }
-  req.authUser = authUser;
-  next();
-}
-
-/**
- * Require either the resource owner (matching userId) or an admin.
- */
-export function requireSelfOrAdmin(getTargetUserId) {
-  return (req, res, next) => {
+export async function requireAuth(req, res, next) {
+  try {
     const token = extractBearerToken(req);
     const authUser = verifyAuthToken(token);
     if (!authUser) {
       return res.status(401).json({ error: 'Unauthorized - Please log in again' });
     }
-    const targetId = Number(getTargetUserId(req));
-    if (authUser.role !== 'admin' && authUser.id !== targetId) {
-      return res.status(403).json({ error: 'Forbidden - Access denied' });
+    const liveStatus = await getLiveUserStatus(authUser.id);
+    if (!liveStatus.exists || liveStatus.isSuspended) {
+      return res.status(403).json({ error: 'Your account is no longer active' });
     }
-    req.authUser = authUser;
+    req.authUser = { ...authUser, role: liveStatus.role };
     next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Require a valid signed Bearer token AND live admin role (30s cached, instant invalidation on suspend/delete).
+ */
+export async function requireAdmin(req, res, next) {
+  try {
+    const token = extractBearerToken(req);
+    const authUser = verifyAuthToken(token);
+    if (!authUser) {
+      return res.status(401).json({ error: 'Unauthorized - Admin login required' });
+    }
+    const liveStatus = await getLiveUserStatus(authUser.id);
+    if (!liveStatus.exists || liveStatus.isSuspended) {
+      return res.status(403).json({ error: 'Your account is no longer active' });
+    }
+    if (liveStatus.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden - Admin access required' });
+    }
+    req.authUser = { ...authUser, role: liveStatus.role };
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Require either the resource owner (matching userId) or an active admin.
+ */
+export function requireSelfOrAdmin(getTargetUserId) {
+  return async (req, res, next) => {
+    try {
+      const token = extractBearerToken(req);
+      const authUser = verifyAuthToken(token);
+      if (!authUser) {
+        return res.status(401).json({ error: 'Unauthorized - Please log in again' });
+      }
+      const liveStatus = await getLiveUserStatus(authUser.id);
+      if (!liveStatus.exists || liveStatus.isSuspended) {
+        return res.status(403).json({ error: 'Your account is no longer active' });
+      }
+      const targetId = Number(getTargetUserId(req));
+      if (liveStatus.role !== 'admin' && authUser.id !== targetId) {
+        return res.status(403).json({ error: 'Forbidden - Access denied' });
+      }
+      req.authUser = { ...authUser, role: liveStatus.role };
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 }
