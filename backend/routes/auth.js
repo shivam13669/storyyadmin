@@ -37,6 +37,33 @@ async function requireAdmin(req, res, next) {
 
 const adminOnly = [requireAuth, requireAdmin];
 
+async function authorizeProfileAccess(req, res, next) {
+  const targetUserId = Number(req.params.id);
+  if (!Number.isSafeInteger(targetUserId) || targetUserId <= 0) {
+    return res.status(400).json({ error: 'Invalid user ID' });
+  }
+
+  if (req.auth.userId === targetUserId) {
+    req.targetUserId = targetUserId;
+    return next();
+  }
+
+  try {
+    const requester = await getDB().getUserById(req.auth.userId);
+    if (!requester || requester.isSuspended) {
+      return res.status(401).json({ error: 'User session is no longer valid' });
+    }
+    if (requester.role !== 'admin') {
+      return res.status(403).json({ error: 'You can only access your own profile' });
+    }
+    req.targetUserId = targetUserId;
+    return next();
+  } catch (error) {
+    console.error('Profile authorization error:', error);
+    return res.status(500).json({ error: 'Unable to verify profile access' });
+  }
+}
+
 let googleCertCache = {
   certs: null,
   expiresAt: 0
@@ -300,12 +327,6 @@ router.post('/login', async (req, res) => {
         anniversary: user.anniversary || null,
         state: user.state || null,
         district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
       }
     });
   } catch (error) {
@@ -318,10 +339,10 @@ router.post('/login', async (req, res) => {
  * GET /api/auth/user/:id
  * Get user by ID
  */
-router.get('/user/:id', async (req, res) => {
+router.get('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
-    const user = await UserRepository.getById(parseInt(id));
+    const id = req.targetUserId;
+    const user = await UserRepository.getById(id);
 
     res.json({ user });
   } catch (error) {
@@ -339,9 +360,9 @@ router.get('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id
  * Update user profile (fullName, personal info, and document details)
  */
-router.patch('/user/:id', async (req, res) => {
+router.patch('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = req.targetUserId;
     const {
       fullName,
       mobileNumber,
@@ -379,7 +400,7 @@ router.patch('/user/:id', async (req, res) => {
         return res.status(400).json({ error: 'Mobile number and country code are required' });
       }
 
-      const currentUser = await UserRepository.getById(parseInt(id));
+      const currentUser = await UserRepository.getById(id);
       const normalizedMobileNumber = mobileNumber.trim();
       const normalizedCountryCode = countryCode.trim().toUpperCase();
       const isPhoneActuallyChanging =
@@ -461,7 +482,7 @@ router.patch('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id/documents
  * Update user document details (passport, PAN, aadhaar, and documents array)
  */
-router.patch('/user/:id/documents', async (req, res) => {
+router.patch('/user/:id/documents', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -1006,12 +1027,6 @@ router.post('/google', async (req, res) => {
         anniversary: user.anniversary || null,
         state: user.state || null,
         district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
       }
     });
   } catch (error) {
