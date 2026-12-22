@@ -17,6 +17,7 @@ import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
+import { createAuthToken } from '../middleware/auth.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -265,6 +266,7 @@ router.post('/login', async (req, res) => {
     // Return user data (without password)
     res.json({
       message: 'Login successful',
+      token: createAuthToken(user.id),
       user: {
         id: user.id,
         fullName: user.fullName,
@@ -974,6 +976,7 @@ router.post('/google', async (req, res) => {
 
     res.json({
       message: 'Google login successful',
+      token: createAuthToken(user.id),
       user: {
         id: user.id,
         fullName: user.fullName,
