@@ -74,6 +74,14 @@ export const ChangePassword: React.FC<ChangePasswordProps> = ({
       return;
     }
 
+    if (formData.newPassword.length > 128) {
+      setAlert({
+        type: "error",
+        message: "Password must not exceed 128 characters.",
+      });
+      return;
+    }
+
     if (formData.newPassword !== confirmPassword) {
       setAlert({
         type: "error",

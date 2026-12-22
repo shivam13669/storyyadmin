@@ -32,7 +32,7 @@ const validatePassword = (password: string) => {
     special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
   };
 
-  const isValid = Object.values(requirements).every((req) => req);
+  const isValid = password.length <= 128 && Object.values(requirements).every((req) => req);
   return { isValid, requirements };
 };
 
@@ -585,6 +585,11 @@ export function CreateAdminUser({ onSuccess }: CreateAdminUserProps) {
                   )}
                 </button>
               </div>
+              {formData.password.length > 128 && (
+                <p className="text-xs text-red-500 font-medium mt-1">
+                  Password must not exceed 128 characters.
+                </p>
+              )}
               {formData.password && isPasswordFocused && (
                 <div className="mt-2.5 p-3 bg-gray-50 rounded-lg space-y-1.5">
                   <p className="text-[13px] font-semibold text-gray-900">Password Requirements:</p>

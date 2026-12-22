@@ -47,7 +47,7 @@ const validatePassword = (password: string) => {
     special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
   };
 
-  const isValid = Object.values(requirements).every(req => req);
+  const isValid = password.length <= 128 && Object.values(requirements).every(req => req);
   return { isValid, requirements };
 };
 
@@ -924,6 +924,13 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                           </button>
                         </div>
 
+                        {/* Password Max Length Error */}
+                        {signupPassword.length > 128 && (
+                          <p className="text-xs text-red-500 font-medium">
+                            Password must not exceed 128 characters.
+                          </p>
+                        )}
+
                         {/* Password Requirements */}
                         {signupPassword && isPasswordFieldFocused && (
                           <div className="mt-3 p-3 bg-gray-50 rounded-lg space-y-2">
@@ -1223,6 +1230,11 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                           </div>
 
                           {/* Password Requirements */}
+                          {resetPassword.length > 128 && (
+                            <p className="text-xs text-red-500 font-medium">
+                              Password must not exceed 128 characters.
+                            </p>
+                          )}
                           {resetPassword && isPasswordFieldFocused && (
                             <div className="mt-3 p-3 bg-gray-50 rounded-lg space-y-2">
                               <p className="text-xs font-semibold text-gray-900">Password Requirements:</p>
@@ -1600,7 +1612,12 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                             </div>
 
                             {/* Password Requirements */}
-                            {resetPassword && isPasswordFieldFocused && (
+                            {resetPassword.length > 128 && (
+                            <p className="text-xs text-red-500 font-medium">
+                              Password must not exceed 128 characters.
+                            </p>
+                          )}
+                          {resetPassword && isPasswordFieldFocused && (
                               <div className="mt-3 p-3 bg-gray-50 rounded-lg space-y-2">
                                 <p className="text-xs font-semibold text-gray-900">Password Requirements:</p>
                                 <div className="space-y-1.5 text-xs">
