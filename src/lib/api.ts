@@ -613,7 +613,7 @@ export async function changeUserPassword(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'userId': userId.toString(),
+        'Authorization': `Bearer ${localStorage.getItem('sb_auth_token') || ''}`,
       },
       body: JSON.stringify({ oldPassword, newPassword }),
     });
