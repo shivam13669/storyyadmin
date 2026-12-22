@@ -286,7 +286,7 @@ const LehLadakhTourPackagesPage = () => {
     () => destinations.find((d) => d.slug === "ladakh") ?? destinations[0],
     []
   );
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice } = useCurrency();
 
   const [muted, setMuted] = useState(true);
   const [aboutExpanded, setAboutExpanded] = useState(false);
@@ -1335,11 +1335,11 @@ const LehLadakhTourPackagesPage = () => {
                             <div>
                               <div className="flex items-baseline gap-1.5">
                                 <span className="text-[21px] font-extrabold leading-7 text-[#111827]">
-                                  {formatPrice(baseInr, { fromCurrency: "INR" })}
+                                  {formatPackagePrice(pkg.slug, baseInr, "Ladakh", { fromCurrency: "INR" })}
                                 </span>
-                                {oldInr > baseInr && (
+                                {getEffectiveOldPrice(pkg.slug, oldInr) > getEffectivePackagePrice(pkg.slug, baseInr) && (
                                   <span className="text-[12px] font-normal text-gray-500 line-through">
-                                    {formatPrice(oldInr, { fromCurrency: "INR" })}
+                                    {formatPackagePrice(pkg.slug, getEffectiveOldPrice(pkg.slug, oldInr), "Ladakh", { fromCurrency: "INR", useBaseOverride: false })}
                                   </span>
                                 )}
                               </div>

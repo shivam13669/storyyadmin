@@ -8,9 +8,11 @@ import bookingRoutes from './backend/routes/bookings.js';
 import testimonialRoutes from './backend/routes/testimonials.js';
 import couponRoutes from './backend/routes/coupons.js';
 import adminRoutes from './backend/routes/admin.js';
+import pricingRoutes from './backend/routes/pricing.js';
 import proxyMiddleware from 'express-http-proxy';
 import { validateAuthConfig } from './backend/utils/tokenUtils.js';
 import { validateOTPConfig } from './backend/utils/otpUtils.js';
+import { detectRegionFromRequest, getMarkupMultiplier, refreshPricingCache } from './backend/utils/pricingUtils.js';
 
 // Fail fast at startup in production if required secrets are missing or too weak
 validateAuthConfig();
@@ -61,11 +63,16 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Initialize database
-initDB().catch(err => {
-  console.error('Failed to initialize database:', err);
-  process.exit(1);
-});
+// Initialize database and warm in-memory pricing cache
+initDB()
+  .then(async (db) => {
+    const { getDB } = await import('./backend/db/index.js');
+    await refreshPricingCache(db || getDB());
+  })
+  .catch(err => {
+    console.error('Failed to initialize database:', err);
+    process.exit(1);
+  });
 
 // Periodic cleanup of expired OTPs (every 10 minutes)
 setInterval(async () => {
@@ -89,78 +96,20 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/testimonials', testimonialRoutes);
 app.use('/api/coupons', couponRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/pricing', pricingRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running' });
 });
 
-// Region detection endpoint (for currency/locale detection)
+// Region detection endpoint (query override disabled in production to prevent markup bypass)
 app.get('/api/region', (req, res) => {
-  // Detection priority:
-  // 1. Manual query parameter override
-  // 2. Vercel IP country header (production on Vercel)
-  // 3. Cloudflare country header (if behind Cloudflare)
-  // 4. Accept-Language header
-  // 5. Return null (unknown) so client applies 20% markup
-
-  const queryRegion = req.query.region;
-  if (queryRegion && typeof queryRegion === 'string') {
-    return res.json({ region: queryRegion.toUpperCase() });
-  }
-
-  // Priority 1: Vercel Edge Network header (most reliable)
-  const vercelCountry = req.headers['x-vercel-ip-country'];
-  if (vercelCountry && typeof vercelCountry === 'string') {
-    console.log(`[REGION] Detected from Vercel IP: ${vercelCountry}`);
-    return res.json({ region: vercelCountry.toUpperCase() });
-  }
-
-  // Priority 2: Cloudflare header
-  const cloudflareCountry = req.headers['cf-ipcountry'];
-  if (cloudflareCountry && typeof cloudflareCountry === 'string') {
-    console.log(`[REGION] Detected from Cloudflare IP: ${cloudflareCountry}`);
-    return res.json({ region: cloudflareCountry.toUpperCase() });
-  }
-
-  // Priority 3: Accept-Language header (less reliable, only use in production)
-  // In development, skip this as it's too unpredictable and causes inconsistent behavior
-  if (process.env.NODE_ENV === 'production') {
-    const acceptLanguage = req.headers['accept-language'] || '';
-    const languageRegionMap = {
-      'hi': 'IN',
-      'en-IN': 'IN',
-      'mr': 'IN',       // Marathi
-      'ta': 'IN',       // Tamil
-      'te': 'IN',       // Telugu
-      'kn': 'IN',       // Kannada
-      'ml': 'IN',       // Malayalam
-      'gu': 'IN',       // Gujarati
-      'bn': 'IN',       // Bengali
-      'pa': 'IN',       // Punjabi
-      'en-US': 'US',
-      'en': 'US',       // Default English to US (international standard)
-      'en-GB': 'GB',
-      'en-AU': 'AU',
-      'fr': 'FR',
-      'de': 'DE',
-      'es': 'ES',
-      'ja': 'JP',
-      'zh': 'CN',
-    };
-
-    const primaryLanguage = acceptLanguage.split(',')[0].trim().split(';')[0];
-    if (languageRegionMap[primaryLanguage]) {
-      console.log(`[REGION] Detected from Accept-Language: ${primaryLanguage} -> ${languageRegionMap[primaryLanguage]}`);
-      return res.json({ region: languageRegionMap[primaryLanguage] });
-    }
-  }
-
-  // If no detection succeeded, return null
-  // Client will treat this as unknown region and apply 50% markup as safety measure
-  // In development, this defaults to India for consistent testing
-  console.log('[REGION] Could not detect region, returning null (will default to India in dev, apply 50% markup in production)');
-  res.json({ region: null });
+  const region = detectRegionFromRequest(req);
+  res.json({
+    region,
+    markupMultiplier: getMarkupMultiplier(region),
+  });
 });
 
 // Return JSON 404 for unknown API endpoints (instead of Express default HTML error page)

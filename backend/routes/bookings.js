@@ -1,6 +1,7 @@
 import express from 'express';
 import { BookingRepository } from '../repositories/BookingRepository.js';
 import { requireAdmin, requireAuth, requireSelfOrAdmin } from '../utils/tokenUtils.js';
+import { detectRegionFromRequest, calculateVerifiedBookingPrice } from '../utils/pricingUtils.js';
 
 const router = express.Router();
 
@@ -10,7 +11,19 @@ const router = express.Router();
  */
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const { userId, tripName, bookingDate, tripDate, status = 'pending', details, couponId } = req.body;
+    const {
+      userId,
+      tripName,
+      bookingDate,
+      tripDate,
+      status = 'pending',
+      details,
+      couponId,
+      packageSlug,
+      bikeId,
+      seatingPreference,
+      travelerCount,
+    } = req.body;
 
     // Validate required fields
     if (!userId || !tripName || !bookingDate || !tripDate) {
@@ -24,8 +37,43 @@ router.post('/', requireAuth, async (req, res) => {
     // Regular users cannot self-confirm bookings; always force 'pending'
     const safeStatus = req.authUser.role === 'admin' ? status : 'pending';
 
+    // Parse optional JSON details so we can overwrite any spoofed client pricing
+    let parsedDetails = null;
+    if (details && typeof details === 'string') {
+      try {
+        parsedDetails = JSON.parse(details);
+      } catch {
+        parsedDetails = null;
+      }
+    } else if (details && typeof details === 'object') {
+      parsedDetails = { ...details };
+    }
+
+    const region = detectRegionFromRequest(req);
+    const effectivePackageSlug = packageSlug || parsedDetails?.packageSlug || null;
+    const effectiveBikeId = bikeId || parsedDetails?.bikeId || null;
+    const effectiveSeating = seatingPreference || parsedDetails?.seatingPreference || 'solo';
+    const effectiveTravelerCount = travelerCount || parsedDetails?.travelerCount || 1;
+
+    // Helper to build final persisted details with server-verified pricing
+    const buildSafeDetails = (verifiedPricing) => {
+      if (!verifiedPricing) return details;
+      const merged = parsedDetails ? { ...parsedDetails } : {};
+      merged.basePrice = verifiedPricing.basePrice;
+      merged.bikePrice = verifiedPricing.bikePrice;
+      merged.markupMultiplier = verifiedPricing.markupMultiplier;
+      merged.markupAmount = verifiedPricing.markupAmount;
+      merged.couponCode = verifiedPricing.couponCode;
+      merged.discountAmount = verifiedPricing.discountAmount;
+      merged.totalPrice = verifiedPricing.finalPrice;
+      merged.pricingVerified = true;
+      merged.verifiedPricing = verifiedPricing;
+      return JSON.stringify(merged);
+    };
+
     let booking;
     let coupon = null;
+    let verifiedPricing = null;
 
     if (couponId !== undefined && couponId !== null && couponId !== '') {
       const parsedCouponId = Number(couponId);
@@ -40,18 +88,42 @@ router.post('/', requireAuth, async (req, res) => {
         tripDate,
         safeStatus,
         details,
-        parsedCouponId
+        parsedCouponId,
+        (redeemedCoupon) => {
+          verifiedPricing = calculateVerifiedBookingPrice({
+            packageSlug: effectivePackageSlug,
+            tripName,
+            bikeId: effectiveBikeId,
+            seatingPreference: effectiveSeating,
+            travelerCount: effectiveTravelerCount,
+            region,
+            coupon: redeemedCoupon,
+          });
+          return buildSafeDetails(verifiedPricing);
+        }
       );
       booking = result.booking;
       coupon = result.coupon;
     } else {
+      verifiedPricing = calculateVerifiedBookingPrice({
+        packageSlug: effectivePackageSlug,
+        tripName,
+        bikeId: effectiveBikeId,
+        seatingPreference: effectiveSeating,
+        travelerCount: effectiveTravelerCount,
+        region,
+        coupon: null,
+      });
+
+      const safeDetails = buildSafeDetails(verifiedPricing);
+
       booking = await BookingRepository.create(
         userId,
         tripName,
         bookingDate,
         tripDate,
         safeStatus,
-        details
+        safeDetails
       );
     }
 
@@ -60,7 +132,8 @@ router.post('/', requireAuth, async (req, res) => {
     res.status(201).json({
       message: 'Booking created successfully',
       booking,
-      ...(coupon ? { coupon } : {})
+      ...(coupon ? { coupon } : {}),
+      ...(verifiedPricing ? { verifiedPricing } : {})
     });
   } catch (error) {
     console.error('Create booking error:', error);

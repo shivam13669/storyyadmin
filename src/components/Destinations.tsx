@@ -8,7 +8,7 @@ import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 const featuredDestinations = destinationCatalog.slice(0, 3);
 
 const Destinations = () => {
-  const { formatPrice } = useCurrency();
+  const { formatPackagePrice } = useCurrency();
   return (
     <section id="destinations" className="py-20 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -50,7 +50,7 @@ const Destinations = () => {
                     )}
                     <div className="absolute bottom-4 left-4 bg-secondary/90 backdrop-blur-sm text-secondary-foreground px-3 py-1 rounded-full font-semibold">
                       {primaryPackage?.price ? (
-                        <>Starting at {formatPrice(parsePrice(primaryPackage.price) ?? 0, { fromCurrency: "INR" })}</>
+                        <>Starting at {formatPackagePrice(primaryPackage.slug, parsePrice(primaryPackage.price) ?? 0, destination.name, { fromCurrency: "INR" })}</>
                       ) : (
                         <>On request</>
                       )}

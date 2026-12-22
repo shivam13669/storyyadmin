@@ -14,7 +14,21 @@ const STORAGE_KEY = "sb_region";
  * as international users with 20% markup applied for safety.
  */
 export async function detectUserRegion(): Promise<string> {
-  // Check for saved preference first
+  // In production, always prefer server-side IP detection so localStorage spoofing cannot bypass markup
+  if (import.meta.env.PROD) {
+    try {
+      const serverRegion = await getRegionFromVercelHeader();
+      if (serverRegion) {
+        saveRegionPreference(serverRegion);
+        return serverRegion;
+      }
+    } catch (error) {
+      console.log("[REGION] Failed to fetch from server:", error);
+    }
+    return "";
+  }
+
+  // In development, allow saved preference for easier testing
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -36,8 +50,6 @@ export async function detectUserRegion(): Promise<string> {
   }
 
   // No detection succeeded - return empty string
-  // This will be treated as an unknown region by CurrencyContext
-  // Unknown regions trigger defaulting to India (in dev) or 50% markup in production
   console.log("[REGION] Could not detect region, returning unknown (defaulting to India in dev, 50% markup in production)");
   return "";
 }

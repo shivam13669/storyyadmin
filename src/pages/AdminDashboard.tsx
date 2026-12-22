@@ -41,6 +41,7 @@ import {
   LayoutList,
   Download,
   Edit2,
+  IndianRupee,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -55,6 +56,7 @@ import { AdminReportsView } from "@/components/dashboardViews/AdminReportsView";
 import { CustomerManagementView } from "@/components/dashboardViews/CustomerManagementView";
 import { UserManagementSystemView } from "@/components/dashboardViews/UserManagementSystemView";
 import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPManagementView";
+import { AdminPricingView, setCachedAdminPricingSnapshot } from "@/components/dashboardViews/AdminPricingView";
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
 import { changeUserPassword, getAuthHeaders } from "@/lib/api";
@@ -138,16 +140,20 @@ const AdminDashboard = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [usersResponse, bookingsResponse, testimonialsResponse, couponsResponse] = await Promise.all([
+      const [usersResponse, bookingsResponse, testimonialsResponse, couponsResponse, pricingResponse] = await Promise.all([
         getAllUsersFromAPI(),
         getAllBookings(),
         getAllTestimonials(),
         fetch('/api/coupons', { headers: getAuthHeaders() }).then(res => res.json()).catch(() => ({ coupons: [] })),
+        fetch('/api/pricing/admin', { headers: getAuthHeaders() }).then(res => (res.ok ? res.json() : null)).catch(() => null),
       ]);
       setUsers(usersResponse.users || []);
       setBookings(bookingsResponse.bookings || []);
       setTestimonials(testimonialsResponse.testimonials || []);
       setCoupons(couponsResponse.coupons || []);
+      if (pricingResponse) {
+        setCachedAdminPricingSnapshot(pricingResponse);
+      }
     } catch (error) {
       console.error("Error loading data:", error);
       toast({ title: "Error", description: "Failed to load data" });
@@ -448,7 +454,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-4 space-y-2">
+        <nav className="flex-1 overflow-y-auto sidebar-scrollbar p-4 space-y-2">
           <button
             onClick={() => navigate("/")}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all font-medium text-sm text-slate-300 hover:text-white"
@@ -464,6 +470,7 @@ const AdminDashboard = () => {
             { id: "bookings", label: "Bookings", icon: Briefcase },
             { id: "reviews", label: "Customer Feedback", icon: FileText },
             { id: "coupons", label: "Coupons", icon: Briefcase },
+            { id: "pricing", label: "Package Pricing", icon: IndianRupee },
             { id: "otp", label: "OTP Management", icon: Shield },
             { id: "reports", label: "Reports & Analytics", icon: LineChart },
             { id: "settings", label: "Settings", icon: Settings },
@@ -1236,6 +1243,8 @@ const AdminDashboard = () => {
             <AdminTestimonialsView testimonials={testimonials} onDataChange={loadData} />
           ) : activeNav === "coupons" ? (
             <AdminCouponsView initialCoupons={coupons} onDataChange={loadData} />
+          ) : activeNav === "pricing" ? (
+            <AdminPricingView />
           ) : activeNav === "otp" ? (
             <AdminOTPManagementView />
           ) : activeNav === "settings" ? (

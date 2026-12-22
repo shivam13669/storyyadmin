@@ -109,15 +109,7 @@ const GuestDetailsStep = ({
   const isDateDisabled = (date: Date) => {
     const today = startOfDay(new Date());
     const dateOnly = startOfDay(date);
-    
-    if (dateOnly < today) return true;
-    
-    if (travelPackage.availableDates) {
-      const dateStr = formatDate(date, "yyyy-MM-dd");
-      return !travelPackage.availableDates.includes(dateStr);
-    }
-    
-    return false;
+    return dateOnly < today;
   };
 
   return (
@@ -248,13 +240,9 @@ const GuestDetailsStep = ({
                     selected={selectedDate}
                     onSelect={handleDateSelect}
                     disabled={isDateDisabled}
-                    availableDates={travelPackage.availableDates}
                   />
                 </PopoverContent>
               </Popover>
-              <p className="text-xs text-gray-600 mt-2">
-                {travelPackage.availableDates?.length || 0} available dates
-              </p>
             </div>
           </div>
 

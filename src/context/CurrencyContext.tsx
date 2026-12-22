@@ -25,6 +25,27 @@ type CurrencyContextValue = {
   regionPricing: RegionPricing;
   detectedRegion: string;
   isIndianUser: boolean;
+  internationalMarkupMultiplier: number;
+  packagePriceOverrides: Record<string, number>;
+  oldPriceOverrides: Record<string, number>;
+  bikePriceOverrides: Record<string, Record<string, { solo?: number; "dual-sharing"?: number; "seat-in-backup"?: number }>>;
+  packageMarkups: Record<string, number>;
+  destinationMarkups: Record<string, number>;
+  getMarkupMultiplierForPackage: (packageSlug?: string, destinationName?: string) => number;
+  getEffectivePackagePrice: (packageSlug: string | undefined, fallbackPrice: number) => number;
+  getEffectiveOldPrice: (packageSlug: string | undefined, fallbackOldPrice: number) => number;
+  getEffectiveBikePrice: (
+    packageSlug: string | undefined,
+    bikeId: string | undefined,
+    seatingPreference: "solo" | "dual-sharing" | "seat-in-backup",
+    fallbackPrice: number
+  ) => number;
+  formatPackagePrice: (
+    packageSlug: string | undefined,
+    fallbackPrice: number,
+    destinationName?: string,
+    opts?: { maximumFractionDigits?: number; fromCurrency?: string; useBaseOverride?: boolean }
+  ) => string;
   convertPrice: (basePrice: number, fromCurrency?: string) => number;
   formatPrice: (basePrice: number, opts?: { maximumFractionDigits?: number; fromCurrency?: string }) => string;
   rates: RatesMap;
@@ -178,7 +199,61 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const [internationalMarkupMultiplier, setInternationalMarkupMultiplier] = useState(1.5);
+  const [packagePriceOverrides, setPackagePriceOverrides] = useState<Record<string, number>>({});
+  const [oldPriceOverrides, setOldPriceOverrides] = useState<Record<string, number>>({});
+  const [bikePriceOverrides, setBikePriceOverrides] = useState<
+    Record<string, Record<string, { solo?: number; "dual-sharing"?: number; "seat-in-backup"?: number }>>
+  >({});
+  const [packageMarkups, setPackageMarkups] = useState<Record<string, number>>({});
+  const [destinationMarkups, setDestinationMarkups] = useState<Record<string, number>>({});
+
+  // Load admin-configured international markup & package/destination/bike overrides from in-memory API (non-blocking)
+  useEffect(() => {
+    fetch("/api/pricing")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((pricing) => {
+        if (pricing && typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
+          setInternationalMarkupMultiplier(pricing.markupMultiplier);
+        }
+        if (pricing && pricing.overrides && typeof pricing.overrides === "object") {
+          setPackagePriceOverrides(pricing.overrides);
+        }
+        if (pricing && pricing.oldPriceOverrides && typeof pricing.oldPriceOverrides === "object") {
+          setOldPriceOverrides(pricing.oldPriceOverrides);
+        }
+        if (pricing && pricing.bikePriceOverrides && typeof pricing.bikePriceOverrides === "object") {
+          setBikePriceOverrides(pricing.bikePriceOverrides);
+        }
+        if (pricing && pricing.packageMarkups && typeof pricing.packageMarkups === "object") {
+          setPackageMarkups(pricing.packageMarkups);
+        }
+        if (pricing && pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
+          setDestinationMarkups(pricing.destinationMarkups);
+        }
+      })
+      .catch(() => {
+        // Keep instant default fallback (1.5x)
+      });
+  }, []);
+
   const isIndianUser = detectedRegion === "IN";
+
+  const getMarkupMultiplierForPackage = useCallback(
+    (packageSlug?: string, destinationName?: string) => {
+      if (isIndianUser) return 1;
+      const slugLower = packageSlug ? packageSlug.toLowerCase() : "";
+      if (slugLower && typeof packageMarkups[slugLower] === "number") {
+        return 1 + packageMarkups[slugLower] / 100;
+      }
+      const destLower = destinationName ? destinationName.trim().toLowerCase() : "";
+      if (destLower && typeof destinationMarkups[destLower] === "number") {
+        return 1 + destinationMarkups[destLower] / 100;
+      }
+      return internationalMarkupMultiplier;
+    },
+    [isIndianUser, packageMarkups, destinationMarkups, internationalMarkupMultiplier]
+  );
   const regionPricing = useMemo(() => getRegionPricing(detectedRegion), [detectedRegion]);
 
   // Always use INR as base currency for exchange rate fetching
@@ -245,15 +320,81 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const getEffectivePackagePrice = useCallback(
+    (packageSlug: string | undefined, fallbackPrice: number) => {
+      if (packageSlug) {
+        const override = packagePriceOverrides[packageSlug.toLowerCase()];
+        if (typeof override === "number" && Number.isFinite(override) && override > 0) {
+          return override;
+        }
+      }
+      return fallbackPrice;
+    },
+    [packagePriceOverrides]
+  );
+
+  const getEffectiveOldPrice = useCallback(
+    (packageSlug: string | undefined, fallbackOldPrice: number) => {
+      if (packageSlug) {
+        const override = oldPriceOverrides[packageSlug.toLowerCase()];
+        if (typeof override === "number" && Number.isFinite(override) && override > 0) {
+          return override;
+        }
+      }
+      return fallbackOldPrice;
+    },
+    [oldPriceOverrides]
+  );
+
+  const getEffectiveBikePrice = useCallback(
+    (
+      packageSlug: string | undefined,
+      bikeId: string | undefined,
+      seatingPreference: "solo" | "dual-sharing" | "seat-in-backup",
+      fallbackPrice: number
+    ) => {
+      if (packageSlug && bikeId) {
+        const pkgBikes = bikePriceOverrides[packageSlug.toLowerCase()];
+        const bikeOverride = pkgBikes?.[bikeId] || pkgBikes?.[bikeId.toLowerCase()];
+        const val = bikeOverride?.[seatingPreference];
+        if (typeof val === "number" && Number.isFinite(val) && val > 0) {
+          return val;
+        }
+      }
+      return fallbackPrice;
+    },
+    [bikePriceOverrides]
+  );
+
+  const formatPackagePrice = useCallback(
+    (
+      packageSlug: string | undefined,
+      fallbackPrice: number,
+      destinationName?: string,
+      opts?: { maximumFractionDigits?: number; fromCurrency?: string; useBaseOverride?: boolean }
+    ) => {
+      const effectiveBase =
+        opts?.useBaseOverride === false
+          ? fallbackPrice
+          : getEffectivePackagePrice(packageSlug, fallbackPrice);
+      const markupMultiplier = getMarkupMultiplierForPackage(packageSlug, destinationName);
+      const adjustedBasePrice = effectiveBase * markupMultiplier;
+      const sourceCurrency = opts?.fromCurrency || "INR";
+      const sourceRate = rates[sourceCurrency] ?? 1;
+      const targetRate = rates[currency] ?? 1;
+      const converted = (adjustedBasePrice / sourceRate) * targetRate;
+      return formatNumberAsCurrency(converted, currency, opts?.maximumFractionDigits ?? 0);
+    },
+    [getEffectivePackagePrice, getMarkupMultiplierForPackage, rates, currency]
+  );
+
   const convertPrice = useCallback(
     (basePrice: number, fromCurrency?: string) => {
       if (!Number.isFinite(basePrice)) return 0;
 
-      // Apply 50% markup for:
-      // 1. Non-Indian detected regions
-      // 2. Unknown/undetected regions (safety: assume international user)
+      // Apply live admin-configured markup for non-Indian / unknown regions (default 1.5x = +50%)
       const shouldApplyMarkup = !isIndianUser;
-      const adjustedBasePrice = shouldApplyMarkup ? basePrice * 1.5 : basePrice;
+      const adjustedBasePrice = shouldApplyMarkup ? basePrice * internationalMarkupMultiplier : basePrice;
 
       // Always use INR as the source currency
       const sourceCurrency = fromCurrency || "INR";
@@ -262,11 +403,11 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
       const converted = (adjustedBasePrice / sourceRate) * targetRate;
       console.log(
-        `[CONVERSION] ${adjustedBasePrice} ${sourceCurrency} (rate: ${sourceRate}) → ${currency} (rate: ${targetRate}) = ${converted} [markup: ${shouldApplyMarkup ? "+50%" : "none"}] [region: ${detectedRegion}]`
+        `[CONVERSION] ${adjustedBasePrice} ${sourceCurrency} (rate: ${sourceRate}) → ${currency} (rate: ${targetRate}) = ${converted} [markup: ${shouldApplyMarkup ? `${internationalMarkupMultiplier}x` : "none"}] [region: ${detectedRegion}]`
       );
       return converted;
     },
-    [currency, rates, isIndianUser, detectedRegion]
+    [currency, rates, isIndianUser, detectedRegion, internationalMarkupMultiplier]
   );
 
   const formatPrice = useCallback(
@@ -285,6 +426,17 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     regionPricing,
     detectedRegion,
     isIndianUser,
+    internationalMarkupMultiplier,
+    packagePriceOverrides,
+    oldPriceOverrides,
+    bikePriceOverrides,
+    packageMarkups,
+    destinationMarkups,
+    getMarkupMultiplierForPackage,
+    getEffectivePackagePrice,
+    getEffectiveOldPrice,
+    getEffectiveBikePrice,
+    formatPackagePrice,
     convertPrice,
     formatPrice,
     rates,

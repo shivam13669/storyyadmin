@@ -1,0 +1,302 @@
+{
+  "packages": [
+    {
+      "slug": "khardungla-changla-loop",
+      "name": "Khardungla Changla Loop",
+      "destinationName": "Ladakh",
+      "basePrice": 18333,
+      "oldPrice": 46200,
+      "bikes": [
+        {
+          "id": "himalayan-452",
+          "name": "Royal Enfield Himalayan 452",
+          "priceMultiplier": 1.35,
+          "seatingPrices": {
+            "solo": 68474,
+            "dual-sharing": 49279,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "himalayan-411",
+          "name": "Royal Enfield Himalayan 411",
+          "priceMultiplier": 1.15,
+          "seatingPrices": {
+            "solo": 55109,
+            "dual-sharing": 42679,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "classic-350",
+          "name": "Royal Enfield Classic 350",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 53459,
+            "dual-sharing": 41689,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "seat-in-backup",
+          "name": "Seat in Backup",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 30799,
+            "dual-sharing": 30799,
+            "seat-in-backup": 30799
+          }
+        }
+      ]
+    },
+    {
+      "slug": "indias-last-turn",
+      "name": "India's Last Turn",
+      "destinationName": "Ladakh",
+      "basePrice": 21999,
+      "oldPrice": 40590,
+      "bikes": [
+        {
+          "id": "himalayan-452",
+          "name": "Royal Enfield Himalayan 452",
+          "priceMultiplier": 1.35,
+          "seatingPrices": {
+            "solo": 68474,
+            "dual-sharing": 49279,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "himalayan-411",
+          "name": "Royal Enfield Himalayan 411",
+          "priceMultiplier": 1.15,
+          "seatingPrices": {
+            "solo": 55109,
+            "dual-sharing": 42679,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "classic-350",
+          "name": "Royal Enfield Classic 350",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 53459,
+            "dual-sharing": 41689,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "seat-in-backup",
+          "name": "Seat in Backup",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 30799,
+            "dual-sharing": 30799,
+            "seat-in-backup": 30799
+          }
+        }
+      ]
+    },
+    {
+      "slug": "migla-throne-ride",
+      "name": "MigLa Throne Ride",
+      "destinationName": "Ladakh",
+      "basePrice": 28599,
+      "oldPrice": 47850,
+      "bikes": [
+        {
+          "id": "himalayan-452",
+          "name": "Royal Enfield Himalayan 452",
+          "priceMultiplier": 1.35,
+          "seatingPrices": {
+            "solo": 68474,
+            "dual-sharing": 49279,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "himalayan-411",
+          "name": "Royal Enfield Himalayan 411",
+          "priceMultiplier": 1.15,
+          "seatingPrices": {
+            "solo": 55109,
+            "dual-sharing": 42679,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "classic-350",
+          "name": "Royal Enfield Classic 350",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 53459,
+            "dual-sharing": 41689,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "seat-in-backup",
+          "name": "Seat in Backup",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 30799,
+            "dual-sharing": 30799,
+            "seat-in-backup": 30799
+          }
+        }
+      ]
+    },
+    {
+      "slug": "ultimate-umlingla",
+      "name": "Ultimate UmlingLa",
+      "destinationName": "Ladakh",
+      "basePrice": 25999,
+      "oldPrice": 49900,
+      "bikes": [
+        {
+          "id": "himalayan-452",
+          "name": "Royal Enfield Himalayan 452",
+          "priceMultiplier": 1.35,
+          "seatingPrices": {
+            "solo": 68474,
+            "dual-sharing": 49279,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "himalayan-411",
+          "name": "Royal Enfield Himalayan 411",
+          "priceMultiplier": 1.15,
+          "seatingPrices": {
+            "solo": 55109,
+            "dual-sharing": 42679,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "classic-350",
+          "name": "Royal Enfield Classic 350",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 53459,
+            "dual-sharing": 41689,
+            "seat-in-backup": 30799
+          }
+        },
+        {
+          "id": "seat-in-backup",
+          "name": "Seat in Backup",
+          "priceMultiplier": 1,
+          "seatingPrices": {
+            "solo": 30799,
+            "dual-sharing": 30799,
+            "seat-in-backup": 30799
+          }
+        }
+      ]
+    },
+    {
+      "slug": "trans-himalayan-ride",
+      "name": "Trans Himalayan Ride",
+      "destinationName": "Ladakh",
+      "basePrice": 25499,
+      "oldPrice": 64460,
+      "bikes": [
+        {
+          "id": "himalayan-452",
+          "name": "Royal Enfield Himalayan 452",
+          "priceMultiplier": 1.35,
+          "seatingPrices": {
+            "solo": 58199,
+            "dual-sharing": 41699,
+            "seat-in-backup": 25499
+          }
+        },
+        {
+          "id": "himalayan-411",
+          "name": "Royal Enfield Himalayan 411",
+          "priceMultiplier": 1.15,
+          "seatingPrices": {
+            "solo": 46999,
+            "dual-sharing": 36099,
+            "seat-in-backup": 25499
+          }
+        },
+        {
+          "id": "seat-in-backup",
+          "name": "Seat in Backup",
+          "seatingPrices": {
+            "solo": 25499,
+            "dual-sharing": 25499,
+            "seat-in-backup": 25499
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sacred-peaks-circuit",
+      "name": "Mystic Tawang",
+      "destinationName": "Tawang",
+      "basePrice": 46700,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "bhutan-festive-escape",
+      "name": "Monk Trails",
+      "destinationName": "Bhutan",
+      "basePrice": 40400,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "azure-lagoons-trail",
+      "name": "Azure Lagoons Trail",
+      "destinationName": "Meghalaya",
+      "basePrice": 24500,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "khasi-highlands-retreat",
+      "name": "Khasi Highlands Retreat",
+      "destinationName": "Meghalaya",
+      "basePrice": 21600,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "everest-panorama-trek",
+      "name": "Everest Panorama Trek",
+      "destinationName": "Nepal",
+      "basePrice": 55800,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "kathmandu-heritage-chitwan",
+      "name": "Kathmandu Heritage & Chitwan",
+      "destinationName": "Nepal",
+      "basePrice": 37900,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "zanskar-river-rafting-quest",
+      "name": "Wild Zanskar",
+      "destinationName": "Zanskar",
+      "basePrice": 44600,
+      "oldPrice": null,
+      "bikes": []
+    },
+    {
+      "slug": "chadar-frozen-river-trek",
+      "name": "Chadar Frozen River Trek",
+      "destinationName": "Zanskar",
+      "basePrice": 48900,
+      "oldPrice": null,
+      "bikes": []
+    }
+  ]
+}

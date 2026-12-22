@@ -18,7 +18,7 @@ const BikeSelectionStep = ({
   onFormDataChange,
 }: BikeSelectionStepProps) => {
   const [scrollPosition, setScrollPosition] = useState(0);
-  const { formatPrice } = useCurrency();
+  const { formatPrice, getEffectiveBikePrice } = useCurrency();
   // Default to solo when no co-travelers, otherwise use formData preference
   const defaultSeating = formData.guests.length === 0 ? "solo" : (formData.seatingPreference || "solo");
   const [seatingPreference, setSeatingPreference] = useState<"solo" | "dual-sharing" | "seat-in-backup">(
@@ -51,20 +51,19 @@ const BikeSelectionStep = ({
   const backupVehicle = travelPackage.bikes?.find(bike => bike.isBackupVehicle);
 
   const getBikePrice = (bike: any) => {
-    // For backup vehicle, use seating prices
+    const seatingForLookup: "solo" | "dual-sharing" | "seat-in-backup" =
+      !bike.isBackupVehicle && seatingPreference === "seat-in-backup"
+        ? "solo"
+        : seatingPreference;
+
+    let fallbackPrice = Math.round(basePrice * (bike.priceMultiplier || 1.0));
     if (bike.isBackupVehicle && bike.seatingPrices && seatingPreference in bike.seatingPrices) {
-      return bike.seatingPrices[seatingPreference];
+      fallbackPrice = bike.seatingPrices[seatingPreference];
+    } else if (!bike.isBackupVehicle && bike.seatingPrices && seatingForLookup in bike.seatingPrices) {
+      fallbackPrice = bike.seatingPrices[seatingForLookup];
     }
-    // For regular bikes, use seating prices for solo/dual-sharing only, not seat-in-backup
-    if (!bike.isBackupVehicle && bike.seatingPrices && seatingPreference !== "seat-in-backup" && seatingPreference in bike.seatingPrices) {
-      return bike.seatingPrices[seatingPreference];
-    }
-    // For regular bikes with seat-in-backup selected, show their solo price
-    if (!bike.isBackupVehicle && seatingPreference === "seat-in-backup" && bike.seatingPrices && "solo" in bike.seatingPrices) {
-      return bike.seatingPrices["solo"];
-    }
-    // Otherwise use the traditional multiplier method
-    return Math.round(basePrice * (bike.priceMultiplier || 1.0));
+
+    return getEffectiveBikePrice(travelPackage.slug, bike.id, seatingForLookup, fallbackPrice);
   };
 
   const handleBikeSelect = (bikeId: string) => {

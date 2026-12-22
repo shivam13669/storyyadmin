@@ -275,6 +275,37 @@ export class PostgresDatabase extends IDatabase {
       )
     `);
 
+    await this._query(`
+      CREATE TABLE IF NOT EXISTS package_price_overrides (
+        slug TEXT PRIMARY KEY,
+        base_price INTEGER,
+        old_price INTEGER,
+        markup_percent DOUBLE PRECISION,
+        bike_prices TEXT,
+        updated_at TEXT NOT NULL
+      )
+    `);
+    await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS old_price INTEGER`);
+    await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS markup_percent DOUBLE PRECISION`);
+    await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS bike_prices TEXT`);
+    await this._query(`ALTER TABLE package_price_overrides ALTER COLUMN base_price DROP NOT NULL`);
+
+    await this._query(`
+      CREATE TABLE IF NOT EXISTS destination_markup_overrides (
+        destination_name TEXT PRIMARY KEY,
+        markup_percent DOUBLE PRECISION NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `);
+
+    await this._query(`
+      CREATE TABLE IF NOT EXISTS pricing_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
+    `);
+
     await this._query(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
     // getUserByEmail/emailExists use LOWER(email); this expression index avoids a table scan.
     await this._query(`CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))`);
@@ -761,18 +792,20 @@ export class PostgresDatabase extends IDatabase {
         throw new Error('Coupon usage limit reached');
       }
 
-      const { userId, tripName, status = 'pending', bookingDate, tripDate, details } = bookingData;
+      const { userId, tripName, status = 'pending', bookingDate, tripDate, details, detailsBuilder } = bookingData;
+      const coupon = this._mapCouponRow(couponUpdate.rows[0]);
+      const finalDetails = typeof detailsBuilder === 'function' ? detailsBuilder(coupon) : details;
       const bookingResult = await client.query(
         `INSERT INTO bookings (user_id, trip_name, status, booking_date, trip_date, details)
          VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING id, user_id, trip_name, status, booking_date, trip_date, details`,
-        [userId, tripName, status, bookingDate, tripDate, details]
+        [userId, tripName, status, bookingDate, tripDate, finalDetails]
       );
 
       await client.query('COMMIT');
       return {
         booking: this._mapBookingRow(bookingResult.rows[0]),
-        coupon: this._mapCouponRow(couponUpdate.rows[0]),
+        coupon,
       };
     } catch (error) {
       await client.query('ROLLBACK');
@@ -1327,5 +1360,129 @@ export class PostgresDatabase extends IDatabase {
       return null;
     }
     return this._mapCouponRow(result.rows[0]);
+  }
+
+  async getPackagePriceOverrides() {
+    const result = await this._query(
+      `SELECT slug, base_price, old_price, markup_percent, bike_prices, updated_at FROM package_price_overrides`
+    );
+    return result.rows.map((row) => ({
+      slug: row.slug,
+      basePrice: row.base_price !== null && row.base_price !== undefined ? Number(row.base_price) : null,
+      oldPrice: row.old_price !== null && row.old_price !== undefined ? Number(row.old_price) : null,
+      markupPercent: row.markup_percent !== null && row.markup_percent !== undefined ? Number(row.markup_percent) : null,
+      bikePrices: (() => {
+        if (!row.bike_prices) return null;
+        try {
+          return JSON.parse(row.bike_prices);
+        } catch {
+          return null;
+        }
+      })(),
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  async upsertPackagePriceOverride(slug, basePrice) {
+    return this.upsertPackageOverride(slug, { basePrice });
+  }
+
+  async upsertPackageOverride(slug, { basePrice, oldPrice, markupPercent, bikePrices }) {
+    const updatedAt = new Date().toISOString();
+    const existingResult = await this._query(
+      `SELECT base_price, old_price, markup_percent, bike_prices FROM package_price_overrides WHERE slug = $1`,
+      [slug]
+    );
+    const existing = existingResult.rows[0] || {
+      base_price: null,
+      old_price: null,
+      markup_percent: null,
+      bike_prices: null,
+    };
+
+    const nextBase = basePrice !== undefined ? (basePrice === null ? null : Math.round(Number(basePrice))) : existing.base_price;
+    const nextOld = oldPrice !== undefined ? (oldPrice === null ? null : Math.round(Number(oldPrice))) : existing.old_price;
+    const nextMarkup = markupPercent !== undefined ? (markupPercent === null ? null : Number(markupPercent)) : existing.markup_percent;
+    const nextBikes = bikePrices !== undefined
+      ? (bikePrices === null || Object.keys(bikePrices).length === 0 ? null : JSON.stringify(bikePrices))
+      : existing.bike_prices;
+
+    if (nextBase === null && nextOld === null && nextMarkup === null && nextBikes === null) {
+      await this._query(`DELETE FROM package_price_overrides WHERE slug = $1`, [slug]);
+      return null;
+    }
+
+    await this._query(
+      `INSERT INTO package_price_overrides (slug, base_price, old_price, markup_percent, bike_prices, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (slug) DO UPDATE
+       SET base_price = EXCLUDED.base_price,
+           old_price = EXCLUDED.old_price,
+           markup_percent = EXCLUDED.markup_percent,
+           bike_prices = EXCLUDED.bike_prices,
+           updated_at = EXCLUDED.updated_at`,
+      [slug, nextBase, nextOld, nextMarkup, nextBikes, updatedAt]
+    );
+    return {
+      slug,
+      basePrice: nextBase,
+      oldPrice: nextOld,
+      markupPercent: nextMarkup,
+      bikePrices: nextBikes ? JSON.parse(nextBikes) : null,
+      updatedAt,
+    };
+  }
+
+  async getDestinationMarkupOverrides() {
+    const result = await this._query(
+      `SELECT destination_name, markup_percent, updated_at FROM destination_markup_overrides`
+    );
+    return result.rows.map((row) => ({
+      destinationName: row.destination_name,
+      markupPercent: Number(row.markup_percent),
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  async upsertDestinationMarkupOverride(destinationName, markupPercent) {
+    const updatedAt = new Date().toISOString();
+    await this._query(
+      `INSERT INTO destination_markup_overrides (destination_name, markup_percent, updated_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (destination_name) DO UPDATE
+       SET markup_percent = EXCLUDED.markup_percent, updated_at = EXCLUDED.updated_at`,
+      [destinationName, Number(markupPercent), updatedAt]
+    );
+    return { destinationName, markupPercent: Number(markupPercent), updatedAt };
+  }
+
+  async deleteDestinationMarkupOverride(destinationName) {
+    await this._query(`DELETE FROM destination_markup_overrides WHERE destination_name = $1`, [destinationName]);
+    return true;
+  }
+
+  async deletePackagePriceOverride(slug) {
+    await this._query(`DELETE FROM package_price_overrides WHERE slug = $1`, [slug]);
+    return true;
+  }
+
+  async getPricingSettings() {
+    const result = await this._query(`SELECT key, value, updated_at FROM pricing_settings`);
+    const settings = {};
+    for (const row of result.rows) {
+      settings[row.key] = row.value;
+    }
+    return settings;
+  }
+
+  async upsertPricingSetting(key, value) {
+    const updatedAt = new Date().toISOString();
+    await this._query(
+      `INSERT INTO pricing_settings (key, value, updated_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
+      [key, String(value), updatedAt]
+    );
+    return { key, value: String(value), updatedAt };
   }
 }

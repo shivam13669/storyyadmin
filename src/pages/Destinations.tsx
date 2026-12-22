@@ -105,7 +105,7 @@ const DestinationsPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice } = useCurrency();
 
   useLayoutEffect(() => {
     if (location.pathname === "/destinations" || location.pathname.startsWith("/destinations/")) {
@@ -832,11 +832,11 @@ const DestinationsPage = () => {
                           <div>
                             <div className="flex items-baseline gap-1.5">
                               <span className="text-[21px] font-extrabold leading-7 text-[#111827]">
-                                {formatPrice(baseInr, { fromCurrency: "INR" })}
+                                {formatPackagePrice(pkg.slug, baseInr, pkg.destinationName, { fromCurrency: "INR" })}
                               </span>
-                              {oldInr > baseInr && (
+                              {getEffectiveOldPrice(pkg.slug, oldInr) > getEffectivePackagePrice(pkg.slug, baseInr) && (
                                 <span className="text-[12px] font-normal text-gray-500 line-through">
-                                  {formatPrice(oldInr, { fromCurrency: "INR" })}
+                                  {formatPackagePrice(pkg.slug, getEffectiveOldPrice(pkg.slug, oldInr), pkg.destinationName, { fromCurrency: "INR", useBaseOverride: false })}
                                 </span>
                               )}
                             </div>

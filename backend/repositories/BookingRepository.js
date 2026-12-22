@@ -33,7 +33,8 @@ export class BookingRepository {
     tripDate,
     status = 'pending',
     details = null,
-    couponId
+    couponId,
+    detailsBuilder = null
   ) {
     const db = getDB();
     const bookingData = {
@@ -43,6 +44,7 @@ export class BookingRepository {
       bookingDate,
       tripDate,
       details,
+      detailsBuilder,
     };
 
     if (typeof db.createBookingWithCoupon === 'function') {

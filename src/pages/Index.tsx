@@ -291,7 +291,7 @@ const ALL_HOT_TOURS = (() => {
 
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice } = useCurrency();
   const [activeSlide, setActiveSlide] = useState(0);
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
@@ -813,7 +813,7 @@ const Index = () => {
                           <div className="min-w-0">
                             <div className="flex items-baseline gap-1.5">
                               <span className="text-[21px] font-extrabold leading-7 text-[#111827]">
-                                {formatPrice(tour.priceInr)}
+                                {formatPackagePrice(tour.to.split("/").pop(), tour.priceInr)}
                               </span>
                               {tour.oldPriceInr && (
                                 <span className="text-[12px] font-normal text-gray-500 line-through">
@@ -916,7 +916,7 @@ const Index = () => {
                         <div className="min-w-0">
                           <div className="flex items-baseline gap-1.5">
                             <span className="text-[21px] font-extrabold leading-7 text-[#111827]">
-                              {formatPrice(tour.priceInr)}
+                              {formatPackagePrice(tour.to.split("/").pop(), tour.priceInr)}
                             </span>
                             {tour.oldPriceInr && (
                               <span className="text-[12px] font-normal text-gray-500 line-through">

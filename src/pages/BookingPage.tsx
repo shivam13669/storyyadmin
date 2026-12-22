@@ -56,7 +56,7 @@ type BookingStep = 1 | 2 | 3 | 4;
 const BookingPage = () => {
   const { packageSlug } = useParams<{ packageSlug: string }>();
   const [validationError, setValidationError] = useState<string>("");
-  const { formatPrice } = useCurrency();
+  const { formatPrice, packagePriceOverrides, getEffectiveBikePrice } = useCurrency();
   const { user } = useAuth();
 
   const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatPrice(amount)}`;
@@ -145,21 +145,30 @@ const BookingPage = () => {
 
 
   // Calculate price
-  const basePrice = parsePrice(travelPackage.price) || 0;
+  const overriddenBasePrice = packagePriceOverrides[travelPackage.slug?.toLowerCase()];
+  const basePrice = typeof overriddenBasePrice === "number" && overriddenBasePrice > 0
+    ? overriddenBasePrice
+    : parsePrice(travelPackage.price) || 0;
   const selectedBike = travelPackage.bikes?.find(b => b.id === formData.selectedBikeId);
   const isTransHimalayan = travelPackage.slug === "trans-himalayan-ride";
 
   // Determine bike price based on seating preference for trans-himalayan or backup vehicles, or use multiplier for others
   let bikePrice = basePrice;
   if (selectedBike) {
+    let fallbackBikePrice = basePrice;
     // Use seating prices if available (for trans-himalayan or backup vehicles)
     if (selectedBike.seatingPrices && formData.seatingPreference) {
-      bikePrice = selectedBike.seatingPrices[formData.seatingPreference] || basePrice;
+      fallbackBikePrice = selectedBike.seatingPrices[formData.seatingPreference] || basePrice;
     } else if (selectedBike.priceMultiplier) {
       // Otherwise use price multiplier if available
-      bikePrice = basePrice * selectedBike.priceMultiplier;
+      fallbackBikePrice = basePrice * selectedBike.priceMultiplier;
     }
-    // If neither seatingPrices nor priceMultiplier exist, keep basePrice
+    bikePrice = getEffectiveBikePrice(
+      travelPackage.slug,
+      selectedBike.id,
+      formData.seatingPreference,
+      fallbackBikePrice
+    );
   }
 
   const totalTravelers = 1 + formData.guests.length; // Primary traveler + co-travelers
@@ -307,10 +316,10 @@ const BookingPage = () => {
         totalPrice: formatPrice(finalPrice),
       };
 
-      // Persist booking (and atomically redeem coupon inside a DB transaction) for logged-in users
+      // Persist booking (and atomically redeem coupon + verify price server-side) for logged-in users
       if (user) {
         try {
-          await createBooking(
+          const created = await createBooking(
             user.id,
             travelPackage.name,
             new Date().toISOString(),
@@ -318,16 +327,32 @@ const BookingPage = () => {
             'pending',
             JSON.stringify({
               destination: destination.name,
+              packageSlug: travelPackage.slug,
+              bikeId: selectedBike?.id || null,
+              seatingPreference: formData.seatingPreference,
               travelerCount: totalTravelers,
               primaryName: formData.fullName,
               primaryEmail: formData.email,
               primaryPhone: `${formData.countryCode} ${formData.phoneNumber}`,
               bikeModel: selectedBike?.name || 'Not selected',
               couponCode: appliedCoupon ? appliedCoupon.code : null,
-              totalPrice: finalPrice,
             }),
-            appliedCoupon?.id
+            appliedCoupon?.id,
+            {
+              packageSlug: travelPackage.slug,
+              bikeId: selectedBike?.id,
+              seatingPreference: formData.seatingPreference,
+              travelerCount: totalTravelers,
+            }
           );
+
+          // Use server-verified pricing in the confirmation email when available
+          if (created.verifiedPricing) {
+            bookingData.couponDiscount = created.verifiedPricing.discountAmount > 0
+              ? formatSignedPrice(created.verifiedPricing.discountAmount, "-")
+              : formatPrice(0);
+            bookingData.totalPrice = formatPrice(created.verifiedPricing.finalPrice);
+          }
         } catch (bookingError) {
           const message = bookingError instanceof Error ? bookingError.message : 'Failed to create booking';
           if (appliedCoupon && /coupon/i.test(message)) {

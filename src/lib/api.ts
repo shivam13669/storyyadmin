@@ -699,8 +699,14 @@ export async function createBooking(
   tripDate: string,
   status: string = 'pending',
   details?: string,
-  couponId?: number
-): Promise<{ booking: Booking; message: string; coupon?: any }> {
+  couponId?: number,
+  pricingMeta?: {
+    packageSlug?: string;
+    bikeId?: string;
+    seatingPreference?: string;
+    travelerCount?: number;
+  }
+): Promise<{ booking: Booking; message: string; coupon?: any; verifiedPricing?: any }> {
   try {
     const response = await apiFetch(`${API_URL}/bookings`, {
       method: 'POST',
@@ -715,6 +721,7 @@ export async function createBooking(
         status,
         details,
         ...(couponId !== undefined ? { couponId } : {}),
+        ...(pricingMeta || {}),
       }),
     });
 

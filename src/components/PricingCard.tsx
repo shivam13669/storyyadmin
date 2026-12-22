@@ -33,7 +33,7 @@ interface PricingCardProps {
 
 const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Circle", price = "INR 2,30,206", oldPrice = "INR 3,06,106", saving = "SAVE INR 75,900", itineraryUrl, packageName, packageSlug }: PricingCardProps) => {
   const navigate = useNavigate();
-  const { formatPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice } = useCurrency();
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
   const [countrySearch, setCountrySearch] = useState("");
   const [openCountryPopover, setOpenCountryPopover] = useState(false);
@@ -122,18 +122,22 @@ const PricingCard = ({ showForm = false, title = "Scenic Iceland With Diamond Ci
     return date < today;
   };
 
-  // Parse and format prices
-  const formattedPrice = price ? formatPrice(parsePrice(price) ?? 0, { fromCurrency: "INR" }) : "";
-  const formattedOldPrice = oldPrice ? formatPrice(parsePrice(oldPrice) ?? 0, { fromCurrency: "INR" }) : "";
+  // Parse and format prices (reflects admin price overrides, cut price & scoped markup)
+  const effectivePriceNum = price ? getEffectivePackagePrice(packageSlug, parsePrice(price) ?? 0) : 0;
+  const effectiveOldPriceNum = getEffectiveOldPrice(packageSlug, oldPrice ? (parsePrice(oldPrice) ?? 0) : 0);
+  const formattedPrice = price ? formatPackagePrice(packageSlug, parsePrice(price) ?? 0, undefined, { fromCurrency: "INR" }) : "";
+  const formattedOldPrice = effectiveOldPriceNum > 0
+    ? formatPackagePrice(packageSlug, effectiveOldPriceNum, undefined, { fromCurrency: "INR", useBaseOverride: false })
+    : "";
 
   // Calculate savings if both prices exist
   let formattedSaving = saving;
-  if (price && oldPrice) {
-    const priceNum = parsePrice(price) ?? 0;
-    const oldPriceNum = parsePrice(oldPrice) ?? 0;
-    if (oldPriceNum > priceNum) {
-      const savingAmount = oldPriceNum - priceNum;
-      formattedSaving = `SAVE ${formatPrice(savingAmount, { fromCurrency: "INR" })}`;
+  if (price && effectiveOldPriceNum > 0) {
+    if (effectiveOldPriceNum > effectivePriceNum) {
+      const savingAmount = effectiveOldPriceNum - effectivePriceNum;
+      formattedSaving = `SAVE ${formatPackagePrice(packageSlug, savingAmount, undefined, { fromCurrency: "INR", useBaseOverride: false })}`;
+    } else {
+      formattedSaving = undefined;
     }
   }
 
