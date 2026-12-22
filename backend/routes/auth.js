@@ -647,14 +647,10 @@ router.post('/users/:id/reset-password', ...adminOnly, async (req, res) => {
  * POST /api/auth/change-password
  * Change user password
  */
-router.post('/change-password', async (req, res) => {
+router.post('/change-password', requireAuth, async (req, res) => {
   try {
-    const userId = req.headers.userid;
+    const userId = req.auth.userId;
     const { oldPassword, newPassword } = req.body;
-
-    if (!userId) {
-      return res.status(401).json({ error: 'User not authenticated' });
-    }
 
     if (!oldPassword || !newPassword) {
       return res.status(400).json({ error: 'Old password and new password required' });
@@ -665,7 +661,7 @@ router.post('/change-password', async (req, res) => {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
-    await UserRepository.changePassword(parseInt(userId), oldPassword, newPassword);
+    await UserRepository.changePassword(userId, oldPassword, newPassword);
 
     res.json({ message: 'Password changed successfully' });
   } catch (error) {
