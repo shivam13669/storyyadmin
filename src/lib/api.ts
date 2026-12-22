@@ -20,6 +20,11 @@ function getApiUrl() {
 
 const API_URL = getApiUrl();
 
+function getSessionHeaders(): Record<string, string> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('sb_auth_token') : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 // Debug log for development
 if (typeof window !== 'undefined' && import.meta.env.DEV) {
   console.log('API URL:', API_URL);
@@ -102,7 +107,7 @@ export async function signup(data: SignupData): Promise<{ user: AuthUser; messag
   }
 }
 
-export async function login(data: LoginData): Promise<{ user: AuthUser; message: string }> {
+export async function login(data: LoginData): Promise<{ user: AuthUser; message: string; token: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -139,7 +144,7 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
   }
 }
 
-export async function googleLogin(credential: string): Promise<{ user: AuthUser; message: string }> {
+export async function googleLogin(credential: string): Promise<{ user: AuthUser; message: string; token: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/google`, {
       method: 'POST',
@@ -257,6 +262,7 @@ export async function getUser(userId: number): Promise<{ user: AuthUser }> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -305,6 +311,7 @@ export async function updateUser(userId: number, data: {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify(data),
     });
@@ -348,6 +355,7 @@ export async function updateUserDocuments(userId: number, data: {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify(data),
     });
@@ -384,6 +392,7 @@ export async function getAllUsers(): Promise<{ users: any[] }> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -420,6 +429,7 @@ export async function toggleTestimonialPermission(userId: number): Promise<void>
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -451,6 +461,7 @@ export async function suspendUser(userId: number): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -482,6 +493,7 @@ export async function unsuspendUser(userId: number): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -513,6 +525,7 @@ export async function deleteUser(userId: number): Promise<void> {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -544,6 +557,7 @@ export async function resetUserPassword(userId: number, password: string): Promi
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify({ password }),
     });
@@ -613,7 +627,7 @@ export async function changeUserPassword(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'userId': userId.toString(),
+        ...getSessionHeaders(),
       },
       body: JSON.stringify({ oldPassword, newPassword }),
     });

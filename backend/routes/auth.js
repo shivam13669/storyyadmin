@@ -17,10 +17,47 @@ import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
+import { createAuthToken, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
+async function requireAdmin(req, res, next) {
+  try {
+    const user = await getDB().getUserById(req.auth.userId);
+    if (!user || user.isSuspended) return res.status(401).json({ error: 'User session is no longer valid' });
+    if (user.role !== 'admin') return res.status(403).json({ error: 'Admin access required' });
+    req.user = user;
+    return next();
+  } catch (error) {
+    console.error('Admin authorization error:', error);
+    return res.status(500).json({ error: 'Unable to verify admin access' });
+  }
+}
+
+const adminOnly = [requireAuth, requireAdmin];
+
+async function authorizeProfileAccess(req, res, next) {
+  const targetUserId = Number(req.params.id);
+  if (!Number.isSafeInteger(targetUserId) || targetUserId <= 0) {
+    return res.status(400).json({ error: 'Invalid user ID' });
+  }
+
+  try {
+    const requester = await getDB().getUserById(req.auth.userId);
+    if (!requester || requester.isSuspended) {
+      return res.status(401).json({ error: 'User session is no longer valid' });
+    }
+    if (req.auth.userId !== targetUserId && requester.role !== 'admin') {
+      return res.status(403).json({ error: 'You can only access your own profile' });
+    }
+    req.targetUserId = targetUserId;
+    return next();
+  } catch (error) {
+    console.error('Profile authorization error:', error);
+    return res.status(500).json({ error: 'Unable to verify profile access' });
+  }
+}
 let googleCertCache = {
   certs: null,
   expiresAt: 0
@@ -265,6 +302,7 @@ router.post('/login', async (req, res) => {
     // Return user data (without password)
     res.json({
       message: 'Login successful',
+      token: createAuthToken(user.id),
       user: {
         id: user.id,
         fullName: user.fullName,
@@ -283,12 +321,6 @@ router.post('/login', async (req, res) => {
         anniversary: user.anniversary || null,
         state: user.state || null,
         district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
       }
     });
   } catch (error) {
@@ -301,10 +333,10 @@ router.post('/login', async (req, res) => {
  * GET /api/auth/user/:id
  * Get user by ID
  */
-router.get('/user/:id', async (req, res) => {
+router.get('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
-    const user = await UserRepository.getById(parseInt(id));
+    const id = req.targetUserId;
+    const user = await UserRepository.getById(id);
 
     res.json({ user });
   } catch (error) {
@@ -322,9 +354,9 @@ router.get('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id
  * Update user profile (fullName, personal info, and document details)
  */
-router.patch('/user/:id', async (req, res) => {
+router.patch('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = req.targetUserId;
     const {
       fullName,
       mobileNumber,
@@ -344,11 +376,7 @@ router.patch('/user/:id', async (req, res) => {
     } = req.body;
     const updates = {};
 
-    console.log(`🔄 Updating user ${id} with data:`, {
-      fullName, gender, dateOfBirth, nationality, maritalStatus,
-      anniversary, state, district, passportNumber, passportExpiryDate,
-      passportIssuingCountry, panCardNumber, aadhaarCardNo
-    });
+    console.log('Updating user profile:', { userId: id });
 
     if (fullName !== undefined) {
       if (!fullName) {
@@ -362,7 +390,7 @@ router.patch('/user/:id', async (req, res) => {
         return res.status(400).json({ error: 'Mobile number and country code are required' });
       }
 
-      const currentUser = await UserRepository.getById(parseInt(id));
+      const currentUser = await UserRepository.getById(id);
       const normalizedMobileNumber = mobileNumber.trim();
       const normalizedCountryCode = countryCode.trim().toUpperCase();
       const isPhoneActuallyChanging =
@@ -421,7 +449,7 @@ router.patch('/user/:id', async (req, res) => {
       return res.status(400).json({ error: 'No fields to update' });
     }
 
-    const user = await UserRepository.update(parseInt(id), updates);
+    const user = await UserRepository.update(id, updates);
 
     console.log(`✅ User updated: ${user.email}`);
 
@@ -444,9 +472,9 @@ router.patch('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id/documents
  * Update user document details (passport, PAN, aadhaar, and documents array)
  */
-router.patch('/user/:id/documents', async (req, res) => {
+router.patch('/user/:id/documents', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = req.targetUserId;
     const {
       passportNumber,
       passportExpiryDate,
@@ -496,7 +524,7 @@ router.patch('/user/:id/documents', async (req, res) => {
  * GET /api/auth/users
  * Get all users (admin endpoint)
  */
-router.get('/users', async (req, res) => {
+router.get('/users', ...adminOnly, async (req, res) => {
   try {
     const users = await UserRepository.getAll();
     res.json({ users });
@@ -510,7 +538,7 @@ router.get('/users', async (req, res) => {
  * POST /api/auth/users/:id/toggle-testimonial
  * Toggle testimonial permission for a user
  */
-router.post('/users/:id/toggle-testimonial', async (req, res) => {
+router.post('/users/:id/toggle-testimonial', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const testimonialAllowed = await UserRepository.toggleTestimonialPermission(userId);
@@ -531,7 +559,7 @@ router.post('/users/:id/toggle-testimonial', async (req, res) => {
  * POST /api/auth/users/:id/suspend
  * Suspend a user
  */
-router.post('/users/:id/suspend', async (req, res) => {
+router.post('/users/:id/suspend', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.suspend(userId);
@@ -556,7 +584,7 @@ router.post('/users/:id/suspend', async (req, res) => {
  * POST /api/auth/users/:id/unsuspend
  * Unsuspend a user
  */
-router.post('/users/:id/unsuspend', async (req, res) => {
+router.post('/users/:id/unsuspend', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.unsuspend(userId);
@@ -577,7 +605,7 @@ router.post('/users/:id/unsuspend', async (req, res) => {
  * DELETE /api/auth/users/:id
  * Delete a user
  */
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.delete(userId);
@@ -602,7 +630,7 @@ router.delete('/users/:id', async (req, res) => {
  * POST /api/auth/users/:id/reset-password
  * Reset user password (admin function)
  */
-router.post('/users/:id/reset-password', async (req, res) => {
+router.post('/users/:id/reset-password', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const { password } = req.body;
@@ -630,14 +658,10 @@ router.post('/users/:id/reset-password', async (req, res) => {
  * POST /api/auth/change-password
  * Change user password
  */
-router.post('/change-password', async (req, res) => {
+router.post('/change-password', requireAuth, async (req, res) => {
   try {
-    const userId = req.headers.userid;
+    const userId = req.auth.userId;
     const { oldPassword, newPassword } = req.body;
-
-    if (!userId) {
-      return res.status(401).json({ error: 'User not authenticated' });
-    }
 
     if (!oldPassword || !newPassword) {
       return res.status(400).json({ error: 'Old password and new password required' });
@@ -648,7 +672,7 @@ router.post('/change-password', async (req, res) => {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
-    await UserRepository.changePassword(parseInt(userId), oldPassword, newPassword);
+    await UserRepository.changePassword(userId, oldPassword, newPassword);
 
     res.json({ message: 'Password changed successfully' });
   } catch (error) {
@@ -974,6 +998,7 @@ router.post('/google', async (req, res) => {
 
     res.json({
       message: 'Google login successful',
+      token: createAuthToken(user.id),
       user: {
         id: user.id,
         fullName: user.fullName,
@@ -992,12 +1017,6 @@ router.post('/google', async (req, res) => {
         anniversary: user.anniversary || null,
         state: user.state || null,
         district: user.district || null,
-        passportNumber: user.passportNumber || null,
-        passportExpiryDate: user.passportExpiryDate || null,
-        passportIssuingCountry: user.passportIssuingCountry || null,
-        panCardNumber: user.panCardNumber || null,
-        aadhaarCardNo: user.aadhaarCardNo || null,
-        documents: user.documents || null
       }
     });
   } catch (error) {

@@ -18,10 +18,29 @@ const app = express();
 const PORT = parseInt(process.env.PORT || (process.env.NODE_ENV === 'production' ? '5000' : '3001'));
 
 // Middleware
+const configuredOrigins = [
+  process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGINS || '').split(',')
+]
+  .map(origin => origin.trim())
+  .filter(Boolean);
+
+const allowedOrigins = new Set(configuredOrigins);
+if (process.env.NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+  allowedOrigins.add('http://localhost:3000');
+  allowedOrigins.add('http://127.0.0.1:3000');
+}
+
 app.use(cors({
-  origin: '*', // Allow all origins (you can restrict this later)
+  origin(origin, callback) {
+    // Non-browser clients and same-origin requests may omit the Origin header.
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS'));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'userId'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: false
 }));
 app.use(express.json());
