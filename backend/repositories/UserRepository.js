@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
