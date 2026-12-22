@@ -20,6 +20,11 @@ function getApiUrl() {
 
 const API_URL = getApiUrl();
 
+function getSessionHeaders(): Record<string, string> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('sb_auth_token') : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 // Debug log for development
 if (typeof window !== 'undefined' && import.meta.env.DEV) {
   console.log('API URL:', API_URL);
@@ -257,6 +262,7 @@ export async function getUser(userId: number): Promise<{ user: AuthUser }> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -305,6 +311,7 @@ export async function updateUser(userId: number, data: {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify(data),
     });
@@ -348,6 +355,7 @@ export async function updateUserDocuments(userId: number, data: {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify(data),
     });
