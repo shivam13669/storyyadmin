@@ -65,7 +65,7 @@ export interface AuthUser {
   documents?: string | null;
 }
 
-export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string }> {
+export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string; token: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/signup`, {
       method: 'POST',
