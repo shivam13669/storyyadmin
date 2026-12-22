@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { login as apiLogin, getUser, googleLogin as apiGoogleLogin } from '@/lib/api';
+import { login as apiLogin, getUser, googleLogin as apiGoogleLogin, setAuthToken } from '@/lib/api';
 
 export interface AuthUser {
   id: number;
@@ -214,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
+    setAuthToken(null);
     localStorage.removeItem(STORAGE_KEY);
   };
 

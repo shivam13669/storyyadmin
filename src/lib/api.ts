@@ -19,6 +19,38 @@ function getApiUrl() {
 }
 
 const API_URL = getApiUrl();
+const AUTH_TOKEN_KEY = 'authToken';
+
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(AUTH_TOKEN_KEY);
+}
+
+export function setAuthToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (token) {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  }
+}
+
+export function getAuthHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const token = getAuthToken();
+  return {
+    ...extra,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const token = getAuthToken();
+  const headers = new Headers(init.headers);
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  return fetch(input, { ...init, headers });
+}
 
 // Debug log for development
 if (typeof window !== 'undefined' && import.meta.env.DEV) {
@@ -67,7 +99,7 @@ export interface AuthUser {
 
 export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/signup`, {
+    const response = await apiFetch(`${API_URL}/auth/signup`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -104,7 +136,7 @@ export async function signup(data: SignupData): Promise<{ user: AuthUser; messag
 
 export async function login(data: LoginData): Promise<{ user: AuthUser; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/login`, {
+    const response = await apiFetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -127,6 +159,10 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
       throw new Error(result.error || 'Login failed');
     }
 
+    if (result.token) {
+      setAuthToken(result.token);
+    }
+
     return result;
   } catch (error) {
     if (error instanceof Error) {
@@ -141,7 +177,7 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
 
 export async function googleLogin(credential: string): Promise<{ user: AuthUser; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/google`, {
+    const response = await apiFetch(`${API_URL}/auth/google`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -163,6 +199,10 @@ export async function googleLogin(credential: string): Promise<{ user: AuthUser;
       throw new Error(result.error || 'Google login failed');
     }
 
+    if (result.token) {
+      setAuthToken(result.token);
+    }
+
     return result;
   } catch (error) {
     if (error instanceof Error) {
@@ -181,7 +221,7 @@ export async function sendOTP(
   registrationData?: { mobileNumber: string; countryCode: string }
 ): Promise<{ message: string; email: string; expiresIn: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/send-otp`, {
+    const response = await apiFetch(`${API_URL}/auth/send-otp`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -217,7 +257,7 @@ export async function sendOTP(
 
 export async function verifyOTP(email: string, otp: string): Promise<{ message: string; email: string; verified: boolean; purpose?: string; resetToken?: string; verificationToken?: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/verify-otp`, {
+    const response = await apiFetch(`${API_URL}/auth/verify-otp`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -253,7 +293,7 @@ export async function verifyOTP(email: string, otp: string): Promise<{ message: 
 
 export async function getUser(userId: number): Promise<{ user: AuthUser }> {
   try {
-    const response = await fetch(`${API_URL}/auth/user/${userId}`, {
+    const response = await apiFetch(`${API_URL}/auth/user/${userId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -301,7 +341,7 @@ export async function updateUser(userId: number, data: {
   district?: string;
 }): Promise<{ user: AuthUser; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/user/${userId}`, {
+    const response = await apiFetch(`${API_URL}/auth/user/${userId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -344,7 +384,7 @@ export async function updateUserDocuments(userId: number, data: {
   documents?: Array<{id: string; type: string; number: string}>;
 }): Promise<{ message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/user/${userId}/documents`, {
+    const response = await apiFetch(`${API_URL}/auth/user/${userId}/documents`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -380,7 +420,7 @@ export async function updateUserDocuments(userId: number, data: {
 
 export async function getAllUsers(): Promise<{ users: any[] }> {
   try {
-    const response = await fetch(`${API_URL}/auth/users`, {
+    const response = await apiFetch(`${API_URL}/auth/users`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -416,7 +456,7 @@ export async function getAllUsers(): Promise<{ users: any[] }> {
 
 export async function toggleTestimonialPermission(userId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/users/${userId}/toggle-testimonial`, {
+    const response = await apiFetch(`${API_URL}/auth/users/${userId}/toggle-testimonial`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -447,7 +487,7 @@ export async function toggleTestimonialPermission(userId: number): Promise<void>
 
 export async function suspendUser(userId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/users/${userId}/suspend`, {
+    const response = await apiFetch(`${API_URL}/auth/users/${userId}/suspend`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -478,7 +518,7 @@ export async function suspendUser(userId: number): Promise<void> {
 
 export async function unsuspendUser(userId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/users/${userId}/unsuspend`, {
+    const response = await apiFetch(`${API_URL}/auth/users/${userId}/unsuspend`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -509,7 +549,7 @@ export async function unsuspendUser(userId: number): Promise<void> {
 
 export async function deleteUser(userId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/users/${userId}`, {
+    const response = await apiFetch(`${API_URL}/auth/users/${userId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -540,7 +580,7 @@ export async function deleteUser(userId: number): Promise<void> {
 
 export async function resetUserPassword(userId: number, password: string): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/users/${userId}/reset-password`, {
+    const response = await apiFetch(`${API_URL}/auth/users/${userId}/reset-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -572,7 +612,7 @@ export async function resetUserPassword(userId: number, password: string): Promi
 
 export async function resetPasswordWithEmail(resetToken: string, newPassword: string): Promise<{ message: string }> {
   try {
-    const response = await fetch(`${API_URL}/auth/reset-password-with-email`, {
+    const response = await apiFetch(`${API_URL}/auth/reset-password-with-email`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -609,7 +649,7 @@ export async function changeUserPassword(
   newPassword: string
 ): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/auth/change-password`, {
+    const response = await apiFetch(`${API_URL}/auth/change-password`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -661,7 +701,7 @@ export async function createBooking(
   details?: string
 ): Promise<{ booking: Booking; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/bookings`, {
+    const response = await apiFetch(`${API_URL}/bookings`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -695,7 +735,7 @@ export async function createBooking(
 
 export async function getAllBookings(): Promise<{ bookings: Booking[] }> {
   try {
-    const response = await fetch(`${API_URL}/bookings`, {
+    const response = await apiFetch(`${API_URL}/bookings`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -728,7 +768,7 @@ export async function getAllBookings(): Promise<{ bookings: Booking[] }> {
 
 export async function getBookingsByUser(userId: number): Promise<{ bookings: Booking[] }> {
   try {
-    const response = await fetch(`${API_URL}/bookings/user/${userId}`, {
+    const response = await apiFetch(`${API_URL}/bookings/user/${userId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -761,7 +801,7 @@ export async function getBookingsByUser(userId: number): Promise<{ bookings: Boo
 
 export async function deleteBooking(bookingId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/bookings/${bookingId}`, {
+    const response = await apiFetch(`${API_URL}/bookings/${bookingId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -819,7 +859,7 @@ export async function createTestimonial(
   highlight?: string
 ): Promise<{ testimonial: Testimonial; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/testimonials`, {
+    const response = await apiFetch(`${API_URL}/testimonials`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -863,7 +903,7 @@ export async function createTestimonial(
 
 export async function getAllTestimonials(): Promise<{ testimonials: Testimonial[] }> {
   try {
-    const response = await fetch(`${API_URL}/testimonials`, {
+    const response = await apiFetch(`${API_URL}/testimonials`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -896,7 +936,7 @@ export async function getAllTestimonials(): Promise<{ testimonials: Testimonial[
 
 export async function getTestimonialsByUser(userId: number): Promise<{ testimonials: Testimonial[] }> {
   try {
-    const response = await fetch(`${API_URL}/testimonials/user/${userId}`, {
+    const response = await apiFetch(`${API_URL}/testimonials/user/${userId}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -929,7 +969,7 @@ export async function getTestimonialsByUser(userId: number): Promise<{ testimoni
 
 export async function deleteTestimonial(testimonialId: number): Promise<void> {
   try {
-    const response = await fetch(`${API_URL}/testimonials/${testimonialId}`, {
+    const response = await apiFetch(`${API_URL}/testimonials/${testimonialId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -963,7 +1003,7 @@ export async function updateTestimonial(
   updates: Partial<Testimonial>
 ): Promise<{ testimonial: Testimonial; message: string }> {
   try {
-    const response = await fetch(`${API_URL}/testimonials/${testimonialId}`, {
+    const response = await apiFetch(`${API_URL}/testimonials/${testimonialId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getAuthHeaders } from "@/lib/api";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -145,9 +146,9 @@ export function AdminCouponsView({ initialCoupons = [], onDataChange }: AdminCou
         // Update existing coupon
         const response = await fetch(`${API_URL}/coupons/${editingCouponId}`, {
           method: 'PATCH',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json',
-          },
+          }),
           body: JSON.stringify({
             discount: Number(formData.discount),
             discountType: formData.discountType,
@@ -176,9 +177,9 @@ export function AdminCouponsView({ initialCoupons = [], onDataChange }: AdminCou
         // Create new coupon
         const response = await fetch(`${API_URL}/coupons`, {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json',
-          },
+          }),
           body: JSON.stringify({
             code: formData.code.toUpperCase(),
             discount: Number(formData.discount),
@@ -252,6 +253,7 @@ export function AdminCouponsView({ initialCoupons = [], onDataChange }: AdminCou
     try {
       const response = await fetch(`${API_URL}/coupons/${id}`, {
         method: 'DELETE',
+        headers: getAuthHeaders(),
       });
 
       if (!response.ok) {

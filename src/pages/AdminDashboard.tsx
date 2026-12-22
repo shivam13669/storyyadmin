@@ -57,7 +57,7 @@ import { UserManagementSystemView } from "@/components/dashboardViews/UserManage
 import { AdminOTPManagementView } from "@/components/dashboardViews/AdminOTPManagementView";
 import { CreateAdminUser } from "@/components/CreateAdminUser";
 import { ChangePasswordModal } from "@/components/ChangePasswordModal";
-import { changeUserPassword } from "@/lib/api";
+import { changeUserPassword, getAuthHeaders } from "@/lib/api";
 import { COUNTRY_CODES as ADMIN_COUNTRIES, formatPhoneAsYouType, getCountryDigitRange, getNumericCountryCode, getPhoneValidationError, isValidPhoneForCountry } from "@/lib/countryCodes";
 
 const AdminDashboard = () => {
@@ -142,7 +142,7 @@ const AdminDashboard = () => {
         getAllUsersFromAPI(),
         getAllBookings(),
         getAllTestimonials(),
-        fetch('/api/coupons').then(res => res.json()).catch(() => ({ coupons: [] })),
+        fetch('/api/coupons', { headers: getAuthHeaders() }).then(res => res.json()).catch(() => ({ coupons: [] })),
       ]);
       setUsers(usersResponse.users || []);
       setBookings(bookingsResponse.bookings || []);

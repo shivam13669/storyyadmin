@@ -1,5 +1,6 @@
 import express from 'express';
 import { CouponRepository } from '../repositories/CouponRepository.js';
+import { requireAdmin, requireAuth } from '../utils/tokenUtils.js';
 
 const router = express.Router();
 
@@ -7,7 +8,7 @@ const router = express.Router();
  * POST /api/coupons
  * Create a new coupon (admin only)
  */
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const { code, discount, discountType, maxUses, expiryDate, applicablePackages } = req.body;
 
@@ -48,7 +49,7 @@ router.post('/', async (req, res) => {
  * GET /api/coupons
  * Get all coupons (admin only)
  */
-router.get('/', async (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   try {
     const coupons = await CouponRepository.getAll();
     res.json({ coupons });
@@ -82,7 +83,7 @@ router.get('/code/:code', async (req, res) => {
  * PATCH /api/coupons/:id
  * Update coupon (admin only)
  */
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', requireAdmin, async (req, res) => {
   try {
     const couponId = parseInt(req.params.id);
     const updates = req.body;
@@ -109,7 +110,7 @@ router.patch('/:id', async (req, res) => {
  * POST /api/coupons/:id/increment-usage
  * Increment usage count for a coupon
  */
-router.post('/:id/increment-usage', async (req, res) => {
+router.post('/:id/increment-usage', requireAuth, async (req, res) => {
   try {
     const couponId = parseInt(req.params.id);
     const coupon = await CouponRepository.incrementUsage(couponId);
@@ -130,7 +131,7 @@ router.post('/:id/increment-usage', async (req, res) => {
  * DELETE /api/coupons/:id
  * Delete a coupon (admin only)
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const couponId = parseInt(req.params.id);
     await CouponRepository.delete(couponId);

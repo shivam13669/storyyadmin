@@ -17,9 +17,21 @@ import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
+import {
+  signAuthToken,
+  requireAuth,
+  requireAdmin,
+  requireSelfOrAdmin
+} from '../utils/tokenUtils.js';
+import { createRateLimiter } from '../utils/rateLimit.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const loginRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: 'Too many login attempts. Please try again in 15 minutes.',
+});
 
 let googleCertCache = {
   certs: null,
@@ -223,7 +235,7 @@ router.post('/signup', async (req, res) => {
  * POST /api/auth/login
  * Authenticate user
  */
-router.post('/login', async (req, res) => {
+router.post('/login', loginRateLimit, async (req, res) => {
 
   try {
     const { email, password } = req.body;
@@ -262,9 +274,11 @@ router.post('/login', async (req, res) => {
 
     console.info('[AUTH_LOGIN] Password verified.');
 
-    // Return user data (without password)
+    // Return user data (without password) + signed stateless auth token
+    const token = signAuthToken(user);
     res.json({
       message: 'Login successful',
+      token,
       user: {
         id: user.id,
         fullName: user.fullName,
@@ -301,7 +315,7 @@ router.post('/login', async (req, res) => {
  * GET /api/auth/user/:id
  * Get user by ID
  */
-router.get('/user/:id', async (req, res) => {
+router.get('/user/:id', requireSelfOrAdmin((req) => req.params.id), async (req, res) => {
   try {
     const { id } = req.params;
     const user = await UserRepository.getById(parseInt(id));
@@ -322,7 +336,7 @@ router.get('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id
  * Update user profile (fullName, personal info, and document details)
  */
-router.patch('/user/:id', async (req, res) => {
+router.patch('/user/:id', requireSelfOrAdmin((req) => req.params.id), async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -444,7 +458,7 @@ router.patch('/user/:id', async (req, res) => {
  * PATCH /api/auth/user/:id/documents
  * Update user document details (passport, PAN, aadhaar, and documents array)
  */
-router.patch('/user/:id/documents', async (req, res) => {
+router.patch('/user/:id/documents', requireSelfOrAdmin((req) => req.params.id), async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -496,7 +510,7 @@ router.patch('/user/:id/documents', async (req, res) => {
  * GET /api/auth/users
  * Get all users (admin endpoint)
  */
-router.get('/users', async (req, res) => {
+router.get('/users', requireAdmin, async (req, res) => {
   try {
     const users = await UserRepository.getAll();
     res.json({ users });
@@ -510,7 +524,7 @@ router.get('/users', async (req, res) => {
  * POST /api/auth/users/:id/toggle-testimonial
  * Toggle testimonial permission for a user
  */
-router.post('/users/:id/toggle-testimonial', async (req, res) => {
+router.post('/users/:id/toggle-testimonial', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const testimonialAllowed = await UserRepository.toggleTestimonialPermission(userId);
@@ -531,7 +545,7 @@ router.post('/users/:id/toggle-testimonial', async (req, res) => {
  * POST /api/auth/users/:id/suspend
  * Suspend a user
  */
-router.post('/users/:id/suspend', async (req, res) => {
+router.post('/users/:id/suspend', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.suspend(userId);
@@ -556,7 +570,7 @@ router.post('/users/:id/suspend', async (req, res) => {
  * POST /api/auth/users/:id/unsuspend
  * Unsuspend a user
  */
-router.post('/users/:id/unsuspend', async (req, res) => {
+router.post('/users/:id/unsuspend', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.unsuspend(userId);
@@ -577,7 +591,7 @@ router.post('/users/:id/unsuspend', async (req, res) => {
  * DELETE /api/auth/users/:id
  * Delete a user
  */
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.delete(userId);
@@ -602,7 +616,7 @@ router.delete('/users/:id', async (req, res) => {
  * POST /api/auth/users/:id/reset-password
  * Reset user password (admin function)
  */
-router.post('/users/:id/reset-password', async (req, res) => {
+router.post('/users/:id/reset-password', requireAdmin, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const { password } = req.body;
@@ -630,9 +644,9 @@ router.post('/users/:id/reset-password', async (req, res) => {
  * POST /api/auth/change-password
  * Change user password
  */
-router.post('/change-password', async (req, res) => {
+router.post('/change-password', requireAuth, async (req, res) => {
   try {
-    const userId = req.headers.userid;
+    const userId = req.authUser.id;
     const { oldPassword, newPassword } = req.body;
 
     if (!userId) {
@@ -972,8 +986,10 @@ router.post('/google', async (req, res) => {
     }
     const user = await UserRepository.googleLogin(googleData);
 
+    const token = signAuthToken(user);
     res.json({
       message: 'Google login successful',
+      token,
       user: {
         id: user.id,
         fullName: user.fullName,

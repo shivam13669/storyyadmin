@@ -17,9 +17,28 @@ const app = express();
 // Use PORT env variable if available, otherwise use 3001 for dev, 5000 for production
 const PORT = parseInt(process.env.PORT || (process.env.NODE_ENV === 'production' ? '5000' : '3001'));
 
-// Middleware
+// Middleware - Restrict CORS to trusted origins (allows no-Origin clients like Postman/server-to-server)
+const defaultAllowedOrigins = [
+  'https://www.storiesbyfoot.com',
+  'https://storiesbyfoot.com',
+  'http://localhost:5000',
+  'http://localhost:3001',
+  'http://127.0.0.1:5000',
+  'http://127.0.0.1:3001',
+];
+const envAllowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+const ALLOWED_ORIGINS = new Set([...defaultAllowedOrigins, ...envAllowedOrigins]);
+
 app.use(cors({
-  origin: '*', // Allow all origins (you can restrict this later)
+  origin: (origin, callback) => {
+    if (!origin || ALLOWED_ORIGINS.has(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'userId'],
   credentials: false

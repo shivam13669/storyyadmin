@@ -1,3 +1,5 @@
+import { getAuthHeaders } from "@/lib/api";
+
 export interface Coupon {
   id: string | number;
   code: string;
@@ -134,9 +136,9 @@ export const incrementCouponUsageFromAPI = async (couponId: string | number): Pr
   try {
     const response = await fetch(`/api/coupons/${couponId}/increment-usage`, {
       method: 'POST',
-      headers: {
+      headers: getAuthHeaders({
         'Content-Type': 'application/json',
-      },
+      }),
     });
 
     if (!response.ok) {

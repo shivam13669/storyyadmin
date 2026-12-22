@@ -1,5 +1,6 @@
 import express from 'express';
 import { BookingRepository } from '../repositories/BookingRepository.js';
+import { requireAdmin, requireAuth, requireSelfOrAdmin } from '../utils/tokenUtils.js';
 
 const router = express.Router();
 
@@ -7,13 +8,17 @@ const router = express.Router();
  * POST /api/bookings
  * Create a new booking
  */
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { userId, tripName, bookingDate, tripDate, status = 'pending', details } = req.body;
 
     // Validate required fields
     if (!userId || !tripName || !bookingDate || !tripDate) {
       return res.status(400).json({ error: 'Missing required fields: userId, tripName, bookingDate, tripDate' });
+    }
+
+    if (req.authUser.role !== 'admin' && req.authUser.id !== Number(userId)) {
+      return res.status(403).json({ error: 'Forbidden - Cannot create booking for another user' });
     }
 
     const booking = await BookingRepository.create(
@@ -41,7 +46,7 @@ router.post('/', async (req, res) => {
  * GET /api/bookings
  * Get all bookings
  */
-router.get('/', async (req, res) => {
+router.get('/', requireAdmin, async (req, res) => {
   try {
     const bookings = await BookingRepository.getAll();
     res.json({ bookings });
@@ -55,7 +60,7 @@ router.get('/', async (req, res) => {
  * GET /api/bookings/user/:userId
  * Get bookings for a specific user
  */
-router.get('/user/:userId', async (req, res) => {
+router.get('/user/:userId', requireSelfOrAdmin((req) => req.params.userId), async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     const bookings = await BookingRepository.getByUserId(userId);
@@ -71,7 +76,7 @@ router.get('/user/:userId', async (req, res) => {
  * DELETE /api/bookings/:id
  * Delete a booking
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const bookingId = parseInt(req.params.id);
     await BookingRepository.delete(bookingId);

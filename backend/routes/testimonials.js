@@ -1,5 +1,6 @@
 import express from 'express';
 import { TestimonialRepository } from '../repositories/TestimonialRepository.js';
+import { requireAdmin, requireAuth, requireSelfOrAdmin } from '../utils/tokenUtils.js';
 
 const router = express.Router();
 
@@ -7,7 +8,7 @@ const router = express.Router();
  * POST /api/testimonials
  * Create a new testimonial
  */
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const {
       userId,
@@ -70,7 +71,7 @@ router.get('/', async (req, res) => {
  * GET /api/testimonials/user/:userId
  * Get testimonials for a specific user
  */
-router.get('/user/:userId', async (req, res) => {
+router.get('/user/:userId', requireSelfOrAdmin((req) => req.params.userId), async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);
     const testimonials = await TestimonialRepository.getByUserId(userId);
@@ -86,7 +87,7 @@ router.get('/user/:userId', async (req, res) => {
  * DELETE /api/testimonials/:id
  * Delete a testimonial
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
   try {
     const testimonialId = parseInt(req.params.id);
     await TestimonialRepository.delete(testimonialId);
@@ -104,7 +105,7 @@ router.delete('/:id', async (req, res) => {
  * PATCH /api/testimonials/:id
  * Update testimonial (toggle visibility, etc)
  */
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', requireAdmin, async (req, res) => {
   try {
     const testimonialId = parseInt(req.params.id);
     const updates = req.body;

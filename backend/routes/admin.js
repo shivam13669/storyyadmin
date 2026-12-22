@@ -2,6 +2,7 @@ import express from 'express';
 import { getDB } from '../db/index.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
+import { requireAdmin } from '../utils/tokenUtils.js';
 
 const router = express.Router();
 
@@ -16,53 +17,14 @@ router.get('/health', (req, res) => {
 /**
  * Middleware to check if user is admin
  */
-async function isAdmin(req, res, next) {
-  try {
-    // Get userId from header (sent by frontend)
-    // Express converts header names to lowercase
-    const userIdHeader = req.headers.userid;
-
-    if (!userIdHeader) {
-      console.warn('⚠️ Admin request missing userid header');
-      return res.status(401).json({ error: 'Unauthorized - User ID required' });
-    }
-
-    const userId = parseInt(userIdHeader);
-
-    if (!userId || isNaN(userId)) {
-      console.warn('⚠️ Admin request invalid userid:', userIdHeader);
-      return res.status(401).json({ error: 'Unauthorized - Invalid User ID' });
-    }
-
-    const db = getDB();
-    const user = await db.getUserById(userId);
-
-    if (!user) {
-      console.warn(`⚠️ User not found: ${userId}`);
-      return res.status(401).json({ error: 'User not found' });
-    }
-
-    if (user.role !== 'admin') {
-      console.warn(`⚠️ Non-admin user ${userId} attempted admin access`);
-      return res.status(403).json({ error: 'Forbidden - Admin access required' });
-    }
-
-    console.log(`✅ Admin request authorized for user: ${user.email}`);
-
-    // Attach user to request for use in route handlers
-    req.user = user;
-    next();
-  } catch (error) {
-    console.error('❌ Admin check error:', error);
-    res.status(500).json({ error: error.message });
-  }
-}
+// Use stateless signed-token admin verification (replaces spoofable userid header)
+const isAdmin = requireAdmin;
 
 /**
  * POST /api/admin/create-admin
  * Create a new admin user
  */
-router.post('/create-admin', async (req, res) => {
+router.post('/create-admin', isAdmin, async (req, res) => {
   try {
     const {
       full_name,

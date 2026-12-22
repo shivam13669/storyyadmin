@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertCircle, Search, Trash2, Lock, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import { getAuthHeaders } from "@/lib/api";
 
 interface OTPStats {
   email: string;
@@ -89,10 +90,10 @@ export const AdminOTPManagementView = () => {
 
       const response = await fetch(url, {
         method: 'GET',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
           'userid': user.id.toString(),
-        },
+        }),
       });
 
       if (!response.ok) {
@@ -149,10 +150,10 @@ export const AdminOTPManagementView = () => {
 
       const response = await fetch(url, {
         method: 'DELETE',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
           'userid': user.id.toString(),
-        },
+        }),
       });
 
       if (!response.ok) {
@@ -193,10 +194,10 @@ export const AdminOTPManagementView = () => {
 
       const response = await fetch(url, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
           'userid': user.id.toString(),
-        },
+        }),
       });
 
       if (!response.ok) {
