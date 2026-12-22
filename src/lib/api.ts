@@ -627,7 +627,7 @@ export async function changeUserPassword(
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('sb_auth_token') || ''}`,
+        ...getSessionHeaders(),
       },
       body: JSON.stringify({ oldPassword, newPassword }),
     });
