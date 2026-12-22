@@ -139,6 +139,11 @@ function calculateAgeFromDateOfBirth(dateOfBirth) {
  * Register a new user
  */
 router.post('/signup', async (req, res) => {
+  const timingStartedAt = performance.now();
+  let emailValidationMs = null;
+  let passwordValidationMs = null;
+  let userCreationMs = null;
+  let signupOutcome = 'error';
   try {
     const { fullName, email, password, mobileNumber, countryCode } = req.body;
 
@@ -148,19 +153,26 @@ router.post('/signup', async (req, res) => {
     }
 
     // Block disposable/temp emails and invalid domains
+    const emailValidationStartedAt = performance.now();
     const emailCheck = await validateEmailForSignup(email);
+    emailValidationMs = performance.now() - emailValidationStartedAt;
     if (!emailCheck.valid) {
       return res.status(400).json({ error: emailCheck.error, code: emailCheck.code });
     }
 
     // Validate password strength
+    const passwordValidationStartedAt = performance.now();
     const passwordCheck = validatePasswordStrength(password);
+    passwordValidationMs = performance.now() - passwordValidationStartedAt;
     if (!passwordCheck.valid) {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
     // Create user through repository
+    const userCreationStartedAt = performance.now();
     const user = await UserRepository.create(fullName, email, password, mobileNumber, countryCode);
+    userCreationMs = performance.now() - userCreationStartedAt;
+    signupOutcome = 'success';
 
     console.log(`✅ User created: ${email}`);
 
@@ -176,6 +188,15 @@ router.post('/signup', async (req, res) => {
     }
 
     res.status(500).json({ error: error.message });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'signup',
+      outcome: signupOutcome,
+      emailValidationMs: emailValidationMs === null ? null : Number(emailValidationMs.toFixed(2)),
+      passwordValidationMs: passwordValidationMs === null ? null : Number(passwordValidationMs.toFixed(2)),
+      userCreationMs: userCreationMs === null ? null : Number(userCreationMs.toFixed(2)),
+      totalMs: Number((performance.now() - timingStartedAt).toFixed(2))
+    });
   }
 });
 
@@ -650,8 +671,15 @@ router.post('/change-password', async (req, res) => {
  * Body: { email, purpose: 'signup' | 'password-reset' }
  */
 router.post('/send-otp', async (req, res) => {
+  const timingStartedAt = performance.now();
+  let checksMs = null;
+  let otpStoreMs = null;
+  let emailSendMs = null;
+  let otpPurpose = 'unknown';
+  let sendOutcome = 'error';
   try {
     const { email, purpose = 'signup', mobileNumber, countryCode } = req.body;
+    otpPurpose = purpose;
 
     // Validate input
     if (!email) {
@@ -667,6 +695,7 @@ router.post('/send-otp', async (req, res) => {
     }
 
     // Run independent DB & email checks in parallel (1 round-trip instead of 6+)
+    const checksStartedAt = performance.now();
     const [
       activeBlock,
       sendHistory,
@@ -684,6 +713,7 @@ router.post('/send-otp', async (req, res) => {
       purpose === 'signup' ? db.mobileNumberExists(mobileNumber) : Promise.resolve(false),
       purpose === 'password-reset' ? UserRepository.getByEmail(emailLower) : Promise.resolve(null),
     ]);
+    checksMs = performance.now() - checksStartedAt;
 
     // Check if email is currently blocked
     if (activeBlock) {
@@ -743,10 +773,15 @@ router.post('/send-otp', async (req, res) => {
     const expiresAt = getOTPExpirationTime();
 
     // Store OTP in database (with purpose)
+    const otpStoreStartedAt = performance.now();
     await db.storeOTP(emailLower, otp, expiresAt, purpose);
+    otpStoreMs = performance.now() - otpStoreStartedAt;
 
     // Send OTP via email
+    const emailSendStartedAt = performance.now();
     await sendOTPEmail(emailLower, otp);
+    emailSendMs = performance.now() - emailSendStartedAt;
+    sendOutcome = 'success';
 
     res.json({
       message: 'OTP sent successfully',
@@ -762,6 +797,16 @@ router.post('/send-otp', async (req, res) => {
     }
 
     res.status(500).json({ error: error.message });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'send-otp',
+      purpose: otpPurpose,
+      outcome: sendOutcome,
+      checksMs: checksMs === null ? null : Number(checksMs.toFixed(2)),
+      otpStoreMs: otpStoreMs === null ? null : Number(otpStoreMs.toFixed(2)),
+      emailSendMs: emailSendMs === null ? null : Number(emailSendMs.toFixed(2)),
+      totalMs: Number((performance.now() - timingStartedAt).toFixed(2))
+    });
   }
 });
 
@@ -770,6 +815,12 @@ router.post('/send-otp', async (req, res) => {
  * Verify OTP code (for signup or password reset)
  */
 router.post('/verify-otp', async (req, res) => {
+  const timingStartedAt = performance.now();
+  let otpLookupMs = null;
+  let otpCompareMs = null;
+  let otpFinalizeMs = null;
+  let verifyOutcome = 'error';
+  let verifyPurpose = 'unknown';
   try {
     const { email, otp } = req.body;
 
@@ -795,14 +846,19 @@ router.post('/verify-otp', async (req, res) => {
     }
 
     // Get stored OTP from database
+    const otpLookupStartedAt = performance.now();
     const storedOTPData = await db.getOTP(emailLower);
+    otpLookupMs = performance.now() - otpLookupStartedAt;
+    verifyPurpose = storedOTPData?.purpose || 'unknown';
 
     if (!storedOTPData) {
       return res.status(400).json({ error: 'Please request a new OTP.' });
     }
 
     // Verify OTP
+    const otpCompareStartedAt = performance.now();
     const verificationResult = verifyOTP(otp, storedOTPData.otp, storedOTPData.expiresAt);
+    otpCompareMs = performance.now() - otpCompareStartedAt;
 
     if (!verificationResult.success) {
       // Record the failed attempt
@@ -851,10 +907,13 @@ router.post('/verify-otp', async (req, res) => {
     }
 
     // Record successful attempt
+    const otpFinalizeStartedAt = performance.now();
     await db.recordOTPAttempt(emailLower, storedOTPData.id, storedOTPData.purpose, true);
 
     // Delete OTP after successful verification
     await db.deleteOTP(emailLower);
+    otpFinalizeMs = performance.now() - otpFinalizeStartedAt;
+    verifyOutcome = 'success';
 
     console.log(`✅ OTP verified for: ${emailLower}`);
 
@@ -867,6 +926,16 @@ router.post('/verify-otp', async (req, res) => {
   } catch (error) {
     console.error('Verify OTP error:', error);
     res.status(500).json({ error: error.message });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'verify-otp',
+      purpose: verifyPurpose,
+      outcome: verifyOutcome,
+      otpLookupMs: otpLookupMs === null ? null : Number(otpLookupMs.toFixed(2)),
+      otpCompareMs: otpCompareMs === null ? null : Number(otpCompareMs.toFixed(2)),
+      otpFinalizeMs: otpFinalizeMs === null ? null : Number(otpFinalizeMs.toFixed(2)),
+      totalMs: Number((performance.now() - timingStartedAt).toFixed(2))
+    });
   }
 });
 
@@ -875,6 +944,10 @@ router.post('/verify-otp', async (req, res) => {
  * Reset password by email (after OTP verification for forgot password flow)
  */
 router.post('/reset-password-with-email', async (req, res) => {
+  const timingStartedAt = performance.now();
+  let userLookupMs = null;
+  let passwordResetMs = null;
+  let resetOutcome = 'error';
   try {
     const { email, newPassword } = req.body;
 
@@ -890,13 +963,18 @@ router.post('/reset-password-with-email', async (req, res) => {
     const emailLower = email.toLowerCase();
 
     // Get user by email
+    const userLookupStartedAt = performance.now();
     const user = await UserRepository.getByEmail(emailLower);
+    userLookupMs = performance.now() - userLookupStartedAt;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
     // Reset password
+    const passwordResetStartedAt = performance.now();
     await UserRepository.resetPassword(user.id, newPassword);
+    passwordResetMs = performance.now() - passwordResetStartedAt;
+    resetOutcome = 'success';
 
     console.log(`✅ Password reset for: ${emailLower}`);
 
@@ -915,6 +993,14 @@ router.post('/reset-password-with-email', async (req, res) => {
     }
 
     res.status(500).json({ error: error.message });
+  } finally {
+    console.info('[AUTH_TIMING]', {
+      flow: 'reset-password',
+      outcome: resetOutcome,
+      userLookupMs: userLookupMs === null ? null : Number(userLookupMs.toFixed(2)),
+      passwordResetMs: passwordResetMs === null ? null : Number(passwordResetMs.toFixed(2)),
+      totalMs: Number((performance.now() - timingStartedAt).toFixed(2))
+    });
   }
 });
 
