@@ -22,6 +22,7 @@ app.use(cors({
   origin: '*', // Allow all origins (you can restrict this later)
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'userId'],
+  exposedHeaders: ['Server-Timing'],
   credentials: false
 }));
 app.use(express.json());
