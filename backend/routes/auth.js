@@ -253,6 +253,12 @@ router.post('/login', async (req, res) => {
 
     loginOutcome = 'success';
 
+    // Expose server-side phase timings to the browser for this diagnostic request.
+    res.setHeader(
+      'Server-Timing',
+      `db;dur=${dbLookupMs.toFixed(2)}, bcrypt;dur=${bcryptMs.toFixed(2)}, app;dur=${(performance.now() - requestStartedAt).toFixed(2)}`
+    );
+
     // Return user data (without password)
     res.json({
       message: 'Login successful',
