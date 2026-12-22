@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/context/CurrencyContext";
 import { getAuthHeaders } from "@/lib/api";
 import {
   ChevronDown,
@@ -98,6 +99,7 @@ export function setCachedAdminPricingSnapshot(data: AdminPricingSnapshot | null)
 
 export function AdminPricingView() {
   const { toast } = useToast();
+  const { refreshPricing } = useCurrency();
   const [packages, setPackages] = useState<AdminPricingPackage[]>(
     () => cachedAdminPricingSnapshot?.packages || []
   );
@@ -440,6 +442,7 @@ export function AdminPricingView() {
         throw new Error(data.error || "Failed to save pricing changes");
       }
       applySnapshot(data);
+      void refreshPricing(true);
       toast({
         title: "Saved",
         description: `${pendingChanges.totalCount} change${pendingChanges.totalCount === 1 ? "" : "s"} saved successfully.`,

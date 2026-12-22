@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CURRENCIES, formatNumberAsCurrency, getCurrencyByCode, type Currency } from "@/lib/currency";
 import { getRegionPricing, type RegionPricing } from "@/lib/pricing";
@@ -46,6 +46,7 @@ type CurrencyContextValue = {
     destinationName?: string,
     opts?: { maximumFractionDigits?: number; fromCurrency?: string; useBaseOverride?: boolean }
   ) => string;
+  refreshPricing: (force?: boolean) => Promise<void>;
   convertPrice: (basePrice: number, fromCurrency?: string) => number;
   formatPrice: (basePrice: number, opts?: { maximumFractionDigits?: number; fromCurrency?: string }) => string;
   rates: RatesMap;
@@ -208,34 +209,62 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const [packageMarkups, setPackageMarkups] = useState<Record<string, number>>({});
   const [destinationMarkups, setDestinationMarkups] = useState<Record<string, number>>({});
 
-  // Load admin-configured international markup & package/destination/bike overrides from in-memory API (non-blocking)
-  useEffect(() => {
-    fetch("/api/pricing")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((pricing) => {
-        if (pricing && typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
-          setInternationalMarkupMultiplier(pricing.markupMultiplier);
-        }
-        if (pricing && pricing.overrides && typeof pricing.overrides === "object") {
-          setPackagePriceOverrides(pricing.overrides);
-        }
-        if (pricing && pricing.oldPriceOverrides && typeof pricing.oldPriceOverrides === "object") {
-          setOldPriceOverrides(pricing.oldPriceOverrides);
-        }
-        if (pricing && pricing.bikePriceOverrides && typeof pricing.bikePriceOverrides === "object") {
-          setBikePriceOverrides(pricing.bikePriceOverrides);
-        }
-        if (pricing && pricing.packageMarkups && typeof pricing.packageMarkups === "object") {
-          setPackageMarkups(pricing.packageMarkups);
-        }
-        if (pricing && pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
-          setDestinationMarkups(pricing.destinationMarkups);
-        }
-      })
-      .catch(() => {
-        // Keep instant default fallback (1.5x)
-      });
+  const lastPricingFetchRef = useRef(0);
+
+  // Load admin-configured international markup & package/destination/bike overrides from in-memory API
+  const refreshPricing = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastPricingFetchRef.current < 30_000) {
+      return;
+    }
+    lastPricingFetchRef.current = now;
+
+    try {
+      const res = await fetch("/api/pricing", { cache: "no-store" });
+      if (!res.ok) return;
+      const pricing = await res.json();
+      if (pricing && typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
+        setInternationalMarkupMultiplier(pricing.markupMultiplier);
+      }
+      if (pricing && pricing.overrides && typeof pricing.overrides === "object") {
+        setPackagePriceOverrides(pricing.overrides);
+      }
+      if (pricing && pricing.oldPriceOverrides && typeof pricing.oldPriceOverrides === "object") {
+        setOldPriceOverrides(pricing.oldPriceOverrides);
+      }
+      if (pricing && pricing.bikePriceOverrides && typeof pricing.bikePriceOverrides === "object") {
+        setBikePriceOverrides(pricing.bikePriceOverrides);
+      }
+      if (pricing && pricing.packageMarkups && typeof pricing.packageMarkups === "object") {
+        setPackageMarkups(pricing.packageMarkups);
+      }
+      if (pricing && pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
+        setDestinationMarkups(pricing.destinationMarkups);
+      }
+    } catch {
+      // Keep current cached pricing state on transient network failure
+    }
   }, []);
+
+  useEffect(() => {
+    void refreshPricing(true);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void refreshPricing(false);
+      }
+    };
+    const handleFocus = () => {
+      void refreshPricing(false);
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [refreshPricing]);
 
   const isIndianUser = detectedRegion === "IN";
 
@@ -437,6 +466,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     getEffectiveOldPrice,
     getEffectiveBikePrice,
     formatPackagePrice,
+    refreshPricing,
     convertPrice,
     formatPrice,
     rates,
