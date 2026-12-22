@@ -17,10 +17,25 @@ import { getDB } from '../db/index.js';
 import { validateEmailForSignup } from '../utils/emailUtils.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
-import { createAuthToken } from '../middleware/auth.js';
+import { createAuthToken, requireAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+async function requireAdmin(req, res, next) {
+  try {
+    const user = await getDB().getUserById(req.auth.userId);
+    if (!user || user.isSuspended) return res.status(401).json({ error: 'User session is no longer valid' });
+    if (user.role !== 'admin') return res.status(403).json({ error: 'Admin access required' });
+    req.user = user;
+    return next();
+  } catch (error) {
+    console.error('Admin authorization error:', error);
+    return res.status(500).json({ error: 'Unable to verify admin access' });
+  }
+}
+
+const adminOnly = [requireAuth, requireAdmin];
 
 let googleCertCache = {
   certs: null,
@@ -498,7 +513,7 @@ router.patch('/user/:id/documents', async (req, res) => {
  * GET /api/auth/users
  * Get all users (admin endpoint)
  */
-router.get('/users', async (req, res) => {
+router.get('/users', ...adminOnly, async (req, res) => {
   try {
     const users = await UserRepository.getAll();
     res.json({ users });
@@ -512,7 +527,7 @@ router.get('/users', async (req, res) => {
  * POST /api/auth/users/:id/toggle-testimonial
  * Toggle testimonial permission for a user
  */
-router.post('/users/:id/toggle-testimonial', async (req, res) => {
+router.post('/users/:id/toggle-testimonial', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const testimonialAllowed = await UserRepository.toggleTestimonialPermission(userId);
@@ -533,7 +548,7 @@ router.post('/users/:id/toggle-testimonial', async (req, res) => {
  * POST /api/auth/users/:id/suspend
  * Suspend a user
  */
-router.post('/users/:id/suspend', async (req, res) => {
+router.post('/users/:id/suspend', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.suspend(userId);
@@ -558,7 +573,7 @@ router.post('/users/:id/suspend', async (req, res) => {
  * POST /api/auth/users/:id/unsuspend
  * Unsuspend a user
  */
-router.post('/users/:id/unsuspend', async (req, res) => {
+router.post('/users/:id/unsuspend', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.unsuspend(userId);
@@ -579,7 +594,7 @@ router.post('/users/:id/unsuspend', async (req, res) => {
  * DELETE /api/auth/users/:id
  * Delete a user
  */
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     await UserRepository.delete(userId);
@@ -604,7 +619,7 @@ router.delete('/users/:id', async (req, res) => {
  * POST /api/auth/users/:id/reset-password
  * Reset user password (admin function)
  */
-router.post('/users/:id/reset-password', async (req, res) => {
+router.post('/users/:id/reset-password', ...adminOnly, async (req, res) => {
   try {
     const userId = parseInt(req.params.id);
     const { password } = req.body;
