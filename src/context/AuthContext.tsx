@@ -47,91 +47,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Restore session from localStorage on mount
+  // Restore only from a server-verified signed session. Cached profile data is never
+  // accepted as proof of authentication or admin privileges.
   useEffect(() => {
     async function initialize() {
-      try {
-        // Restore session from localStorage
-        const savedUser = localStorage.getItem(STORAGE_KEY);
-        if (savedUser) {
-          try {
-            const parsed = JSON.parse(savedUser);
+      const savedUser = localStorage.getItem(STORAGE_KEY);
+      const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!savedUser || !token) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        setIsLoading(false);
+        return;
+      }
 
-            try {
-              // Verify user still exists in database
-              const { user: dbUser } = await getUser(parsed.id);
-              if (dbUser) {
-                setUser({
-                  id: dbUser.id,
-                  fullName: dbUser.fullName,
-                  email: dbUser.email,
-                  countryCode: dbUser.countryCode,
-                  mobileNumber: dbUser.mobileNumber,
-                  signupDate: dbUser.signupDate,
-                  role: dbUser.role,
-                  testimonialAllowed: dbUser.testimonialAllowed,
-                  phoneLastChangedAt: dbUser.phoneLastChangedAt,
-                  gender: (dbUser as any).gender,
-                  dateOfBirth: (dbUser as any).dateOfBirth,
-                  age: (dbUser as any).age,
-                  nationality: (dbUser as any).nationality,
-                  maritalStatus: (dbUser as any).maritalStatus,
-                  anniversary: (dbUser as any).anniversary,
-                  state: (dbUser as any).state,
-                  district: (dbUser as any).district,
-                  passportNumber: (dbUser as any).passportNumber,
-                  passportExpiryDate: (dbUser as any).passportExpiryDate,
-                  passportIssuingCountry: (dbUser as any).passportIssuingCountry,
-                  panCardNumber: (dbUser as any).panCardNumber,
-                  aadhaarCardNo: (dbUser as any).aadhaarCardNo,
-                  documents: (dbUser as any).documents,
-                });
-              } else {
-                // User deleted from DB, clear session
-                localStorage.removeItem(STORAGE_KEY);
-              }
-            } catch (apiError: any) {
-              // API validation failed (network error, timeout, etc.)
-              // Don't clear localStorage - keep user logged in with cached data
-              console.warn('Failed to validate user with server, using cached session:', apiError.message);
-              setUser({
-                id: parsed.id,
-                fullName: parsed.fullName,
-                email: parsed.email,
-                countryCode: parsed.countryCode,
-                mobileNumber: parsed.mobileNumber,
-                signupDate: parsed.signupDate,
-                role: parsed.role,
-                testimonialAllowed: parsed.testimonialAllowed,
-                phoneLastChangedAt: parsed.phoneLastChangedAt,
-                gender: parsed.gender,
-                dateOfBirth: parsed.dateOfBirth,
-                age: parsed.age,
-                nationality: parsed.nationality,
-                maritalStatus: parsed.maritalStatus,
-                anniversary: parsed.anniversary,
-                state: parsed.state,
-                district: parsed.district,
-                passportNumber: parsed.passportNumber,
-                passportExpiryDate: parsed.passportExpiryDate,
-                passportIssuingCountry: parsed.passportIssuingCountry,
-                panCardNumber: parsed.panCardNumber,
-                aadhaarCardNo: parsed.aadhaarCardNo,
-                documents: parsed.documents,
-              });
-            }
-          } catch (parseError) {
-            // Corrupted localStorage data, clear it
-            localStorage.removeItem(STORAGE_KEY);
-          }
+      try {
+        const parsed = JSON.parse(savedUser);
+        if (!Number.isSafeInteger(parsed?.id) || parsed.id <= 0) {
+          throw new Error('Invalid cached session');
         }
+        const { user: dbUser } = await getUser(parsed.id);
+        if (!dbUser) throw new Error('User session is no longer valid');
+
+        setUser({
+          id: dbUser.id,
+          fullName: dbUser.fullName,
+          email: dbUser.email,
+          countryCode: dbUser.countryCode,
+          mobileNumber: dbUser.mobileNumber,
+          signupDate: dbUser.signupDate,
+          role: dbUser.role,
+          testimonialAllowed: dbUser.testimonialAllowed,
+          phoneLastChangedAt: dbUser.phoneLastChangedAt,
+          gender: dbUser.gender,
+          dateOfBirth: dbUser.dateOfBirth,
+          age: dbUser.age,
+          nationality: dbUser.nationality,
+          maritalStatus: dbUser.maritalStatus,
+          anniversary: dbUser.anniversary,
+          state: dbUser.state,
+          district: dbUser.district,
+        });
       } catch (error) {
-        console.error('Failed to initialize auth:', error);
+        console.warn('Unable to restore authenticated session:', error);
+        setUser(null);
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
       } finally {
         setIsLoading(false);
       }
     }
-    initialize();
+    void initialize();
   }, []);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
