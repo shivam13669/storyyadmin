@@ -392,6 +392,7 @@ export async function getAllUsers(): Promise<{ users: any[] }> {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -428,6 +429,7 @@ export async function toggleTestimonialPermission(userId: number): Promise<void>
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -459,6 +461,7 @@ export async function suspendUser(userId: number): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -490,6 +493,7 @@ export async function unsuspendUser(userId: number): Promise<void> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -521,6 +525,7 @@ export async function deleteUser(userId: number): Promise<void> {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
     });
 
@@ -552,6 +557,7 @@ export async function resetUserPassword(userId: number, password: string): Promi
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...getSessionHeaders(),
       },
       body: JSON.stringify({ password }),
     });
