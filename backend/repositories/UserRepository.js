@@ -8,13 +8,18 @@ export class UserRepository {
   static async create(fullName, email, password, mobileNumber, countryCode) {
     const db = getDB();
 
-    // Check if email exists
-    if (await db.emailExists(email)) {
+    // These independent lookups can run concurrently; database unique constraints
+    // remain the final protection against concurrent duplicate registrations.
+    const [emailExists, mobileExists] = await Promise.all([
+      db.emailExists(email),
+      db.mobileNumberExists(mobileNumber),
+    ]);
+
+    if (emailExists) {
       throw new Error('Email already registered');
     }
 
-    // Check if mobile number exists
-    if (await db.mobileNumberExists(mobileNumber)) {
+    if (mobileExists) {
       throw new Error('Mobile number already registered');
     }
 
