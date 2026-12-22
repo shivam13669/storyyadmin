@@ -89,6 +89,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
   const [showConfirmResetPassword, setShowConfirmResetPassword] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [isPasswordResetOTPVerified, setIsPasswordResetOTPVerified] = useState(false);
+  const [passwordResetToken, setPasswordResetToken] = useState<string | null>(null);
   const [isGoogleLoggingIn, setIsGoogleLoggingIn] = useState(false);
   const [resendCooldownSeconds, setResendCooldownSeconds] = useState(0);
 
@@ -134,6 +135,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setShowForgotPassword(false);
       setShowOTPVerification(false);
       setIsPasswordResetOTPVerified(false);
+      setPasswordResetToken(null);
     } else {
       // When modal closes: clear all form data
       setEmail("");
@@ -153,6 +155,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setForgotPasswordEmailError("");
       setOtpCode("");
       setOtpEmail("");
+      setPasswordResetToken(null);
       setSignupFormData(null);
       setResetPassword("");
       setConfirmResetPassword("");
@@ -163,6 +166,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setShowConfirmResetPassword(false);
       setShowOTPVerification(false);
       setIsPasswordResetOTPVerified(false);
+      setPasswordResetToken(null);
       setOpenCountryPopover(false);
       setResendCooldownSeconds(0);
     }
@@ -339,8 +343,8 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
 
     setIsVerifyingOTP(true);
     try {
-      // Verify OTP
-      await verifyOTP(otpEmail, otpCode);
+      // Verify OTP; password-reset verification returns a short-lived, single-use token.
+      const verification = await verifyOTP(otpEmail, otpCode);
 
       toast.success("OTP verified successfully!");
 
@@ -350,7 +354,8 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         // The form will show password fields now
         // We just verified the OTP, so we continue to the next step
         toast.success("Email verified! Now set your new password.");
-        setIsPasswordResetOTPVerified(true);
+        setPasswordResetToken(verification.resetToken || null);
+        setIsPasswordResetOTPVerified(Boolean(verification.resetToken));
         // Keep the OTP verification screen visible and show password fields
       } else if (signupFormData) {
         // For signup: create user account after OTP is verified
@@ -433,7 +438,10 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
     setIsResettingPassword(true);
     try {
       // Reset password with email
-      await resetPasswordWithEmail(otpEmail, resetPassword);
+      if (!passwordResetToken) {
+        throw new Error('Password-reset verification expired. Please request a new OTP.');
+      }
+      await resetPasswordWithEmail(passwordResetToken, resetPassword);
 
       toast.success("Password reset successfully! Please log in with your new password.");
 
@@ -444,6 +452,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setShowOTPVerification(false);
       setOtpCode("");
       setOtpEmail("");
+      setPasswordResetToken(null);
       setSignupFormData(null);
       setResetPassword("");
       setConfirmResetPassword("");

@@ -234,6 +234,17 @@ export class PostgresDatabase extends IDatabase {
     `);
 
     await this._query(`
+      CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id SERIAL PRIMARY KEY,
+        email TEXT NOT NULL,
+        token_hash TEXT UNIQUE NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )
+    `);
+    await this._query(`CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_email ON password_reset_tokens(email)`);
+
+    await this._query(`
       CREATE TABLE IF NOT EXISTS otp_send_history (
         id SERIAL PRIMARY KEY,
         email TEXT NOT NULL,
@@ -265,6 +276,8 @@ export class PostgresDatabase extends IDatabase {
     `);
 
     await this._query(`CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`);
+    // getUserByEmail/emailExists use LOWER(email); this expression index avoids a table scan.
+    await this._query(`CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_users_mobile_number ON users(mobile_number)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_testimonials_user_id ON testimonials(user_id)`);
@@ -677,8 +690,8 @@ export class PostgresDatabase extends IDatabase {
       values.push(id);
 
       const query = `UPDATE users SET ${fields.join(', ')} WHERE id = $${values.length}`;
-      console.log(`📝 Executing query:`, query);
-      console.log(`   Values:`, values);
+      // Never log SQL parameter values: user profile updates may contain sensitive identity data.
+      console.debug('📝 Updating user record');
 
       await this._query(query, values);
       console.log(`✅ User ${id} updated successfully`);
@@ -940,6 +953,23 @@ export class PostgresDatabase extends IDatabase {
     } catch (error) {
       throw new Error(`Failed to delete OTP: ${error.message}`);
     }
+  }
+
+  async storePasswordResetToken(email, tokenHash, expiresAt) {
+    const emailLower = email.toLowerCase();
+    await this._query('DELETE FROM password_reset_tokens WHERE email = $1', [emailLower]);
+    await this._query(
+      'INSERT INTO password_reset_tokens (email, token_hash, expires_at, created_at) VALUES ($1, $2, $3, $4)',
+      [emailLower, tokenHash, expiresAt, new Date().toISOString()]
+    );
+  }
+
+  async consumePasswordResetToken(tokenHash) {
+    const result = await this._query(
+      'DELETE FROM password_reset_tokens WHERE token_hash = $1 AND expires_at > $2 RETURNING email',
+      [tokenHash, new Date().toISOString()]
+    );
+    return result.rows[0]?.email || null;
   }
 
   async deleteExpiredOTPs() {

@@ -214,7 +214,7 @@ export async function sendOTP(
   }
 }
 
-export async function verifyOTP(email: string, otp: string): Promise<{ message: string; email: string; verified: boolean }> {
+export async function verifyOTP(email: string, otp: string): Promise<{ message: string; email: string; verified: boolean; purpose?: string; resetToken?: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/verify-otp`, {
       method: 'POST',
@@ -569,14 +569,14 @@ export async function resetUserPassword(userId: number, password: string): Promi
   }
 }
 
-export async function resetPasswordWithEmail(email: string, newPassword: string): Promise<{ message: string }> {
+export async function resetPasswordWithEmail(resetToken: string, newPassword: string): Promise<{ message: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/reset-password-with-email`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email, newPassword }),
+      body: JSON.stringify({ resetToken, newPassword }),
     });
 
     let result;
