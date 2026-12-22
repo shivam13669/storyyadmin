@@ -41,6 +41,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'sb_auth_user';
+const TOKEN_STORAGE_KEY = 'sb_auth_token';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -135,7 +136,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
     try {
-      const { user: apiUser } = await apiLogin({ email: email.toLowerCase(), password });
+      const { user: apiUser, token } = await apiLogin({ email: email.toLowerCase(), password });
+      if (!token) throw new Error('Secure session token missing. Please try logging in again.');
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
 
       const authUser: AuthUser = {
         id: apiUser.id,
@@ -175,7 +178,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const googleLogin = async (credential: string): Promise<{ success: boolean; message?: string }> => {
     try {
-      const { user: apiUser } = await apiGoogleLogin(credential);
+      const { user: apiUser, token } = await apiGoogleLogin(credential);
+      if (!token) throw new Error('Secure session token missing. Please try logging in again.');
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
 
       const authUser: AuthUser = {
         id: apiUser.id,
@@ -215,6 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
   };
 
   // Update user data when it changes (e.g., testimonial permission)
