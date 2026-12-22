@@ -98,6 +98,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
   const confirmPasswordInputRef = useRef<HTMLInputElement>(null);
   const resetPasswordInputRef = useRef<HTMLInputElement>(null);
   const confirmResetPasswordInputRef = useRef<HTMLInputElement>(null);
+  const modalCloseStartedAtRef = useRef<number | null>(null);
 
   // Helper function to toggle password visibility while preserving cursor position
   const togglePasswordVisibility = (
@@ -190,9 +191,15 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       return;
     }
 
+    const modalLoginStartedAt = performance.now();
     setIsLoggingIn(true);
     try {
       const result = await authLogin(email, password);
+      console.info('[AUTH_FRONTEND_TIMING]', {
+        flow: 'login-modal',
+        authContextMs: Number((performance.now() - modalLoginStartedAt).toFixed(2)),
+        outcome: result.success ? 'success' : 'error',
+      });
 
       if (result.success) {
         toast.success("Welcome back!");
@@ -202,7 +209,8 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         setPassword("");
         setEmailError("");
 
-        // Close the modal
+        // Close the modal and measure the closing animation separately.
+        modalCloseStartedAtRef.current = performance.now();
         onClose();
       } else {
         toast.error(result.message || 'Login failed');
@@ -531,7 +539,21 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="!left-0 !top-auto !bottom-0 !w-full !max-w-none !translate-x-0 !translate-y-0 !h-[78vh] border-0 bg-white p-0 overflow-hidden shadow-2xl max-h-[78vh] rounded-t-[28px] rounded-b-none overflow-x-hidden md:!left-1/2 md:!top-[4rem] md:!bottom-auto md:!h-auto md:!w-[85vw] md:!max-w-[1000px] md:!translate-x-[-50%] md:!translate-y-0 md:max-h-[85vh] md:rounded-lg">
+      <DialogContent
+        onAnimationEnd={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.currentTarget.getAttribute('data-state') === 'closed' &&
+            modalCloseStartedAtRef.current !== null
+          ) {
+            console.info('[AUTH_FRONTEND_TIMING]', {
+              flow: 'login-modal-close',
+              closeAnimationMs: Number((performance.now() - modalCloseStartedAtRef.current).toFixed(2)),
+            });
+            modalCloseStartedAtRef.current = null;
+          }
+        }}
+        className="!left-0 !top-auto !bottom-0 !w-full !max-w-none !translate-x-0 !translate-y-0 !h-[78vh] border-0 bg-white p-0 overflow-hidden shadow-2xl max-h-[78vh] rounded-t-[28px] rounded-b-none overflow-x-hidden md:!left-1/2 md:!top-[4rem] md:!bottom-auto md:!h-auto md:!w-[85vw] md:!max-w-[1000px] md:!translate-x-[-50%] md:!translate-y-0 md:max-h-[85vh] md:rounded-lg">
         <DialogTitle className="sr-only">Login or Sign Up</DialogTitle>
         <DialogDescription className="sr-only">Login to your account or create a new account</DialogDescription>
         <div className="flex h-full min-h-0 min-w-0 md:min-h-[600px]">
