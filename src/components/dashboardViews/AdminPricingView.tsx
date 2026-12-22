@@ -219,6 +219,46 @@ export function AdminPricingView() {
     void loadPricing();
   }, []);
 
+  // Prevent mouse wheel from incrementing focused type="number" inputs while keeping spinner arrows, focus, and scrolling
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLInputElement | null;
+      if (
+        !target ||
+        target.tagName !== "INPUT" ||
+        target.type !== "number" ||
+        !target.dataset.pricingInput
+      ) {
+        return;
+      }
+      if (document.activeElement !== target) return;
+
+      e.preventDefault();
+
+      // Forward the wheel delta to the nearest scrollable container so scrolling stays seamless
+      let node: HTMLElement | null = target.parentElement;
+      while (node) {
+        const style = window.getComputedStyle(node);
+        const canScrollY =
+          /(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight;
+        const canScrollX =
+          /(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth;
+        if (canScrollY || canScrollX) {
+          node.scrollBy({
+            top: canScrollY ? e.deltaY : 0,
+            left: canScrollX ? e.deltaX : 0,
+          });
+          return;
+        }
+        node = node.parentElement;
+      }
+      window.scrollBy({ top: e.deltaY, left: e.deltaX });
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+    return () => window.removeEventListener("wheel", handleWheel, { capture: true });
+  }, []);
+
   const pendingChanges = useMemo(() => {
     const parsedGlobal = Number(globalMarkupDraft);
     const globalChanged =
@@ -584,6 +624,7 @@ export function AdminPricingView() {
               <div className="relative w-28">
                 <Input
                   type="number"
+                  data-pricing-input="true"
                   min={0}
                   max={500}
                   step="0.5"
@@ -626,6 +667,7 @@ export function AdminPricingView() {
                   <div className="relative w-24 shrink-0">
                     <Input
                       type="number"
+                      data-pricing-input="true"
                       min={0}
                       max={500}
                       step="0.5"
@@ -752,6 +794,7 @@ export function AdminPricingView() {
                               </span>
                               <Input
                                 type="number"
+                                data-pricing-input="true"
                                 min={1}
                                 value={priceVal}
                                 onChange={(e) =>
@@ -768,6 +811,7 @@ export function AdminPricingView() {
                               </span>
                               <Input
                                 type="number"
+                                data-pricing-input="true"
                                 min={0}
                                 placeholder="None"
                                 value={oldPriceInputs[pkg.slug] ?? ""}
@@ -785,6 +829,7 @@ export function AdminPricingView() {
                             <div className="relative w-24">
                               <Input
                                 type="number"
+                                data-pricing-input="true"
                                 min={0}
                                 max={500}
                                 step="0.5"
@@ -925,6 +970,7 @@ export function AdminPricingView() {
                         <td key={seatingKey} className="px-4 py-3">
                           <Input
                             type="number"
+                            data-pricing-input="true"
                             min={1}
                             placeholder={
                               bike.defaultSeatingPrices?.[seatingKey]
