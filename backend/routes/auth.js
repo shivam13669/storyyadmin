@@ -1,5 +1,5 @@
 import express from 'express';
-import { createVerify } from 'node:crypto';
+import { createVerify, createHash, randomBytes } from 'node:crypto';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { sendOTPEmail } from '../services/emailService.js';
 import {
@@ -906,22 +906,30 @@ router.post('/verify-otp', async (req, res) => {
       });
     }
 
-    // Record successful attempt
+    // Record successful attempt and consume the OTP.
     const otpFinalizeStartedAt = performance.now();
     await db.recordOTPAttempt(emailLower, storedOTPData.id, storedOTPData.purpose, true);
-
-    // Delete OTP after successful verification
     await db.deleteOTP(emailLower);
+
+    // A password-reset OTP must produce a short-lived, single-use capability.
+    // The raw token is returned once; only its SHA-256 hash is stored.
+    let resetToken;
+    if (storedOTPData.purpose === 'password-reset') {
+      resetToken = randomBytes(32).toString('base64url');
+      const tokenHash = createHash('sha256').update(resetToken).digest('hex');
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      await db.storePasswordResetToken(emailLower, tokenHash, expiresAt);
+    }
+
     otpFinalizeMs = performance.now() - otpFinalizeStartedAt;
     verifyOutcome = 'success';
-
-    console.log(`✅ OTP verified for: ${emailLower}`);
 
     res.json({
       message: 'OTP verified successfully',
       email: emailLower,
       verified: true,
-      purpose: storedOTPData.purpose
+      purpose: storedOTPData.purpose,
+      ...(resetToken ? { resetToken } : {})
     });
   } catch (error) {
     console.error('Verify OTP error:', error);
@@ -945,14 +953,13 @@ router.post('/verify-otp', async (req, res) => {
  */
 router.post('/reset-password-with-email', async (req, res) => {
   const timingStartedAt = performance.now();
-  let userLookupMs = null;
   let passwordResetMs = null;
   let resetOutcome = 'error';
   try {
-    const { email, newPassword } = req.body;
+    const { resetToken, newPassword } = req.body;
 
-    if (!email || !newPassword) {
-      return res.status(400).json({ error: 'Email and new password are required' });
+    if (typeof resetToken !== 'string' || resetToken.length < 40 || resetToken.length > 128 || !newPassword) {
+      return res.status(400).json({ error: 'A valid password-reset verification is required.' });
     }
 
     const passwordCheck = validatePasswordStrength(newPassword);
@@ -960,44 +967,33 @@ router.post('/reset-password-with-email', async (req, res) => {
       return res.status(400).json({ error: passwordCheck.error, code: passwordCheck.code });
     }
 
-    const emailLower = email.toLowerCase();
+    const tokenHash = createHash('sha256').update(resetToken).digest('hex');
+    const db = getDB();
+    const email = await db.consumePasswordResetToken(tokenHash);
+    if (!email) {
+      return res.status(400).json({ error: 'Password-reset verification is invalid or expired. Please request a new OTP.' });
+    }
 
-    // Get user by email
-    const userLookupStartedAt = performance.now();
-    const user = await UserRepository.getByEmail(emailLower);
-    userLookupMs = performance.now() - userLookupStartedAt;
+    const passwordResetStartedAt = performance.now();
+    const user = await UserRepository.getByEmail(email);
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
-
-    // Reset password
-    const passwordResetStartedAt = performance.now();
     await UserRepository.resetPassword(user.id, newPassword);
     passwordResetMs = performance.now() - passwordResetStartedAt;
     resetOutcome = 'success';
 
-    console.log(`✅ Password reset for: ${emailLower}`);
-
-    res.json({
-      message: 'Password reset successfully'
-    });
+    res.json({ message: 'Password reset successfully' });
   } catch (error) {
     console.error('Reset password error:', error);
-
-    if (error.message.includes('not found')) {
-      return res.status(404).json({ error: error.message });
-    }
-
     if (error.message.includes('must be at least')) {
       return res.status(400).json({ error: error.message });
     }
-
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: 'Unable to reset password. Please try again.' });
   } finally {
     console.info('[AUTH_TIMING]', {
       flow: 'reset-password',
       outcome: resetOutcome,
-      userLookupMs: userLookupMs === null ? null : Number(userLookupMs.toFixed(2)),
       passwordResetMs: passwordResetMs === null ? null : Number(passwordResetMs.toFixed(2)),
       totalMs: Number((performance.now() - timingStartedAt).toFixed(2))
     });
