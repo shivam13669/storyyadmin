@@ -65,7 +65,7 @@ export interface AuthUser {
   documents?: string | null;
 }
 
-export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string; token: string }> {
+export async function signup(data: SignupData): Promise<{ user: AuthUser; message: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/signup`, {
       method: 'POST',
@@ -102,7 +102,7 @@ export async function signup(data: SignupData): Promise<{ user: AuthUser; messag
   }
 }
 
-export async function login(data: LoginData): Promise<{ user: AuthUser; message: string }> {
+export async function login(data: LoginData): Promise<{ user: AuthUser; message: string; token: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -139,7 +139,7 @@ export async function login(data: LoginData): Promise<{ user: AuthUser; message:
   }
 }
 
-export async function googleLogin(credential: string): Promise<{ user: AuthUser; message: string }> {
+export async function googleLogin(credential: string): Promise<{ user: AuthUser; message: string; token: string }> {
   try {
     const response = await fetch(`${API_URL}/auth/google`, {
       method: 'POST',
