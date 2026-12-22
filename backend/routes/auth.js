@@ -376,11 +376,7 @@ router.patch('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) 
     } = req.body;
     const updates = {};
 
-    console.log(`🔄 Updating user ${id} with data:`, {
-      fullName, gender, dateOfBirth, nationality, maritalStatus,
-      anniversary, state, district, passportNumber, passportExpiryDate,
-      passportIssuingCountry, panCardNumber, aadhaarCardNo
-    });
+    console.log('Updating user profile:', { userId: id });
 
     if (fullName !== undefined) {
       if (!fullName) {
@@ -453,7 +449,7 @@ router.patch('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) 
       return res.status(400).json({ error: 'No fields to update' });
     }
 
-    const user = await UserRepository.update(parseInt(id), updates);
+    const user = await UserRepository.update(id, updates);
 
     console.log(`✅ User updated: ${user.email}`);
 
@@ -478,7 +474,7 @@ router.patch('/user/:id', requireAuth, authorizeProfileAccess, async (req, res) 
  */
 router.patch('/user/:id/documents', requireAuth, authorizeProfileAccess, async (req, res) => {
   try {
-    const { id } = req.params;
+    const id = req.targetUserId;
     const {
       passportNumber,
       passportExpiryDate,
