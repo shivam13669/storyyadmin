@@ -68,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { user: dbUser } = await getUser(parsed.id);
         if (!dbUser) throw new Error('User session is no longer valid');
 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: dbUser.id }));
         setUser({
           id: dbUser.id,
           fullName: dbUser.fullName,
@@ -133,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(authUser);
       // Persist session in localStorage (no expiration for persistent sessions)
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(authUser));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: authUser.id }));
 
       return { success: true };
     } catch (error: any) {
@@ -220,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             documents: (dbUser as any).documents,
           };
           setUser(updatedUser);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: updatedUser.id }));
         }
       } catch (error) {
         console.error('Failed to refresh user data:', error);
