@@ -223,9 +223,7 @@ router.post('/login', async (req, res) => {
 
     // Get user by email (includes password for verification)
     const dbStartedAt = performance.now();
-    const userLookupStartedAt = performance.now();
     const user = await UserRepository.getByEmail(emailLower);
-    userLookupMs = performance.now() - userLookupStartedAt;
     dbLookupMs = performance.now() - dbStartedAt;
 
     if (!user) {
@@ -965,7 +963,9 @@ router.post('/reset-password-with-email', async (req, res) => {
     const emailLower = email.toLowerCase();
 
     // Get user by email
+    const userLookupStartedAt = performance.now();
     const user = await UserRepository.getByEmail(emailLower);
+    userLookupMs = performance.now() - userLookupStartedAt;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
