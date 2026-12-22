@@ -221,8 +221,11 @@ const Dashboard = () => {
 
     setLoading(true);
     try {
-      const bookingsResponse = await getBookingsByUser(user.id);
-      const testimonialsResponse = await getTestimonialsByUser(user.id);
+      // These dashboard sections are independent; load them concurrently.
+      const [bookingsResponse, testimonialsResponse] = await Promise.all([
+        getBookingsByUser(user.id),
+        getTestimonialsByUser(user.id),
+      ]);
       setBookings(bookingsResponse.bookings || []);
       setTestimonials(testimonialsResponse.testimonials || []);
     } catch (error) {
