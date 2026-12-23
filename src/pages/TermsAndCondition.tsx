@@ -355,6 +355,10 @@ export default function TermsAndConditionPage() {
                     <span className="text-primary font-bold min-w-fit">•</span>
                     <span>Any issues, delays, or service failures should be reported directly to the Vendor. Stories by Foot will provide assistance but does not assume liability.</span>
                   </li>
+                  <li className="flex gap-3">
+                    <span className="text-primary font-bold min-w-fit">•</span>
+                    <span>Our Website may contain links to external websites or services operated by third parties. Stories by Foot does not control, verify, or endorse their content or practices, and shall not be liable for any loss or damage arising from your use of such external websites. Privacy practices related to third-party links are governed by our <a href="/privacy-policy" className="text-primary hover:underline font-semibold">Privacy Policy</a>.</span>
+                  </li>
                 </ul>
               </section>
 

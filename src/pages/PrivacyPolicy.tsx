@@ -9,7 +9,7 @@ const sections = [
   "Data Storage and Security",
   "Your Rights and Choices",
   "Data Retention",
-  "Third-Party Links",
+  "External and Third-Party Links",
   "Children's Privacy",
   "International Users",
   "Changes to this Privacy Policy",
@@ -320,16 +320,35 @@ export default function PrivacyPolicyPage() {
               </section>
 
               {/* Section 8 */}
-              <section id="third-party-links" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">8. Third-Party Links</h2>
+              <section id="external-and-third-party-links" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
+                <h2 className="text-3xl font-bold text-slate-900">8. External and Third-Party Links</h2>
                 <p className="text-slate-700 leading-relaxed">
-                  Our Website may contain links to external websites (e.g., hotel partners, tourism boards). Stories by Foot is not responsible for the privacy practices or content of such third-party sites. We encourage you to review their policies before interacting or sharing information.
+                  Our Website may contain links to external websites, platforms, or services operated by third parties (such as hotel partners, airlines, tour operators, payment gateways, and tourism boards). These links are provided solely for your convenience and to help you access relevant travel information.
                 </p>
+                <p className="text-slate-700 leading-relaxed">
+                  While we strive to include only reliable and relevant external links, Stories by Foot does not control, verify, or endorse the content, accuracy, or privacy practices of any third-party websites. Users are advised to exercise caution and review the respective privacy policies and terms of service of any external website before sharing personal information or completing transactions.
+                </p>
+                <p className="text-slate-700 leading-relaxed">
+                  You acknowledge and agree that you access external links at your own risk, and Stories by Foot shall not be held liable for any loss, damage, or issues arising from your use of or reliance on any third-party website, content, or service.
+                </p>
+
+                <div className="pt-4 border-t border-slate-200 space-y-4">
+                  <h3 className="font-bold text-slate-900 text-lg">8.1. Social Media Platforms and Shortened Links</h3>
+                  <p className="text-slate-700 leading-relaxed">
+                    Communication, engagement, and actions taken through external social media platforms on which Stories by Foot participates are governed by the respective terms and conditions and privacy policies of each platform. Users are advised to use social media platforms responsibly and avoid sharing sensitive personal details (such as payment information, identity documents, or passwords) through public comments or direct messages. Stories by Foot will never request sensitive financial information over social media platforms; for booking-related or private inquiries, please contact us directly via our official email or phone channels.
+                  </p>
+                  <p className="text-slate-700 leading-relaxed">
+                    Our Website may include social sharing buttons that allow you to share content directly to your social media accounts. Please note that using these features is at your own discretion, and the respective social media platform may track and record your sharing activity in accordance with its own privacy policy.
+                  </p>
+                  <p className="text-slate-700 leading-relaxed">
+                    Additionally, through our official social media accounts, we may occasionally share shortened web links (URLs). While we take reasonable care to share only genuine and safe links, social media platforms can be vulnerable to spam or misuse. Users are advised to exercise caution before clicking any shortened links, and Stories by Foot shall not be held liable for any loss, damage, or issues resulting from visiting such links.
+                  </p>
+                </div>
               </section>
 
               {/* Section 9 */}
-              <section id="childrens-privacy" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">9. Children's Privacy</h2>
+              <section id="minors-privacy" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
+                <h2 className="text-3xl font-bold text-slate-900">9. Minor's Privacy</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Our Services are primarily intended for individuals who are 18 years of age or older. If you are under 18 years of age, you may use our Services only under the supervision and consent of a parent or legal guardian.
                 </p>
