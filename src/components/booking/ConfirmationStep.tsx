@@ -41,9 +41,11 @@ const ConfirmationStep = ({
   onCouponCodeChange,
   couponValidating = false,
 }: ConfirmationStepProps) => {
-  const { formatPrice } = useCurrency();
-  const packageBasePrice = parsePrice(travelPackage.price) || 0;
-  const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatPrice(amount)}`;
+  const { formatPackagePrice, getEffectivePackagePrice } = useCurrency();
+  const formatScopedPrice = (amount: number) =>
+    formatPackagePrice(travelPackage.slug, amount, undefined, { fromCurrency: "INR", useBaseOverride: false });
+  const packageBasePrice = getEffectivePackagePrice(travelPackage.slug, parsePrice(travelPackage.price) || 0);
+  const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatScopedPrice(amount)}`;
   const travelDateObj = new Date(formData.travelDate);
   const formattedDate = travelDateObj.toLocaleDateString("en-IN", {
     day: "numeric",
@@ -198,7 +200,7 @@ const ConfirmationStep = ({
                     <p className="text-sm font-semibold text-green-900">Coupon Applied</p>
                     <p className="text-lg font-bold text-green-700 mt-1">{appliedCoupon.code}</p>
                     <p className="text-sm text-green-600 mt-1">
-                      Discount: {formatPrice(discountAmount)}
+                      Discount: {formatScopedPrice(discountAmount)}
                     </p>
                   </div>
                   <Button
@@ -247,7 +249,7 @@ const ConfirmationStep = ({
               <div className="flex justify-between items-center pb-3 border-b border-gray-200">
                 <span className="text-gray-700">Base Price (per person)</span>
                 <span className="font-semibold text-gray-900">
-                  {formatPrice(packageBasePrice)}
+                  {formatScopedPrice(packageBasePrice)}
                 </span>
               </div>
 
@@ -258,7 +260,7 @@ const ConfirmationStep = ({
                 <span className="font-semibold text-gray-900">
                   {formData.guests.length > 0
                     ? formatSignedPrice(packageBasePrice * formData.guests.length)
-                    : formatPrice(0)}
+                    : formatScopedPrice(0)}
                 </span>
               </div>
 
@@ -289,7 +291,7 @@ const ConfirmationStep = ({
               <div className="flex justify-between items-center pt-3">
                 <span className="text-lg font-bold text-gray-900">Total Price</span>
                 <span className={`text-3xl font-bold ${appliedCoupon ? "text-green-600" : "text-blue-600"}`}>
-                  {formatPrice(finalPrice)}
+                  {formatScopedPrice(finalPrice)}
                 </span>
               </div>
             </div>

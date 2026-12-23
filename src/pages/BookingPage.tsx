@@ -13,6 +13,7 @@ import {
   Destination
 } from "@/data/destinations";
 import { parsePrice, useCurrency } from "@/context/CurrencyContext";
+import { formatNumberAsCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { validateCouponFromAPI, calculateDiscount, Coupon } from "@/utils/couponUtils";
@@ -56,10 +57,16 @@ type BookingStep = 1 | 2 | 3 | 4;
 const BookingPage = () => {
   const { packageSlug } = useParams<{ packageSlug: string }>();
   const [validationError, setValidationError] = useState<string>("");
-  const { formatPrice, packagePriceOverrides, getEffectiveBikePrice } = useCurrency();
+  const { formatPackagePrice, packagePriceOverrides, getEffectiveBikePrice, currency, rates } = useCurrency();
+  const formatAlreadyMarkedUpPrice = (amount: number) => {
+    const converted = (amount / (rates.INR ?? 1)) * (rates[currency] ?? 1);
+    return formatNumberAsCurrency(converted, currency, 0);
+  };
   const { user } = useAuth();
 
-  const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatPrice(amount)}`;
+  const formatScopedPrice = (amount: number) =>
+    formatPackagePrice(travelPackage?.slug, amount, destination?.name, { fromCurrency: "INR", useBaseOverride: false });
+  const formatSignedPrice = (amount: number, sign: "+" | "-" = "+") => `${sign}${formatScopedPrice(amount)}`;
 
   // Initialize EmailJS
   useEffect(() => {
@@ -305,15 +312,15 @@ const BookingPage = () => {
         coTravelerName: coTravelersList || 'No co-travelers',
         coTravelerAadhaar: coTravelersList || 'No co-travelers',
         coTravelerCount: formData.guests.length,
-        basePrice: formatPrice(basePrice),
+        basePrice: formatScopedPrice(basePrice),
         coTravelerPrice: formData.guests.length > 0
           ? formatSignedPrice(basePrice * formData.guests.length)
-          : formatPrice(0),
-        pricePerTraveler: formatPrice(bikePrice),
-        travelersPrice: `${formatPrice(bikePrice)} × ${totalTravelers}`,
+          : formatScopedPrice(0),
+        pricePerTraveler: formatScopedPrice(bikePrice),
+        travelersPrice: `${formatScopedPrice(bikePrice)} × ${totalTravelers}`,
         couponCode: appliedCoupon ? appliedCoupon.code : 'None',
-        couponDiscount: appliedCoupon ? formatSignedPrice(discountAmount, "-") : formatPrice(0),
-        totalPrice: formatPrice(finalPrice),
+        couponDiscount: appliedCoupon ? formatSignedPrice(discountAmount, "-") : formatScopedPrice(0),
+        totalPrice: formatScopedPrice(finalPrice),
       };
 
       // Persist booking (and atomically redeem coupon + verify price server-side) for logged-in users
@@ -346,12 +353,12 @@ const BookingPage = () => {
             }
           );
 
-          // Use server-verified pricing in the confirmation email when available
+          // Use server-verified pricing in the confirmation email (already includes backend markup)
           if (created.verifiedPricing) {
             bookingData.couponDiscount = created.verifiedPricing.discountAmount > 0
-              ? formatSignedPrice(created.verifiedPricing.discountAmount, "-")
-              : formatPrice(0);
-            bookingData.totalPrice = formatPrice(created.verifiedPricing.finalPrice);
+              ? `-${formatAlreadyMarkedUpPrice(created.verifiedPricing.discountAmount)}`
+              : formatAlreadyMarkedUpPrice(0);
+            bookingData.totalPrice = formatAlreadyMarkedUpPrice(created.verifiedPricing.finalPrice);
           }
         } catch (bookingError) {
           const message = bookingError instanceof Error ? bookingError.message : 'Failed to create booking';
@@ -617,7 +624,7 @@ const BookingPage = () => {
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-gray-700">Price per Traveler</span>
                       <span className="font-semibold text-gray-900">
-                        {formatPrice(bikePrice)}
+                        {formatScopedPrice(bikePrice)}
                       </span>
                     </div>
 
@@ -633,7 +640,7 @@ const BookingPage = () => {
                     <div className="flex justify-between items-center text-sm">
                       <span className="text-gray-700">Travelers</span>
                       <span className="font-semibold text-gray-900">
-                        {formatPrice(bikePrice)} × {totalTravelers}
+                        {formatScopedPrice(bikePrice)} × {totalTravelers}
                       </span>
                     </div>
                   </div>
@@ -645,7 +652,7 @@ const BookingPage = () => {
                   <div>
                     <p className="text-xs text-gray-600 font-bold uppercase tracking-widest mb-2">Total Amount</p>
                     <p className="text-4xl font-bold text-gray-900">
-                      {formatPrice(finalPrice)}
+                      {formatScopedPrice(finalPrice)}
                     </p>
                   </div>
 
