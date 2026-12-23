@@ -132,7 +132,7 @@ export function AdminPricingView() {
     const drafts: Record<string, string> = {};
     for (const pkg of cachedAdminPricingSnapshot?.packages || []) {
       drafts[pkg.slug] =
-        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice >= 0
+        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice > 0
           ? String(pkg.effectiveOldPrice)
           : "";
     }
@@ -182,7 +182,7 @@ export function AdminPricingView() {
     for (const pkg of nextPackages) {
       nextPrices[pkg.slug] = String(pkg.effectiveBasePrice);
       nextOldPrices[pkg.slug] =
-        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice >= 0
+        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice > 0
           ? String(pkg.effectiveOldPrice)
           : "";
       nextMarkups[pkg.slug] = pkg.markupPercent !== null ? String(pkg.markupPercent) : "";
