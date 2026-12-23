@@ -769,7 +769,6 @@ export function AdminPricingView() {
                     <tr className="border-b border-gray-200 bg-gray-50">
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Package</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Destination</th>
-                      <th className="px-6 py-4 text-left font-semibold text-gray-900">Default</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Price (INR)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Cut Price</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Markup (%)</th>
@@ -806,9 +805,6 @@ export function AdminPricingView() {
                             <span className="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700 border border-sky-200">
                               {pkg.destinationName}
                             </span>
-                          </td>
-                          <td className="px-6 py-4 font-medium text-gray-700 tabular-nums whitespace-nowrap">
-                            {formatINR(pkg.defaultBasePrice)}
                           </td>
                           <td className="px-6 py-4">
                             <div className="relative w-32">
