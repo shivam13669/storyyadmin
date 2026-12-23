@@ -290,7 +290,7 @@ export default function PrivacyPolicyPage() {
                   </li>
                 </ul>
                 <p className="text-slate-700 leading-relaxed pt-4 border-t border-slate-200 mt-4">
-                  You can exercise these rights by emailing us at <a href="mailto:storiesbyfoot@gmail.com" className="text-primary hover:underline font-semibold">storiesbyfoot@gmail.com</a>.
+                  You can exercise these rights by emailing us at <a href="mailto:contact@storiesbyfoot.com" className="text-primary hover:underline font-semibold">contact@storiesbyfoot.com</a>.
                 </p>
               </section>
 
