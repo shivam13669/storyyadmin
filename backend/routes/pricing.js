@@ -225,11 +225,11 @@ router.patch('/bulk', requireAdmin, async (req, res) => {
 
         let nextOld = undefined;
         if (item.oldPrice !== undefined) {
-          if (item.oldPrice === null || item.oldPrice === '') {
-            nextOld = null;
+          if (item.oldPrice === null || item.oldPrice === '' || Number(item.oldPrice) === 0) {
+            nextOld = 0; // Explicitly hide cut price even if catalog has a default oldPrice
           } else {
             const parsedOld = Math.round(Number(item.oldPrice));
-            if (!Number.isFinite(parsedOld) || parsedOld <= 0 || parsedOld > 10000000) {
+            if (!Number.isFinite(parsedOld) || parsedOld < 0 || parsedOld > 10000000) {
               return res.status(400).json({ error: `Invalid cut price for package: ${slug}` });
             }
             nextOld = parsedOld;

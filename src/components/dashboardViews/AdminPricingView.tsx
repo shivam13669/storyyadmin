@@ -132,7 +132,7 @@ export function AdminPricingView() {
     const drafts: Record<string, string> = {};
     for (const pkg of cachedAdminPricingSnapshot?.packages || []) {
       drafts[pkg.slug] =
-        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined
+        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice > 0
           ? String(pkg.effectiveOldPrice)
           : "";
     }
@@ -182,7 +182,7 @@ export function AdminPricingView() {
     for (const pkg of nextPackages) {
       nextPrices[pkg.slug] = String(pkg.effectiveBasePrice);
       nextOldPrices[pkg.slug] =
-        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined
+        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice > 0
           ? String(pkg.effectiveOldPrice)
           : "";
       nextMarkups[pkg.slug] = pkg.markupPercent !== null ? String(pkg.markupPercent) : "";
@@ -267,7 +267,7 @@ export function AdminPricingView() {
       ) {
         return;
       }
-      if (e.key === "e" || e.key === "E" || e.key === "+" || e.key === "-") {
+      if (["e", "E", "+", "-"].includes(e.key)) {
         e.preventDefault();
       }
     };
@@ -313,11 +313,12 @@ export function AdminPricingView() {
 
       const oldPriceRaw = oldPriceInputs[pkg.slug] ?? "";
       const oldPriceVal = normalizeNullableNumber(oldPriceRaw);
-      const oldPriceNormalized = oldPriceVal !== null ? Math.round(oldPriceVal) : null;
+      const oldPriceNormalized =
+        oldPriceVal !== null && oldPriceVal > 0 ? Math.round(oldPriceVal) : 0;
       const currentOldPrice =
-        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined
+        pkg.effectiveOldPrice !== null && pkg.effectiveOldPrice !== undefined && pkg.effectiveOldPrice > 0
           ? pkg.effectiveOldPrice
-          : null;
+          : 0;
       const oldPriceChanged = oldPriceNormalized !== currentOldPrice;
 
       const markupVal = normalizeNullableNumber(pkgMarkupInputs[pkg.slug] ?? "");

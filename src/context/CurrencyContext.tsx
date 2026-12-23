@@ -389,9 +389,12 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const getEffectiveOldPrice = useCallback(
     (packageSlug: string | undefined, fallbackOldPrice: number) => {
       if (packageSlug) {
-        const override = oldPriceOverrides[packageSlug.toLowerCase()];
-        if (typeof override === "number" && Number.isFinite(override) && override > 0) {
-          return override;
+        const key = packageSlug.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(oldPriceOverrides, key)) {
+          const override = oldPriceOverrides[key];
+          if (typeof override === "number" && Number.isFinite(override) && override >= 0) {
+            return override; // 0 explicitly hides the cut price
+          }
         }
       }
       return fallbackOldPrice;

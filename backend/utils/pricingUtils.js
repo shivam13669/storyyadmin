@@ -126,7 +126,7 @@ export async function refreshPricingCache(db) {
         if (row.basePrice !== null && row.basePrice !== undefined && Number.isFinite(row.basePrice) && row.basePrice > 0) {
           priceOverrideMap.set(key, Math.round(row.basePrice));
         }
-        if (row.oldPrice !== null && row.oldPrice !== undefined && Number.isFinite(row.oldPrice) && row.oldPrice > 0) {
+        if (row.oldPrice !== null && row.oldPrice !== undefined && Number.isFinite(row.oldPrice) && row.oldPrice >= 0) {
           oldPriceOverrideMap.set(key, Math.round(row.oldPrice));
         }
         if (row.markupPercent !== null && row.markupPercent !== undefined && Number.isFinite(row.markupPercent) && row.markupPercent >= 0 && row.markupPercent <= 500) {
