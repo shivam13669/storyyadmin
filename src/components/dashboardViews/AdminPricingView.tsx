@@ -415,10 +415,10 @@ export function AdminPricingView() {
     }
 
     for (const item of pendingChanges.changedPackages) {
-      if (item.basePrice !== undefined && item.basePrice !== null && item.basePrice <= 0) {
+      if (item.basePrice !== undefined && item.basePrice !== null && item.basePrice < 0) {
         toast({
           title: "Invalid Price",
-          description: "Enter a valid positive amount in INR.",
+          description: "Enter a valid non-negative amount in INR.",
           variant: "destructive",
         });
         return;
@@ -790,7 +790,7 @@ export function AdminPricingView() {
                       const effectiveMarkup = pkgMarkupVal !== null ? pkgMarkupVal : inheritedMarkup;
 
                       const intlPrice =
-                        Number.isFinite(numericPrice) && numericPrice > 0
+                        Number.isFinite(numericPrice) && numericPrice >= 0
                           ? numericPrice * (1 + effectiveMarkup / 100)
                           : pkg.effectiveBasePrice * (1 + effectiveMarkup / 100);
 
@@ -818,7 +818,7 @@ export function AdminPricingView() {
                               <Input
                                 type="number"
                                 data-pricing-input="true"
-                                min={1}
+                                min={0}
                                 value={priceVal}
                                 onChange={(e) =>
                                   setPriceInputs((prev) => ({ ...prev, [pkg.slug]: e.target.value }))

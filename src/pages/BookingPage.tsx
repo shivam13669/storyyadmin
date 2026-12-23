@@ -153,7 +153,7 @@ const BookingPage = () => {
 
   // Calculate price
   const overriddenBasePrice = packagePriceOverrides[travelPackage.slug?.toLowerCase()];
-  const basePrice = typeof overriddenBasePrice === "number" && overriddenBasePrice > 0
+  const basePrice = typeof overriddenBasePrice === "number" && overriddenBasePrice >= 0
     ? overriddenBasePrice
     : parsePrice(travelPackage.price) || 0;
   const selectedBike = travelPackage.bikes?.find(b => b.id === formData.selectedBikeId);

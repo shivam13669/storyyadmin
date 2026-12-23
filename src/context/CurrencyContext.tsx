@@ -377,7 +377,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     (packageSlug: string | undefined, fallbackPrice: number) => {
       if (packageSlug) {
         const override = packagePriceOverrides[packageSlug.toLowerCase()];
-        if (typeof override === "number" && Number.isFinite(override) && override > 0) {
+        if (typeof override === "number" && Number.isFinite(override) && override >= 0) {
           return override;
         }
       }

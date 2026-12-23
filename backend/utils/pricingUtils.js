@@ -123,7 +123,7 @@ export async function refreshPricingCache(db) {
       for (const row of overrides) {
         if (!row.slug) continue;
         const key = String(row.slug).toLowerCase();
-        if (row.basePrice !== null && row.basePrice !== undefined && Number.isFinite(row.basePrice) && row.basePrice > 0) {
+        if (row.basePrice !== null && row.basePrice !== undefined && Number.isFinite(row.basePrice) && row.basePrice >= 0) {
           priceOverrideMap.set(key, Math.round(row.basePrice));
         }
         if (row.oldPrice !== null && row.oldPrice !== undefined && Number.isFinite(row.oldPrice) && row.oldPrice >= 0) {

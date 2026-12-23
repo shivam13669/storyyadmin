@@ -94,8 +94,8 @@ router.patch('/package/:slug', requireAdmin, async (req, res) => {
     }
 
     const parsedPrice = Math.round(Number(basePrice));
-    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 10000000) {
-      return res.status(400).json({ error: 'Please enter a valid positive price.' });
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0 || parsedPrice > 10000000) {
+      return res.status(400).json({ error: 'Please enter a valid non-negative price.' });
     }
 
     const db = getDB();
@@ -216,7 +216,7 @@ router.patch('/bulk', requireAdmin, async (req, res) => {
             nextBase = null;
           } else {
             const parsedPrice = Math.round(Number(item.basePrice));
-            if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 10000000) {
+            if (!Number.isFinite(parsedPrice) || parsedPrice < 0 || parsedPrice > 10000000) {
               return res.status(400).json({ error: `Invalid price for package: ${slug}` });
             }
             nextBase = parsedPrice;
