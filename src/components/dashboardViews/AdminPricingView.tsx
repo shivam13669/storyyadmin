@@ -257,8 +257,27 @@ export function AdminPricingView() {
       window.scrollBy({ top: e.deltaY, left: e.deltaX });
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLInputElement | null;
+      if (
+        !target ||
+        target.tagName !== "INPUT" ||
+        target.type !== "number" ||
+        !target.dataset.pricingInput
+      ) {
+        return;
+      }
+      if (e.key === "e" || e.key === "E" || e.key === "+" || e.key === "-") {
+        e.preventDefault();
+      }
+    };
+
     window.addEventListener("wheel", handleWheel, { passive: false, capture: true });
-    return () => window.removeEventListener("wheel", handleWheel, { capture: true });
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => {
+      window.removeEventListener("wheel", handleWheel, { capture: true });
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
+    };
   }, []);
 
   const pendingChanges = useMemo(() => {
