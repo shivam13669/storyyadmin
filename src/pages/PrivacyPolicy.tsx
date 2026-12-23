@@ -352,7 +352,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Our Services are primarily intended for individuals who are 18 years of age or older. If you are under 18 years of age, you may use our Services only under the supervision and consent of a parent or legal guardian.
                 </p>
-                <p className="text-slate-700 leading-relaxed pt-3 border-t border-slate-200">
+                <p className="text-slate-700 leading-relaxed">
                   We do not knowingly collect or store personal information from minors. If we become aware personal information data from a minor has been collected without appropriate consent, we will delete such information promptly and take reasonable steps to ensure compliance with our prevailing privacy standards.
                 </p>
               </section>
