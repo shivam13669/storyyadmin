@@ -118,10 +118,10 @@ export async function sendOTPEmail(email, otp) {
             <td align="center" style="padding:20px 40px 0 40px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                 <tr>
-                  <td valign="middle" style="padding-right:8px;font-size:0;line-height:0;">
-                    <img src="${ICON_CLOCK}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">
+                  <td valign="middle" style="padding-right:8px;vertical-align:middle;font-size:0;line-height:0;padding-top:2px;">
+                    <img src="${ICON_CLOCK}" width="18" height="18" alt="" style="display:block;border:0;width:18px;height:18px;">
                   </td>
-                  <td valign="middle" class="exp" style="font-family:${FONT};font-size:16px;line-height:24px;color:#0b1b2b;">
+                  <td valign="middle" class="exp" style="vertical-align:middle;font-family:${FONT};font-size:16px;line-height:20px;color:#0b1b2b;">
                     This code expires in <span style="color:#f26b1d;font-weight:700;white-space:nowrap;">5 minutes.</span>
                   </td>
                 </tr>
