@@ -123,7 +123,7 @@ const DestinationsPage = () => {
   const [activeSlug, setActiveSlug] = useState(initialSlug);
   useLayoutEffect(() => {
     setActiveSlug(initialSlug);
-    setSelectedCountries(initialSlug !== "all" ? [initialSlug] : []);
+    setSelectedDestination(initialSlug !== "all" ? [initialSlug] : []);
   }, [initialSlug]);
 
   // Filter & UI state
@@ -133,7 +133,7 @@ const DestinationsPage = () => {
   const [maxPriceSlider, setMaxPriceSlider] = useState<number>(300000);
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [selectedDurations, setSelectedDurations] = useState<string[]>([]);
-  const [selectedCountries, setSelectedCountries] = useState<string[]>(
+  const [selectedDestination, setSelectedDestination] = useState<string[]>(
     initialSlug !== "all" ? [initialSlug] : []
   );
   const [sortBy, setSortBy] = useState<string>("relevance");
@@ -166,7 +166,7 @@ const DestinationsPage = () => {
     price: true,
     month: true,
     duration: false,
-    country: false,
+    destination: false,
   });
 
   const toggleGroup = (key: keyof typeof openGroups) => {
@@ -196,14 +196,14 @@ const DestinationsPage = () => {
     );
   };
 
-  const toggleCountry = (slug: string) => {
-    setSelectedCountries((prev) =>
+  const toggleDestination = (slug: string) => {
+    setSelectedDestination((prev) =>
       prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug]
     );
   };
 
   const basePackages =
-    selectedCountries.length > 0 || isShowingAll
+    selectedDestination.length > 0 || isShowingAll
       ? allPackages
       : activeDestination.packages.map((pkg) => ({
           ...pkg,
@@ -214,7 +214,7 @@ const DestinationsPage = () => {
 
   const filteredPackages = useMemo(() => {
     return basePackages.filter((pkg) => {
-      if (selectedCountries.length > 0 && !selectedCountries.includes(pkg.destinationSlug)) {
+      if (selectedDestination.length > 0 && !selectedDestination.includes(pkg.destinationSlug)) {
         return false;
       }
 
@@ -258,7 +258,7 @@ const DestinationsPage = () => {
     });
   }, [
     basePackages,
-    selectedCountries,
+    selectedDestination,
     regionType,
     pricePreset,
     minPriceSlider,
@@ -286,7 +286,7 @@ const DestinationsPage = () => {
     setMaxPriceSlider(300000);
     setSelectedMonth("all");
     setSelectedDurations([]);
-    setSelectedCountries([]);
+    setSelectedDestination([]);
     if (!isShowingAll) {
       navigate("/destinations");
     }
@@ -535,31 +535,31 @@ const DestinationsPage = () => {
         )}
       </div>
 
-      {/* 5. Country (Collapsed by default) */}
+      {/* 5. Destination (Collapsed by default) */}
       <div>
         <button
           type="button"
-          onClick={() => toggleGroup("country")}
+          onClick={() => toggleGroup("destination")}
           className="flex w-full items-center justify-between px-5 py-4 text-[15px] font-semibold leading-[22.5px] text-gray-900"
         >
-          <span>Country</span>
-          {openGroups.country ? (
+          <span>Destination</span>
+          {openGroups.destination ? (
             <ChevronUp className="h-4 w-4 text-gray-500" />
           ) : (
             <ChevronDown className="h-4 w-4 text-gray-500" />
           )}
         </button>
-        {openGroups.country && (
+        {openGroups.destination && (
           <div className="px-5 pb-5">
             {destinations.map((dest) => {
-              const checked = selectedCountries.includes(dest.slug);
+              const checked = selectedDestination.includes(dest.slug);
               return (
                 <button
                   key={dest.slug}
                   type="button"
                   role="checkbox"
                   aria-checked={checked}
-                  onClick={() => toggleCountry(dest.slug)}
+                  onClick={() => toggleDestination(dest.slug)}
                   className="flex w-full cursor-pointer items-center gap-3 py-1.5 text-left text-sm leading-5 text-gray-700 hover:text-gray-900"
                 >
                   <span
@@ -704,7 +704,7 @@ const DestinationsPage = () => {
                 maxPriceSlider < 300000 ||
                 selectedMonth !== "all" ||
                 selectedDurations.length > 0 ||
-                selectedCountries.length > 0 ||
+                selectedDestination.length > 0 ||
                 !isShowingAll) && (
                 <button
                   type="button"
