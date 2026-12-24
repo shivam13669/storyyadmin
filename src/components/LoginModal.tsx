@@ -323,6 +323,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setOtpCode("");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send OTP';
+      if ((error as any)?.code === 'RESEND_COOLDOWN') {
+        setResendCooldownSeconds(Math.max(1, Number((error as any).remainingSeconds) || 1));
+      }
       if (/disposable|temporary|email domain|valid email/i.test(errorMessage)) {
         setSignupEmailError(errorMessage);
       }
@@ -416,6 +419,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setResendCooldownSeconds(30);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to resend OTP';
+      if ((error as any)?.code === 'RESEND_COOLDOWN') {
+        setResendCooldownSeconds(Math.max(1, Number((error as any).remainingSeconds) || 1));
+      }
       toast.error(errorMessage);
     } finally {
       setIsSendingOTP(false);
@@ -511,6 +517,9 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
       setConfirmResetPassword("");
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send OTP';
+      if ((error as any)?.code === 'RESEND_COOLDOWN') {
+        setResendCooldownSeconds(Math.max(1, Number((error as any).remainingSeconds) || 1));
+      }
       toast.error(errorMessage);
     } finally {
       setIsSendingOTP(false);

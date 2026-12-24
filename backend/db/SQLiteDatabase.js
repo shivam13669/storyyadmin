@@ -856,7 +856,7 @@ export class SQLiteDatabase extends IDatabase {
     try {
       const emailLower = email.toLowerCase();
       const result = this.db.exec(
-        `SELECT id, email, otp, expiresAt, purpose FROM otp_verifications WHERE email = ?`,
+        `SELECT id, email, otp, expiresAt, createdAt, purpose FROM otp_verifications WHERE email = ?`,
         [emailLower]
       );
 
@@ -870,7 +870,8 @@ export class SQLiteDatabase extends IDatabase {
         email: row[1],
         otp: row[2],
         expiresAt: row[3],
-        purpose: row[4] || 'signup'
+        createdAt: row[4],
+        purpose: row[5] || 'signup'
       };
     } catch (error) {
       throw new Error(`Failed to get OTP: ${error.message}`);

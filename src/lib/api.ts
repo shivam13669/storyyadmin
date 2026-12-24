@@ -240,7 +240,10 @@ export async function sendOTP(
     }
 
     if (!response.ok) {
-      throw new Error(result.error || 'Failed to send OTP');
+      const error = new Error(result.error || 'Failed to send OTP') as Error & { code?: string; remainingSeconds?: number };
+      error.code = result.code;
+      error.remainingSeconds = result.remainingSeconds;
+      throw error;
     }
 
     return result;
