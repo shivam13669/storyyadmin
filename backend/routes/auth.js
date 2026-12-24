@@ -8,6 +8,7 @@ import {
   hashOTP,
   verifyOTP,
   checkOTPSendLimit,
+  checkResendCooldown,
   checkWrongAttemptLimit,
   checkEmailBlock,
   createSignupVerificationToken,
@@ -747,12 +748,12 @@ router.post('/send-otp', async (req, res) => {
 
     // Check resend cooldown (30 seconds)
     if (lastOTP) {
-      const cooldownRemaining = Math.max(0, Number(lastOTP.cooldownRemaining) || 0);
-      if (cooldownRemaining > 0) {
+      const cooldownCheck = checkResendCooldown(lastOTP, 30);
+      if (!cooldownCheck.allowed) {
         return res.status(429).json({
-          error: `Please wait ${cooldownRemaining} second${cooldownRemaining !== 1 ? 's' : ''} before requesting another OTP.`,
+          error: `Please wait ${cooldownCheck.remaining} second${cooldownCheck.remaining !== 1 ? 's' : ''} before requesting another OTP.`,
           code: 'RESEND_COOLDOWN',
-          remainingSeconds: cooldownRemaining
+          remainingSeconds: cooldownCheck.remaining
         });
       }
     }
