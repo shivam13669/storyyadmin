@@ -118,7 +118,7 @@ export async function sendOTPEmail(email, otp) {
             <td align="center" style="padding:20px 40px 0 40px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                 <tr>
-                  <td valign="middle" style="padding-right:8px;padding-top:2px;vertical-align:middle;font-size:0;line-height:0;">
+                  <td valign="middle" style="padding-right:8px;padding-top:2.5px;vertical-align:middle;font-size:0;line-height:0;">
                     <img src="${ICON_CLOCK}" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:22px;">
                   </td>
                   <td valign="middle" class="exp" style="vertical-align:middle;font-family:${FONT};font-size:16px;line-height:22px;color:#0b1b2b;">
