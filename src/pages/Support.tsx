@@ -279,7 +279,7 @@ const SupportPage = () => {
               We&apos;re here for you
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-[14px] font-medium leading-[20px] text-[#68686A]">
-              Didn&apos;t find the answer you needed? No worries — our travel experts are ready to assist.
+              Didn&apos;t find the answer you needed? No worries, our travel experts are ready to assist.
             </p>
             <div className="mt-5 flex flex-col items-center justify-center gap-[12px] sm:flex-row">
               <Link
