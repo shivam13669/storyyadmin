@@ -114,7 +114,6 @@ export async function sendOTPEmail(email, otp) {
           </tr>
 
           <!-- Expiry -->
-          <!-- Expiry -->
           <tr>
             <td align="center" style="padding:20px 40px 0 40px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
