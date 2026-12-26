@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -17,8 +17,6 @@ import {
   Sparkles,
   Ticket,
   Truck,
-  MapPin,
-  Search,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
@@ -29,10 +27,13 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "#1 Travel Experiences Platform in India",
-  titleFirstLine: "Discover",
-  titleSecondLine: "Handpicked Trips",
-  subtitle: "Discover handpicked travel experiences across 500+ destinations. Find the best activities, sightseeing, and tourist attractions.",
+  eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
+  titlePrefix: "Roads that lead to",
+  titleSecondLinePrefix: "the",
+  titleItalic: "high mountains.",
+  subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
+  ctaLabel: "Explore Expeditions",
+  ctaTo: "/destinations",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -229,8 +230,6 @@ const ALL_HOT_TOURS = (() => {
 
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
-  const navigate = useNavigate();
-  const [heroSearch, setHeroSearch] = useState("");
   const { formatPrice, formatPackagePrice } = useCurrency();
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
@@ -284,6 +283,10 @@ const Index = () => {
     }
   };
 
+  const currentSlide = HOME_HERO_CONTENT;
+  const titleWords = currentSlide.titleItalic.split(" ");
+  const titleLastWord = titleWords.pop();
+  const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
 
   return (
     <div className="w-full flex flex-col bg-white text-[#181A1F] font-sans">
@@ -317,58 +320,67 @@ const Index = () => {
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
-          <div className="max-w-5xl flex translate-y-4 sm:translate-y-5 flex-col text-left items-start">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
+          <div className="max-w-6xl flex flex-col text-left items-start">
             {/* Eyebrow */}
-            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
-              {HOME_HERO_CONTENT.eyebrow}
-            </p>
+            <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
+              <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
+              <span>{currentSlide.eyebrow}</span>
+            </div>
 
-            {/* Both headline lines intentionally share the exact same font, size, and weight. */}
-            <h1 className="font-sans text-[32px] sm:text-[48px] lg:text-[60px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
-              {HOME_HERO_CONTENT.titleFirstLine}
+            {/* Main Serif Headline (2-line editorial balance across all slides) */}
+            <h1 className="font-fraunces text-[40px] sm:text-[64px] lg:text-[94.3328px] font-normal leading-[0.96] tracking-[-0.035em] text-[#fff6ec] drop-shadow-sm">
+              {currentSlide.titlePrefix}
               <br />
-              {HOME_HERO_CONTENT.titleSecondLine}
+              {titleSecondLineLead ? `${titleSecondLineLead} ` : ""}
+              <span className="italic font-normal text-[#F29938]">{titleLastWord}</span>
             </h1>
 
-            <p className="mt-3 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base lg:text-lg font-normal leading-relaxed text-white/90">
-              {HOME_HERO_CONTENT.subtitle}
-            </p>
+            {/* Optional Subtitle */}
+            {"subtitle" in currentSlide && currentSlide.subtitle && (
+              <p className="mt-3 sm:mt-5 font-serif text-sm sm:text-lg md:text-[21px] text-white/95 font-normal tracking-wide max-w-xl">
+                {currentSlide.subtitle}
+              </p>
+            )}
 
-            {/* Glass search pill matching the Go4Explore hero reference */}
-            <form
-              role="search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const query = heroSearch.trim();
-                navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
-              }}
-              className="mt-5 sm:mt-6 flex h-[48px] sm:h-[58px] w-full max-w-[730px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+            {/* Glassy Pill CTA */}
+            <Link
+              to={currentSlide.ctaTo}
+              className="mt-5 sm:mt-8 inline-flex items-center gap-2.5 rounded-full border border-white/75 bg-black/25 px-6 py-2.5 sm:px-8 sm:py-3 font-serif text-sm sm:text-[15px] font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white hover:text-slate-950"
             >
-              <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
-              <input
-                type="search"
-                value={heroSearch}
-                onChange={(event) => setHeroSearch(event.target.value)}
-                placeholder="Search the experiences, destinations...."
-                aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-[13px] sm:text-[15px] font-semibold text-white placeholder:text-white/85 outline-none"
-              />
-              <button
-                type="submit"
-                aria-label="Search"
-                className="flex h-9 w-9 sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
-              >
-                <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2} />
-              </button>
-            </form>
+              {currentSlide.ctaLabel}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
 
       </section>
 
-      {/* Preserve the previous section start position after moving search into the hero. */}
-      <div aria-hidden="true" className="h-0 sm:h-[21px]" />
+      {/* Hero Search Bar - straddles the hero's bottom edge */}
+      <div className="relative z-20 -mt-40 sm:-mt-14 mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-14">
+        <Link
+          to="/destinations"
+          className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl sm:rounded-full bg-white text-slate-900 shadow-2xl sm:p-1.5"
+        >
+          <div className="flex-1 border-t first:border-t-0 sm:border-t-0 sm:border-l first:sm:border-l-0 border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Where to?</p>
+            <p className="mt-0.5 text-sm font-medium">All destinations</p>
+          </div>
+          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">When?</p>
+            <p className="mt-0.5 text-sm font-medium">Any time of year</p>
+          </div>
+          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Who with?</p>
+            <p className="mt-0.5 text-sm font-medium">Solo, couple or group</p>
+          </div>
+          <span className="flex items-center justify-center gap-2 bg-[#F29938] px-8 py-4 sm:py-3.5 text-sm font-medium text-white transition-colors group-hover:bg-[#e0852a] sm:rounded-full">
+            Search trips
+            <ArrowRight className="h-4 w-4" />
+          </span>
+        </Link>
+      </div>
+
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
