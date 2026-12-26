@@ -12,6 +12,11 @@ export class IDatabase {
     throw new Error('Method not implemented');
   }
 
+  /** Verify that the database is reachable. */
+  async checkHealth() {
+    throw new Error('Method not implemented');
+  }
+
   // ============ Users Operations ============
   /**
    * Create a new user
