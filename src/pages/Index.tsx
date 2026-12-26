@@ -29,10 +29,10 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "#1 Travel Experiences Platform in India",
-  titleFirstLine: "Discover",
-  titleSecondLine: "Handpicked Trips",
-  subtitle: "Discover handpicked travel experiences across 500+ destinations. Find the best activities, sightseeing, and tourist attractions.",
+  eyebrow: "HIMALAYAN JOURNEYS, MADE PERSONAL",
+  titleFirstLine: "Make the mountains",
+  titleSecondLine: "part of your story.",
+  subtitle: "Ride beyond the familiar on thoughtfully planned journeys through high passes, quiet valleys, and the heart of the Himalayas.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -320,22 +320,24 @@ const Index = () => {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
           <div className="max-w-5xl flex translate-y-4 sm:translate-y-5 flex-col text-left items-start">
             {/* Eyebrow */}
-            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
-              {HOME_HERO_CONTENT.eyebrow}
-            </p>
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-px w-8 bg-[#F29938]" />
+              <p className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.24em] text-[#F6B45B]">
+                {HOME_HERO_CONTENT.eyebrow}
+              </p>
+            </div>
 
-            {/* Both headline lines intentionally share the exact same font, size, and weight. */}
-            <h1 className="font-sans text-[32px] sm:text-[48px] lg:text-[60px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
+            <h1 className="max-w-4xl font-fraunces text-[38px] sm:text-[54px] lg:text-[68px] font-medium leading-[1.02] tracking-[-0.035em] text-[#fffaf2] drop-shadow-sm">
               {HOME_HERO_CONTENT.titleFirstLine}
               <br />
-              {HOME_HERO_CONTENT.titleSecondLine}
+              <span className="italic text-[#F29938]">{HOME_HERO_CONTENT.titleSecondLine}</span>
             </h1>
 
-            <p className="mt-3 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base lg:text-lg font-normal leading-relaxed text-white/90">
+            <p className="mt-4 sm:mt-5 max-w-xl font-sans text-sm sm:text-base lg:text-[17px] font-normal leading-[1.7] text-white/85">
               {HOME_HERO_CONTENT.subtitle}
             </p>
 
-            {/* Glass search pill matching the Go4Explore hero reference */}
+            {/* Original route finder designed for Stories by Foot */}
             <form
               role="search"
               onSubmit={(event) => {
@@ -343,23 +345,25 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-5 sm:mt-6 flex h-[48px] sm:h-[58px] w-full max-w-[730px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+              className="mt-6 sm:mt-7 flex w-full max-w-[650px] items-center gap-2 rounded-xl border border-white/20 bg-[#101820]/75 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:rounded-2xl sm:p-2"
             >
-              <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
-              <input
-                type="search"
-                value={heroSearch}
-                onChange={(event) => setHeroSearch(event.target.value)}
-                placeholder="Search the experiences, destinations...."
-                aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-[13px] sm:text-[15px] font-semibold text-white placeholder:text-white/85 outline-none"
-              />
+              <div className="flex min-w-0 flex-1 items-center gap-3 px-2.5 sm:px-4">
+                <MapPin className="h-5 w-5 shrink-0 text-[#F29938]" strokeWidth={1.8} />
+                <input
+                  type="search"
+                  value={heroSearch}
+                  onChange={(event) => setHeroSearch(event.target.value)}
+                  placeholder="Try Ladakh, Spiti or Zanskar"
+                  aria-label="Search Himalayan journeys"
+                  className="min-w-0 w-full bg-transparent py-2.5 text-sm sm:py-3 sm:text-[15px] font-medium text-white placeholder:text-white/55 outline-none"
+                />
+              </div>
               <button
                 type="submit"
-                aria-label="Search"
-                className="flex h-9 w-9 sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#F29938] px-3.5 text-xs sm:h-12 sm:rounded-xl sm:px-5 sm:text-sm font-semibold text-[#171717] transition-colors hover:bg-[#ffad52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2} />
+                Explore routes
+                <ArrowRight className="h-4 w-4" />
               </button>
             </form>
           </div>
