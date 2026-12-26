@@ -317,7 +317,7 @@ const Index = () => {
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-5 sm:px-8 lg:px-5 pt-12 pb-32 sm:pt-12 sm:pb-32">
           <div className="max-w-5xl flex flex-col text-left items-start">
             {/* Eyebrow */}
             <p className="mb-3 sm:mb-4 font-[cursive] italic text-[21px] sm:text-[27px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
@@ -343,7 +343,7 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-7 sm:mt-8 flex h-[64px] sm:h-[76px] w-full max-w-[850px] items-center gap-3 sm:gap-4 rounded-full border border-white/60 bg-white/25 px-4 sm:px-6 shadow-lg backdrop-blur-md"
+              className="mt-6 sm:mt-7 flex h-[62px] sm:h-[76px] w-full max-w-[850px] items-center gap-3 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-4 sm:px-6 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
             >
               <MapPin className="h-6 w-6 shrink-0 text-white/90" strokeWidth={2} />
               <input
@@ -367,6 +367,8 @@ const Index = () => {
 
       </section>
 
+      {/* Preserve the previous section start position after moving search into the hero. */}
+      <div aria-hidden="true" className="h-[75px] sm:h-[21px]" />
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
