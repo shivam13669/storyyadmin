@@ -99,7 +99,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/pricing', pricingRoutes);
 
 // Health check: verify both the API process and its database connection.
-// Support GET (JSON response) and HEAD (status only) for uptime monitors.
+// Express automatically handles HEAD requests through this GET route.
 const healthCheckHandler = async (req, res) => {
   try {
     await getDB().checkHealth();
