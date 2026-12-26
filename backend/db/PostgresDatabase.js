@@ -52,6 +52,10 @@ export class PostgresDatabase extends IDatabase {
     return this.pool.query(text, params);
   }
 
+  async checkHealth() {
+    await this._query('SELECT 1');
+  }
+
   async _withClient(callback) {
     const client = await this.pool.connect();
     try {
