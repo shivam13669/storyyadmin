@@ -292,7 +292,6 @@ const ALL_HOT_TOURS = (() => {
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
   const { formatPrice, formatPackagePrice } = useCurrency();
-  const [activeSlide, setActiveSlide] = useState(0);
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<"all" | "under25" | "25to50" | "above50">("all");
@@ -345,25 +344,10 @@ const Index = () => {
     }
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const currentSlide = HERO_SLIDES[activeSlide];
+  const currentSlide = HERO_SLIDES[0];
   const titleWords = currentSlide.titleItalic.split(" ");
   const titleLastWord = titleWords.pop();
   const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
-
-  const handlePrev = () => {
-    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const handleNext = () => {
-    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
 
   return (
     <div className="w-full flex flex-col bg-white text-[#181A1F] font-sans">
@@ -379,30 +363,18 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section
-        className="relative h-screen w-full overflow-hidden bg-slate-900"
-        style={
-          activeSlide === 0
-            ? {
-                backgroundImage: `url('${HERO_BLUR_PLACEHOLDER}')`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <img
-          src={currentSlide.image}
-          alt={
-            currentSlide.titlePrefix
-              ? `${currentSlide.titlePrefix} ${currentSlide.titleItalic}`
-              : "Stories by Foot Travel Packages"
-          }
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
+      <section className="relative h-screen w-full overflow-hidden bg-slate-900">
+        <video
           className="absolute inset-0 h-full w-full object-cover"
-        />
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/hero.webp"
+        >
+          <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
+        </video>
 
         {/* Editorial Scrim Overlay - uniform dim level matching hero.png */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/70 sm:via-black/40 sm:to-black/20" />
@@ -443,21 +415,6 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Right-Side Vertical Slide Pagination Dots (matching original hero) */}
-        <div className="absolute right-3.5 sm:right-8 lg:right-10 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2.5 sm:gap-3">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.image}
-              type="button"
-              onClick={() => setActiveSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2.5 w-2.5 sm:h-3 sm:w-3 transition-colors duration-200 ${idx === activeSlide
-                ? "bg-[#01b3a7]"
-                : "bg-[#b5b5b5]/80 hover:bg-white"
-                }`}
-            />
-          ))}
-        </div>
       </section>
 
       {/* Hero Search Bar - straddles the hero's bottom edge */}
