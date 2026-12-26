@@ -99,7 +99,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/pricing', pricingRoutes);
 
 // Health check: verify both the API process and its database connection.
-app.get('/api/health', async (req, res) => {
+// Support GET (JSON response) and HEAD (status only) for uptime monitors.
+const healthCheckHandler = async (req, res) => {
   try {
     await getDB().checkHealth();
     return res.status(200).json({ status: 'ok', message: 'Server and database are running' });
@@ -107,7 +108,10 @@ app.get('/api/health', async (req, res) => {
     console.error('Health check failed:', error.message);
     return res.status(503).json({ status: 'error', message: 'Database unavailable' });
   }
-});
+};
+
+app.get('/api/health', healthCheckHandler);
+app.head('/api/health', healthCheckHandler);
 
 // Region detection endpoint (query override disabled in production to prevent markup bypass)
 app.get('/api/region', (req, res) => {
