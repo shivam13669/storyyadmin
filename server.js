@@ -111,7 +111,6 @@ const healthCheckHandler = async (req, res) => {
 };
 
 app.get('/api/health', healthCheckHandler);
-app.head('/api/health', healthCheckHandler);
 
 // Region detection endpoint (query override disabled in production to prevent markup bypass)
 app.get('/api/region', (req, res) => {
