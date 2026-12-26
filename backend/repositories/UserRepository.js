@@ -52,18 +52,6 @@ export class UserRepository {
   }
 
   /**
-   * Fetch only the fields required by password login.
-   */
-  static async getByEmailForLogin(email) {
-    const db = getDB();
-    if (typeof db.getUserForLogin === 'function') {
-      return db.getUserForLogin(email);
-    }
-    // Keep compatibility with the SQLite development adapter.
-    return db.getUserByEmail(email);
-  }
-
-  /**
    * Get user by email (with password for authentication)
    */
   static async getByEmail(email) {
