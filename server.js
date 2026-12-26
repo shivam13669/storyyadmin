@@ -99,7 +99,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/pricing', pricingRoutes);
 
 // Health check
-app.get('/api/infrastructure-health', async (req, res) => {
+app.get('/api/health', async (req, res) => {
   try {
     await getDB().checkHealth();
     res.json({ status: 'ok', message: 'Server is running' });
