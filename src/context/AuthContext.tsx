@@ -175,6 +175,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initialize();
   }, []);
 
+  const hydrateProfileInMemory = (userId: number) => {
+    void getUser(userId)
+      .then(({ user: dbUser }) => {
+        if (dbUser) {
+          const fullUser = mapApiUser(dbUser);
+          setUser((prev) => (prev && prev.id === fullUser.id ? fullUser : prev));
+          saveAuthUserToStorage(fullUser);
+        }
+      })
+      .catch(() => {
+        // Non-blocking background profile fetch; Dashboard can also call refreshUser
+      });
+  };
+
   const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
     try {
       const { user: apiUser } = await apiLogin({ email: email.toLowerCase(), password });
@@ -184,6 +198,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(authUser);
       // Persist only non-sensitive profile fields in localStorage
       saveAuthUserToStorage(authUser);
+      // Fetch full profile (including documents) into memory only
+      hydrateProfileInMemory(authUser.id);
 
       return { success: true };
     } catch (error: any) {
@@ -199,6 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(authUser);
       saveAuthUserToStorage(authUser);
+      hydrateProfileInMemory(authUser.id);
 
       return { success: true };
     } catch (error: any) {
