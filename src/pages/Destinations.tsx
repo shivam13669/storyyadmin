@@ -273,6 +273,7 @@ const DestinationsPage = () => {
     maxPriceSlider,
     selectedMonth,
     selectedDurations,
+    querySearch,
   ]);
 
   const displayPackages = useMemo(() => {
