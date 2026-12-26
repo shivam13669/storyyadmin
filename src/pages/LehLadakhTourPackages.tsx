@@ -857,7 +857,7 @@ const LehLadakhTourPackagesPage = () => {
           <div className="lh-ticker inline-flex w-max text-black">
             {Array.from({ length: 24 }).map((_, i) => (
               <span key={i} className="cursor-pointer px-6 text-black">
-                Early Bird Ladakh 2026 Discounts Live!
+                Early Bird Ladakh 2027 Discounts Live!
               </span>
             ))}
           </div>
