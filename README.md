@@ -61,7 +61,7 @@ Stories by Foot is a tour and travel company offering guided domestic and intern
 ### Backend & Services
 - **Runtime & Server**: Node.js + Express (`server.js`, `api/index.ts`, `api/region.ts`)
 - **Database**: `sql.js` (SQLite for local development) / PostgreSQL (`pg`) for production
-- **Auth & Security**: `bcryptjs`, Google OAuth (`@react-oauth/google`)
+- **Auth & Security**: native `bcrypt`, Google OAuth (`@react-oauth/google`)
 - **Email**: EmailJS, Nodemailer, Resend
 
 ---
