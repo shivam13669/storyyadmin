@@ -18,7 +18,6 @@ import {
   Ticket,
   Truck,
   MapPin,
-  Search,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
