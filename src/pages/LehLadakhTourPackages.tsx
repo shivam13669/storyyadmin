@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 
 const HERO_VIDEO =
-  "https://upload.wikimedia.org/wikipedia/commons/0/07/Crossing_Tanglang-la_Pass%2C_Leh%2C_Ladakh.webm";
+  "https://www.storiesbyfoot.com/video/ladakh.mp4";
 
 const PRIMARY = "#5bc1d5";
 
