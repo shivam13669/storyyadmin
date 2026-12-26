@@ -646,42 +646,6 @@ export class PostgresDatabase extends IDatabase {
 
   // Login only needs authentication and non-sensitive session fields.
   // Avoid transferring document/identity columns (which may contain large JSON) on every login.
-  async getUserForLogin(email) {
-    try {
-      const result = await this._query(
-        `SELECT id, full_name, email, password, role, mobile_number, country_code, testimonial_allowed, is_suspended, signup_date, phone_last_changed_at, gender, date_of_birth, age, nationality, marital_status, anniversary, state, district FROM users WHERE LOWER(email) = $1`,
-        [email.toLowerCase()]
-      );
-
-      if (result.rows.length === 0) return null;
-
-      const row = result.rows[0];
-      return {
-        id: row.id,
-        fullName: row.full_name,
-        email: row.email,
-        password: row.password,
-        role: row.role,
-        mobileNumber: row.mobile_number,
-        countryCode: row.country_code,
-        testimonialAllowed: row.testimonial_allowed,
-        isSuspended: row.is_suspended,
-        signupDate: row.signup_date,
-        phoneLastChangedAt: row.phone_last_changed_at,
-        gender: row.gender,
-        dateOfBirth: row.date_of_birth,
-        age: row.age,
-        nationality: row.nationality,
-        maritalStatus: row.marital_status,
-        anniversary: row.anniversary,
-        state: row.state,
-        district: row.district,
-      };
-    } catch (error) {
-      throw new Error(`Failed to get user for login: ${error.message}`);
-    }
-  }
-
   async getUserByEmail(email) {
     try {
       const result = await this._query(
