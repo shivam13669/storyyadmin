@@ -1,4 +1,4 @@
-import { comparePasswordInWorker } from '../services/bcryptWorkerPool.js';
+import bcrypt from 'bcrypt';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
@@ -91,7 +91,7 @@ export class UserRepository {
    * Verify password for user
    */
   static async verifyPassword(hashedPassword, plainPassword) {
-    return comparePasswordInWorker(plainPassword, hashedPassword);
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 
   /**
