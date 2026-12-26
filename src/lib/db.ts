@@ -18,7 +18,7 @@
  * the production backend database. It is not used in the admin dashboard.
  */
 
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 
 type Database = any;
 
