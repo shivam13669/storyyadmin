@@ -116,6 +116,7 @@ const DestinationsPage = () => {
   const pathDest = params.slug || params.dest;
   const searchParams = new URLSearchParams(location.search);
   const queryDest = searchParams.get("dest");
+  const querySearch = searchParams.get("search")?.trim().toLowerCase() || "";
   const destParam = pathDest || queryDest;
   const initialSlug =
     destParam && destinations.some((d) => d.slug === destParam) ? destParam : "all";
@@ -214,6 +215,13 @@ const DestinationsPage = () => {
 
   const filteredPackages = useMemo(() => {
     return basePackages.filter((pkg) => {
+      if (
+        querySearch &&
+        ![pkg.name, pkg.destinationName, pkg.destinationRegion]
+          .some((value) => value?.toLowerCase().includes(querySearch))
+      ) {
+        return false;
+      }
       if (selectedDestination.length > 0 && !selectedDestination.includes(pkg.destinationSlug)) {
         return false;
       }
@@ -265,6 +273,7 @@ const DestinationsPage = () => {
     maxPriceSlider,
     selectedMonth,
     selectedDurations,
+    querySearch,
   ]);
 
   const displayPackages = useMemo(() => {
