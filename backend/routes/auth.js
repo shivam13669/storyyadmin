@@ -1,5 +1,6 @@
 import express from 'express';
 import { createVerify, createHash, randomBytes } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import { UserRepository } from '../repositories/UserRepository.js';
 import { sendOTPEmail } from '../services/emailService.js';
 import {
@@ -238,6 +239,24 @@ router.post('/signup', async (req, res) => {
  * Authenticate user
  */
 router.post('/login', loginRateLimit, async (req, res) => {
+  const loginStartedAt = performance.now();
+  const phaseTimings = {};
+  let phaseStartedAt = loginStartedAt;
+
+  // Emit aggregate and phase timings without logging credentials or personal data.
+  res.once('finish', () => {
+    const totalMs = Number((performance.now() - loginStartedAt).toFixed(1));
+    const phases = Object.entries(phaseTimings)
+      .map(([name, duration]) => `${name}=${duration}ms`)
+      .join(' ');
+    console.info(`[AUTH_LOGIN_TIMING] total=${totalMs}ms ${phases}`.trim());
+  });
+
+  const markPhase = (name) => {
+    const now = performance.now();
+    phaseTimings[name] = Number((now - phaseStartedAt).toFixed(1));
+    phaseStartedAt = now;
+  };
 
   try {
     const { email, password } = req.body;
@@ -252,6 +271,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
 
     // Get user by email (includes password for verification)
     const user = await UserRepository.getByEmail(emailLower);
+    markPhase('user_lookup');
 
     if (!user) {
       console.info('[AUTH_LOGIN] User lookup did not match.');
@@ -268,6 +288,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
     // Verify password
     console.info('[AUTH_LOGIN] Verifying password.');
     const isValidPassword = await UserRepository.verifyPassword(user.password, password);
+    markPhase('password_verify');
 
     if (!isValidPassword) {
       console.info('[AUTH_LOGIN] Password verification failed.');
@@ -278,6 +299,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
 
     // Return minimal auth user data (sensitive documents are fetched via protected GET /api/auth/user/:id)
     const token = signAuthToken(user);
+    markPhase('token_sign');
     res.json({
       message: 'Login successful',
       token,
