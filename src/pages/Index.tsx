@@ -27,13 +27,10 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
-  titlePrefix: "Roads that lead to",
-  titleSecondLinePrefix: "the",
-  titleItalic: "high mountains.",
-  subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
-  ctaLabel: "Explore Expeditions",
-  ctaTo: "/destinations",
+  eyebrow: "#1 Travel Experiences Platform in India",
+  titleFirstLine: "Discover",
+  titleSecondLine: "Handpicked Trips",
+  subtitle: "Discover handpicked travel experiences across 500+ destinations. Find the best activities, sightseeing, and tourist attractions.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -283,10 +280,6 @@ const Index = () => {
     }
   };
 
-  const currentSlide = HOME_HERO_CONTENT;
-  const titleWords = currentSlide.titleItalic.split(" ");
-  const titleLastWord = titleWords.pop();
-  const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
 
   return (
     <div className="w-full flex flex-col bg-white text-[#181A1F] font-sans">
@@ -321,36 +314,22 @@ const Index = () => {
 
         {/* Hero Content - Left aligned on all breakpoints */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
-          <div className="max-w-6xl flex flex-col text-left items-start">
+          <div className="max-w-5xl flex flex-col text-left items-start">
             {/* Eyebrow */}
-            <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
-              <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
-              <span>{currentSlide.eyebrow}</span>
-            </div>
+            <p className="mb-3 sm:mb-4 font-[cursive] italic text-[21px] sm:text-[27px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
+              {HOME_HERO_CONTENT.eyebrow}
+            </p>
 
-            {/* Main Serif Headline (2-line editorial balance across all slides) */}
-            <h1 className="font-fraunces text-[40px] sm:text-[64px] lg:text-[94.3328px] font-normal leading-[0.96] tracking-[-0.035em] text-[#fff6ec] drop-shadow-sm">
-              {currentSlide.titlePrefix}
+            {/* Both headline lines intentionally share the exact same font, size, and weight. */}
+            <h1 className="font-sans text-[42px] sm:text-[64px] lg:text-[72px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-sm">
+              {HOME_HERO_CONTENT.titleFirstLine}
               <br />
-              {titleSecondLineLead ? `${titleSecondLineLead} ` : ""}
-              <span className="italic font-normal text-[#F29938]">{titleLastWord}</span>
+              {HOME_HERO_CONTENT.titleSecondLine}
             </h1>
 
-            {/* Optional Subtitle */}
-            {"subtitle" in currentSlide && currentSlide.subtitle && (
-              <p className="mt-3 sm:mt-5 font-serif text-sm sm:text-lg md:text-[21px] text-white/95 font-normal tracking-wide max-w-xl">
-                {currentSlide.subtitle}
-              </p>
-            )}
-
-            {/* Glassy Pill CTA */}
-            <Link
-              to={currentSlide.ctaTo}
-              className="mt-5 sm:mt-8 inline-flex items-center gap-2.5 rounded-full border border-white/75 bg-black/25 px-6 py-2.5 sm:px-8 sm:py-3 font-serif text-sm sm:text-[15px] font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white hover:text-slate-950"
-            >
-              {currentSlide.ctaLabel}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <p className="mt-4 sm:mt-5 max-w-3xl font-sans text-base sm:text-lg md:text-[21px] font-normal leading-relaxed text-white/90">
+              {HOME_HERO_CONTENT.subtitle}
+            </p>
           </div>
         </div>
 
