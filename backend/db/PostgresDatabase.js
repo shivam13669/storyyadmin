@@ -2,7 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initSqlJs from 'sql.js';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import { IDatabase } from './IDatabase.js';
 
