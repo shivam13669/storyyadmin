@@ -26,76 +26,15 @@ import { destinations } from "@/data/destinations";
 import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
-const HERO_BLUR_PLACEHOLDER =
-  "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAACwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JbACdMoGv/gQCk0P4VQLYsLNGPWAAAPzlku7ZiaqLVd61Y/xRsTLqduVZN3P0IZ4ECbZafN3eYS37LxlzVKM04zGJg5RzvNJukGhl/p8zBxnfDz0LvD3unwJLYYU8gs22SOL3hi/LAS4EBKHq1RZK2Z/5D/F3j0gjzvxyk6EcuL/RYOhzKD2sKPo8gAAA";
-
-const HERO_SLIDES = [
-  {
-    image: "/hero.webp",
-    eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
-    titlePrefix: "Roads that lead to",
-    titleSecondLinePrefix: "the",
-    titleItalic: "high mountains.",
-    subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
-    ctaLabel: "Explore Expeditions",
-    ctaTo: "/destinations",
-  },
-  {
-    image:
-      "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fb43a1ae1012c4304b871c14da4052c20?format=webp&width=1920&height=1080",
-    eyebrow: "EXPERT GUIDES • TRUSTED SAFETY TEAM",
-    titlePrefix: "Travel with experts",
-    titleSecondLinePrefix: "",
-    titleItalic: "you can count on.",
-    subtitle: "Experienced road captains, backup vehicles and round-the-clock mountain support keep every day on schedule, so you can focus on the ride and the view.",
-    ctaLabel: "Get in touch",
-    ctaTo: "/contact",
-  },
-  {
-    image:
-      "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fe413e4f9377b436f9b2830f4d4d696c4?format=webp&width=1920&height=1080",
-    eyebrow: "HIGH PASSES • STARRY SKIES • CAMPS",
-    titlePrefix: "Sleep beneath the",
-    titleSecondLinePrefix: "",
-    titleItalic: "widest, clear skies.",
-    subtitle: "Camp beneath some of the clearest skies on earth, with local guides who know every trail, viewpoint and safe place to pitch a tent.",
-    ctaLabel: "Explore Tours",
-    ctaTo: "/destinations",
-  },
-  {
-    image:
-      "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fcb35e2849362485493f50fa8a980c199?format=webp&width=1920&height=1080",
-    eyebrow: "DISCOVER • HIDDEN CORNERS OF INDIA",
-    titlePrefix: "Find the places",
-    titleSecondLinePrefix: "",
-    titleItalic: "few travellers reach.",
-    subtitle: "Remote monasteries, frozen villages and living root bridges that most travellers never reach, shown with guides who grew up in these valleys.",
-    ctaLabel: "Start Your Journey",
-    ctaTo: "/destinations",
-  },
-  {
-    image:
-      "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F9594b942348f416db273b387c03cbfbc?format=webp&width=1920&height=1080",
-    eyebrow: "CREATE • LASTING MEMORIES FOR LIFE",
-    titlePrefix: "Journeys that",
-    titleSecondLinePrefix: "",
-    titleItalic: "stay with you for years.",
-    subtitle: "Small groups, unhurried pacing and honest planning, so every trip turns into stories you will still be telling long after you are home.",
-    ctaLabel: "Explore Tours",
-    ctaTo: "/destinations",
-  },
-  {
-    image:
-      "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F5061e66c75644089a066b3dc02fb3282?format=webp&width=1920&height=1080",
-    eyebrow: "ULTIMATE ADVENTURE • MOTORBIKE TOURS",
-    titlePrefix: "Built for those who",
-    titleSecondLinePrefix: "",
-    titleItalic: "love the mountains.",
-    subtitle: "Motorbike, trekking and road trips designed around the landscapes you came to see, with pacing that leaves room to stop and look.",
-    ctaLabel: "Get in touch",
-    ctaTo: "/contact",
-  },
-];
+const HOME_HERO_CONTENT = {
+  eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
+  titlePrefix: "Roads that lead to",
+  titleSecondLinePrefix: "the",
+  titleItalic: "high mountains.",
+  subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
+  ctaLabel: "Explore Expeditions",
+  ctaTo: "/destinations",
+};
 
 const POPULAR_DESTINATIONS = [
   {
@@ -292,7 +231,6 @@ const ALL_HOT_TOURS = (() => {
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
   const { formatPrice, formatPackagePrice } = useCurrency();
-  const [activeSlide, setActiveSlide] = useState(0);
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<"all" | "under25" | "25to50" | "above50">("all");
@@ -345,25 +283,10 @@ const Index = () => {
     }
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const currentSlide = HERO_SLIDES[activeSlide];
+  const currentSlide = HOME_HERO_CONTENT;
   const titleWords = currentSlide.titleItalic.split(" ");
   const titleLastWord = titleWords.pop();
   const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
-
-  const handlePrev = () => {
-    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const handleNext = () => {
-    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
 
   return (
     <div className="w-full flex flex-col bg-white text-[#181A1F] font-sans">
@@ -379,30 +302,18 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section
-        className="relative h-screen w-full overflow-hidden bg-slate-900"
-        style={
-          activeSlide === 0
-            ? {
-                backgroundImage: `url('${HERO_BLUR_PLACEHOLDER}')`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <img
-          src={currentSlide.image}
-          alt={
-            currentSlide.titlePrefix
-              ? `${currentSlide.titlePrefix} ${currentSlide.titleItalic}`
-              : "Stories by Foot Travel Packages"
-          }
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
+      <section className="relative h-screen w-full overflow-hidden bg-slate-900">
+        <video
           className="absolute inset-0 h-full w-full object-cover"
-        />
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/hero.webp"
+        >
+          <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
+        </video>
 
         {/* Editorial Scrim Overlay - uniform dim level matching hero.png */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/70 sm:via-black/40 sm:to-black/20" />
@@ -443,21 +354,6 @@ const Index = () => {
           </div>
         </div>
 
-        {/* Right-Side Vertical Slide Pagination Dots (matching original hero) */}
-        <div className="absolute right-3.5 sm:right-8 lg:right-10 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2.5 sm:gap-3">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.image}
-              type="button"
-              onClick={() => setActiveSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              className={`h-2.5 w-2.5 sm:h-3 sm:w-3 transition-colors duration-200 ${idx === activeSlide
-                ? "bg-[#01b3a7]"
-                : "bg-[#b5b5b5]/80 hover:bg-white"
-                }`}
-            />
-          ))}
-        </div>
       </section>
 
       {/* Hero Search Bar - straddles the hero's bottom edge */}
