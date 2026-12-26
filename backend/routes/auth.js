@@ -251,7 +251,7 @@ router.post('/login', loginRateLimit, async (req, res) => {
     // Avoid logging personal email addresses.
 
     // Get user by email (includes password for verification)
-    const user = await UserRepository.getByEmail(emailLower);
+    const user = await UserRepository.getByEmailForLogin(emailLower);
 
     if (!user) {
       console.info('[AUTH_LOGIN] User lookup did not match.');
