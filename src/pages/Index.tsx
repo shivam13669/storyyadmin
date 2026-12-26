@@ -320,7 +320,7 @@ const Index = () => {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
           <div className="max-w-5xl flex flex-col text-left items-start">
             {/* Eyebrow */}
-            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
+            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[26px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
               {HOME_HERO_CONTENT.eyebrow}
             </p>
 
@@ -343,7 +343,7 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-5 sm:mt-6 flex h-[54px] sm:h-[68px] w-full max-w-[760px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+              className="mt-5 sm:mt-6 flex h-[54px] sm:h-[64px] w-full max-w-[760px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
             >
               <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
               <input
@@ -352,14 +352,14 @@ const Index = () => {
                 onChange={(event) => setHeroSearch(event.target.value)}
                 placeholder="Search the experiences, destinations...."
                 aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm font-semibold text-white placeholder:text-white/85 outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[13px] sm:text-base font-semibold text-white placeholder:text-white/85 outline-none"
               />
               <button
                 type="submit"
                 aria-label="Search"
-                className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+                className="flex h-10 w-10 sm:h-[50px] sm:w-[50px] shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
               >
-                <Search className="h-5 w-5" strokeWidth={2} />
+                <Search className="h-5 w-5 sm:h-[22px] sm:w-[22px]" strokeWidth={2} />
               </button>
             </form>
           </div>
