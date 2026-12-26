@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -17,6 +17,8 @@ import {
   Sparkles,
   Ticket,
   Truck,
+  MapPin,
+  Search,
 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
@@ -227,6 +229,8 @@ const ALL_HOT_TOURS = (() => {
 
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
+  const navigate = useNavigate();
+  const [heroSearch, setHeroSearch] = useState("");
   const { formatPrice, formatPackagePrice } = useCurrency();
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
@@ -330,35 +334,38 @@ const Index = () => {
             <p className="mt-4 sm:mt-5 max-w-3xl font-sans text-base sm:text-lg md:text-[21px] font-normal leading-relaxed text-white/90">
               {HOME_HERO_CONTENT.subtitle}
             </p>
+
+            {/* Glass search pill matching the Go4Explore hero reference */}
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = heroSearch.trim();
+                navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
+              }}
+              className="mt-7 sm:mt-8 flex h-[64px] sm:h-[76px] w-full max-w-[850px] items-center gap-3 sm:gap-4 rounded-full border border-white/60 bg-white/25 px-4 sm:px-6 shadow-lg backdrop-blur-md"
+            >
+              <MapPin className="h-6 w-6 shrink-0 text-white/90" strokeWidth={2} />
+              <input
+                type="search"
+                value={heroSearch}
+                onChange={(event) => setHeroSearch(event.target.value)}
+                placeholder="Search the experiences, destinations...."
+                aria-label="Search experiences and destinations"
+                className="min-w-0 flex-1 bg-transparent text-sm sm:text-base font-semibold text-white placeholder:text-white/85 outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+              >
+                <Search className="h-6 w-6" strokeWidth={2} />
+              </button>
+            </form>
           </div>
         </div>
 
       </section>
-
-      {/* Hero Search Bar - straddles the hero's bottom edge */}
-      <div className="relative z-20 -mt-40 sm:-mt-14 mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-14">
-        <Link
-          to="/destinations"
-          className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl sm:rounded-full bg-white text-slate-900 shadow-2xl sm:p-1.5"
-        >
-          <div className="flex-1 border-t first:border-t-0 sm:border-t-0 sm:border-l first:sm:border-l-0 border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Where to?</p>
-            <p className="mt-0.5 text-sm font-medium">All destinations</p>
-          </div>
-          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">When?</p>
-            <p className="mt-0.5 text-sm font-medium">Any time of year</p>
-          </div>
-          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Who with?</p>
-            <p className="mt-0.5 text-sm font-medium">Solo, couple or group</p>
-          </div>
-          <span className="flex items-center justify-center gap-2 bg-[#F29938] px-8 py-4 sm:py-3.5 text-sm font-medium text-white transition-colors group-hover:bg-[#e0852a] sm:rounded-full">
-            Search trips
-            <ArrowRight className="h-4 w-4" />
-          </span>
-        </Link>
-      </div>
 
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
