@@ -317,21 +317,21 @@ const Index = () => {
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-5 sm:px-8 lg:px-5 pt-12 pb-32 sm:pt-12 sm:pb-32">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
           <div className="max-w-5xl flex flex-col text-left items-start">
             {/* Eyebrow */}
-            <p className="mb-3 sm:mb-4 font-[cursive] italic text-[21px] sm:text-[27px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
+            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
               {HOME_HERO_CONTENT.eyebrow}
             </p>
 
             {/* Both headline lines intentionally share the exact same font, size, and weight. */}
-            <h1 className="font-sans text-[42px] sm:text-[64px] lg:text-[72px] font-bold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-sm">
+            <h1 className="font-sans text-[34px] sm:text-[52px] lg:text-[64px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
               {HOME_HERO_CONTENT.titleFirstLine}
               <br />
               {HOME_HERO_CONTENT.titleSecondLine}
             </h1>
 
-            <p className="mt-4 sm:mt-5 max-w-3xl font-sans text-base sm:text-lg md:text-[21px] font-normal leading-relaxed text-white/90">
+            <p className="mt-3 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base lg:text-lg font-normal leading-relaxed text-white/90">
               {HOME_HERO_CONTENT.subtitle}
             </p>
 
@@ -343,23 +343,23 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-6 sm:mt-7 flex h-[62px] sm:h-[76px] w-full max-w-[850px] items-center gap-3 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-4 sm:px-6 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+              className="mt-5 sm:mt-6 flex h-[54px] sm:h-[68px] w-full max-w-[760px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
             >
-              <MapPin className="h-6 w-6 shrink-0 text-white/90" strokeWidth={2} />
+              <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
               <input
                 type="search"
                 value={heroSearch}
                 onChange={(event) => setHeroSearch(event.target.value)}
                 placeholder="Search the experiences, destinations...."
                 aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-sm sm:text-base font-semibold text-white placeholder:text-white/85 outline-none"
+                className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm font-semibold text-white placeholder:text-white/85 outline-none"
               />
               <button
                 type="submit"
                 aria-label="Search"
-                className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+                className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
               >
-                <Search className="h-6 w-6" strokeWidth={2} />
+                <Search className="h-5 w-5" strokeWidth={2} />
               </button>
             </form>
           </div>
@@ -368,7 +368,7 @@ const Index = () => {
       </section>
 
       {/* Preserve the previous section start position after moving search into the hero. */}
-      <div aria-hidden="true" className="h-[75px] sm:h-[21px]" />
+      <div aria-hidden="true" className="h-0 sm:h-[21px]" />
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
