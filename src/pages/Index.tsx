@@ -29,10 +29,10 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "#1 Travel Experiences Platform in India",
-  titleFirstLine: "Discover",
-  titleSecondLine: "Handpicked Trips",
-  subtitle: "Discover handpicked travel experiences across 500+ destinations. Find the best activities, sightseeing, and tourist attractions.",
+  eyebrow: "ROAD TRIPS  ·  MOUNTAIN ESCAPES  ·  WEEKEND BREAKS",
+  titleFirstLine: "Where do you want",
+  titleSecondLine: "to go next?",
+  subtitle: "From Ladakh’s open roads to quieter corners across India, find a trip that fits your pace.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -316,26 +316,26 @@ const Index = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/70 sm:via-black/40 sm:to-black/20" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
-        {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
-          <div className="max-w-5xl flex translate-y-4 sm:translate-y-5 flex-col text-left items-start">
-            {/* Eyebrow */}
-            <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
-              {HOME_HERO_CONTENT.eyebrow}
-            </p>
+        {/* Brand-led editorial hero: grounded copy, quieter typography, bottom-left placement */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-end justify-start px-5 pb-16 sm:px-8 sm:pb-20 lg:px-5 lg:pb-24">
+          <div className="flex w-full max-w-[760px] flex-col items-start text-left">
+            <div className="mb-4 flex items-center gap-3 sm:mb-5">
+              <span className="h-[2px] w-7 bg-[#F29938]" />
+              <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-white/85 sm:text-[11px] sm:tracking-[0.22em]">
+                {HOME_HERO_CONTENT.eyebrow}
+              </p>
+            </div>
 
-            {/* Both headline lines intentionally share the exact same font, size, and weight. */}
-            <h1 className="font-sans text-[32px] sm:text-[48px] lg:text-[60px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
+            <h1 className="max-w-[700px] font-fraunces text-[39px] font-medium leading-[1.02] tracking-[-0.035em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.28)] sm:text-[54px] lg:text-[66px]">
               {HOME_HERO_CONTENT.titleFirstLine}
               <br />
-              {HOME_HERO_CONTENT.titleSecondLine}
+              <span className="text-[#F6B45B]">{HOME_HERO_CONTENT.titleSecondLine}</span>
             </h1>
 
-            <p className="mt-3 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base lg:text-lg font-normal leading-relaxed text-white/90">
+            <p className="mt-4 max-w-[540px] font-sans text-[14px] font-normal leading-[1.65] text-white/90 sm:mt-5 sm:text-base lg:text-[17px]">
               {HOME_HERO_CONTENT.subtitle}
             </p>
 
-            {/* Glass search pill matching the Go4Explore hero reference */}
             <form
               role="search"
               onSubmit={(event) => {
@@ -343,21 +343,21 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-5 sm:mt-6 flex h-[48px] sm:h-[58px] w-full max-w-[730px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+              className="mt-6 flex h-[48px] w-full max-w-[650px] items-center gap-2 rounded-full border border-white/65 bg-black/30 px-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.2)] backdrop-blur-md sm:mt-7 sm:h-[58px] sm:px-5"
             >
-              <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
+              <MapPin className="h-5 w-5 shrink-0 text-[#F6B45B]" strokeWidth={1.8} />
               <input
                 type="search"
                 value={heroSearch}
                 onChange={(event) => setHeroSearch(event.target.value)}
-                placeholder="Search the experiences, destinations...."
-                aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-[13px] sm:text-[15px] font-semibold text-white placeholder:text-white/85 outline-none"
+                placeholder="Try Ladakh, Spiti or a weekend escape"
+                aria-label="Search destinations and trips"
+                className="min-w-0 flex-1 bg-transparent text-[12px] font-medium text-white placeholder:text-white/75 outline-none sm:text-[15px]"
               />
               <button
                 type="submit"
-                aria-label="Search"
-                className="flex h-9 w-9 sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+                aria-label="Find trips"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F29938] text-[#171717] shadow-md transition-colors hover:bg-[#ffad52] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-[44px] sm:w-[44px]"
               >
                 <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2} />
               </button>
