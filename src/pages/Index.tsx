@@ -318,14 +318,14 @@ const Index = () => {
 
         {/* Hero Content - Left aligned on all breakpoints */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-5 py-8 sm:py-12">
-          <div className="max-w-5xl flex flex-col text-left items-start">
+          <div className="max-w-5xl flex translate-y-4 sm:translate-y-5 flex-col text-left items-start">
             {/* Eyebrow */}
             <p className="mb-2 sm:mb-3 font-[cursive] italic text-[17px] sm:text-[23px] font-semibold leading-tight tracking-wide text-[#f3ed22]">
               {HOME_HERO_CONTENT.eyebrow}
             </p>
 
             {/* Both headline lines intentionally share the exact same font, size, and weight. */}
-            <h1 className="font-sans text-[34px] sm:text-[52px] lg:text-[64px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
+            <h1 className="font-sans text-[32px] sm:text-[48px] lg:text-[60px] font-bold leading-[1.06] tracking-[-0.035em] text-white drop-shadow-sm">
               {HOME_HERO_CONTENT.titleFirstLine}
               <br />
               {HOME_HERO_CONTENT.titleSecondLine}
@@ -343,7 +343,7 @@ const Index = () => {
                 const query = heroSearch.trim();
                 navigate(query ? `/destinations?search=${encodeURIComponent(query)}` : "/destinations");
               }}
-              className="mt-5 sm:mt-6 flex h-[54px] sm:h-[68px] w-full max-w-[760px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
+              className="mt-5 sm:mt-6 flex h-[48px] sm:h-[58px] w-full max-w-[730px] items-center gap-2 sm:gap-4 rounded-full border border-white/70 bg-white/25 px-3.5 sm:px-5 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-md"
             >
               <MapPin className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-white/90" strokeWidth={2} />
               <input
@@ -352,14 +352,14 @@ const Index = () => {
                 onChange={(event) => setHeroSearch(event.target.value)}
                 placeholder="Search the experiences, destinations...."
                 aria-label="Search experiences and destinations"
-                className="min-w-0 flex-1 bg-transparent text-xs sm:text-sm font-semibold text-white placeholder:text-white/85 outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[13px] sm:text-[15px] font-semibold text-white placeholder:text-white/85 outline-none"
               />
               <button
                 type="submit"
                 aria-label="Search"
-                className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
+                className="flex h-9 w-9 sm:h-[44px] sm:w-[44px] shrink-0 items-center justify-center rounded-full bg-[#2864d7] text-white shadow-md transition-colors hover:bg-[#1f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#2864d7]"
               >
-                <Search className="h-5 w-5" strokeWidth={2} />
+                <Search className="h-[18px] w-[18px] sm:h-5 sm:w-5" strokeWidth={2} />
               </button>
             </form>
           </div>
