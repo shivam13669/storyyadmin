@@ -1,4 +1,4 @@
-import { verifyUserPassword } from '../utils/passwordHash.js';
+import { hashUserPassword, verifyUserPassword } from '../utils/passwordHash.js';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
@@ -23,7 +23,7 @@ export class UserRepository {
       throw new Error('Mobile number already registered');
     }
 
-    const user = await db.createUser({
+    const user = await this.createWithPassword({
       fullName,
       email,
       password,
@@ -35,6 +35,20 @@ export class UserRepository {
     });
 
     return this._formatUserResponse(user);
+  }
+
+  /**
+   * Create a user from a trusted server-side flow.
+   * Accepts a plaintext password, hashes it exactly once, then persists only the hash.
+   */
+  static async createWithPassword(userData) {
+    const db = getDB();
+    const hashedPassword = await this.hashPassword(userData.password);
+
+    return db.createUser({
+      ...userData,
+      password: hashedPassword
+    });
   }
 
   /**
@@ -83,10 +97,22 @@ export class UserRepository {
   }
 
   /**
+   * Hash password
+   */
+  static async hashPassword(password) {
+    return hashUserPassword(password);
+  }
+
+  /**
    * Update user
    */
   static async update(id, updates) {
     const db = getDB();
+
+    // Hash password if being updated
+    if (updates.password) {
+      updates.password = await this.hashPassword(updates.password);
+    }
 
     const user = await db.updateUser(id, updates);
 
@@ -183,7 +209,8 @@ export class UserRepository {
       throw new Error('Password must be at least 8 characters');
     }
 
-    await db.updateUser(id, { password: newPassword });
+    const hashedPassword = await this.hashPassword(newPassword);
+    await db.updateUser(id, { password: hashedPassword });
 
     return true;
   }
@@ -220,7 +247,8 @@ export class UserRepository {
       throw new Error('New password must be at least 8 characters');
     }
 
-    await db.updateUser(userId, { password: newPassword });
+    const hashedPassword = await this.hashPassword(newPassword);
+    await db.updateUser(userId, { password: hashedPassword });
 
     return true;
   }
@@ -250,7 +278,7 @@ export class UserRepository {
     // For Google users, use phone number from OAuth if available, otherwise null
     const mobileNumber = googleData.phone_number || null;
 
-    const newUser = await db.createUser({
+    const newUser = await this.createWithPassword({
       fullName: googleData.name || 'Google User',
       email,
       password: randomPassword,
