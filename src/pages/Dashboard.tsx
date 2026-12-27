@@ -221,18 +221,41 @@ const Dashboard = () => {
 
     setLoading(true);
     try {
-      // These dashboard sections are independent; load them concurrently.
-      const [bookingsResponse, testimonialsResponse] = await Promise.all([
+      // Load independent sections separately so one failed endpoint does not hide all data.
+      const results = await Promise.allSettled([
         getBookingsByUser(user.id),
         getTestimonialsByUser(user.id),
       ]);
-      setBookings(bookingsResponse.bookings || []);
-      setTestimonials(testimonialsResponse.testimonials || []);
+
+      const [bookingsResult, testimonialsResult] = results;
+      let failedSections = 0;
+
+      if (bookingsResult.status === "fulfilled") {
+        setBookings(bookingsResult.value.bookings || []);
+      } else {
+        failedSections += 1;
+        console.error("Failed to load user bookings:", bookingsResult.reason);
+      }
+
+      if (testimonialsResult.status === "fulfilled") {
+        setTestimonials(testimonialsResult.value.testimonials || []);
+      } else {
+        failedSections += 1;
+        console.error("Failed to load user testimonials:", testimonialsResult.reason);
+      }
+
+      if (failedSections > 0) {
+        toast({
+          title: "Some dashboard data could not be loaded",
+          description: "Use Refresh to try loading the missing data again.",
+          variant: "destructive"
+        });
+      }
     } catch (error) {
       console.error("Error loading data:", error);
       toast({
         title: "Error",
-        description: "Failed to load your data",
+        description: "Failed to load your data. Please try Refresh.",
         variant: "destructive"
       });
     } finally {
