@@ -71,12 +71,7 @@ const AdminDashboard = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [usersLoading, setUsersLoading] = useState(true);
-  const [bookingsLoading, setBookingsLoading] = useState(true);
-  const [testimonialsLoading, setTestimonialsLoading] = useState(true);
-  const [couponsLoading, setCouponsLoading] = useState(true);
-  const [pricingLoading, setPricingLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const exportCustomersRef = useRef<(() => void) | null>(null);
   const exportUsersRef = useRef<(() => void) | null>(null);
@@ -141,66 +136,65 @@ const AdminDashboard = () => {
     }
   }, [isAdmin, isAuthenticated, authLoading, navigate]);
 
-  // Fetch each admin report independently; a slow endpoint never blocks other sections.
+  // Load data
   const loadData = async () => {
     setLoading(true);
-    setUsersLoading(true);
-    setBookingsLoading(true);
-    setTestimonialsLoading(true);
-    setCouponsLoading(true);
-    setPricingLoading(true);
+    try {
+      // Keep each admin section independent; a slow endpoint must not block the whole dashboard.
+      const results = await Promise.allSettled([
+        getAllUsersFromAPI(),
+        getAllBookings(),
+        getAllTestimonials(),
+        fetch('/api/coupons', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+          .then(async (res) => {
+            if (!res.ok) throw new Error(`Coupons request failed (${res.status})`);
+            return res.json();
+          }),
+        fetch('/api/pricing/admin', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+          .then(async (res) => {
+            if (!res.ok) throw new Error(`Pricing request failed (${res.status})`);
+            return res.json();
+          }),
+      ]);
 
-    const usersRequest = getAllUsersFromAPI()
-      .then((result) => setUsers(result.users || []))
-      .catch((error) => {
-        console.error("Failed to load admin users:", error);
-        toast({ title: "Users could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
-      })
-      .finally(() => setUsersLoading(false));
+      const [usersResult, bookingsResult, testimonialsResult, couponsResult, pricingResult] = results;
+      const failures: string[] = [];
 
-    const bookingsRequest = getAllBookings()
-      .then((result) => setBookings(result.bookings || []))
-      .catch((error) => {
-        console.error("Failed to load admin bookings:", error);
-        toast({ title: "Bookings could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
-      })
-      .finally(() => setBookingsLoading(false));
+      if (usersResult.status === "fulfilled") setUsers(usersResult.value.users || []);
+      else { failures.push("users"); console.error("Failed to load admin users:", usersResult.reason); }
 
-    const testimonialsRequest = getAllTestimonials()
-      .then((result) => setTestimonials(result.testimonials || []))
-      .catch((error) => {
-        console.error("Failed to load admin testimonials:", error);
-        toast({ title: "Testimonials could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
-      })
-      .finally(() => setTestimonialsLoading(false));
+      if (bookingsResult.status === "fulfilled") setBookings(bookingsResult.value.bookings || []);
+      else { failures.push("bookings"); console.error("Failed to load admin bookings:", bookingsResult.reason); }
 
-    const couponsRequest = fetch('/api/coupons', { headers: getAuthHeaders() })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Coupons request failed (${res.status})`);
-        return res.json();
-      })
-      .then((result) => setCoupons(result.coupons || []))
-      .catch((error) => {
-        console.error("Failed to load admin coupons:", error);
-        toast({ title: "Coupons could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
-      })
-      .finally(() => setCouponsLoading(false));
+      if (testimonialsResult.status === "fulfilled") setTestimonials(testimonialsResult.value.testimonials || []);
+      else { failures.push("testimonials"); console.error("Failed to load admin testimonials:", testimonialsResult.reason); }
 
-    const pricingRequest = fetch('/api/pricing/admin', { headers: getAuthHeaders() })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Pricing request failed (${res.status})`);
-        return res.json();
-      })
-      .then((result) => setCachedAdminPricingSnapshot(result))
-      .catch((error) => {
-        console.error("Failed to load admin pricing:", error);
-        toast({ title: "Pricing could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
-      })
-      .finally(() => setPricingLoading(false));
+      if (couponsResult.status === "fulfilled") setCoupons(couponsResult.value.coupons || []);
+      else { failures.push("coupons"); console.error("Failed to load admin coupons:", couponsResult.reason); }
 
-    await Promise.all([usersRequest, bookingsRequest, testimonialsRequest, couponsRequest, pricingRequest]);
-    setLoading(false);
+      if (pricingResult.status === "fulfilled") setCachedAdminPricingSnapshot(pricingResult.value);
+      else { failures.push("pricing"); console.error("Failed to load admin pricing:", pricingResult.reason); }
+
+      if (failures.length > 0) {
+        toast({
+          title: "Some dashboard data could not be loaded",
+          description: `Failed sections: ${failures.join(", ")}. Use Refresh Data to retry.`,
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast({ title: "Error", description: "Failed to load data. Please use Refresh Data." });
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    if (isAdmin) {
+      loadData();
+    }
+  }, [isAdmin]);
 
   const handleLogout = () => {
     setIsLoggingOut(true);
@@ -840,9 +834,7 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {usersLoading ? (
-                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
-                      ) : recentUsers.length > 0 ? (
+                      {recentUsers.length > 0 ? (
                         recentUsers.map((u) => (
                           <div key={u.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
@@ -883,9 +875,7 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {bookingsLoading ? (
-                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
-                      ) : recentBookings.length > 0 ? (
+                      {recentBookings.length > 0 ? (
                         recentBookings.map((b) => (
                           <div key={b.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
@@ -928,9 +918,7 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {testimonialsLoading ? (
-                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
-                      ) : recentTestimonials.length > 0 ? (
+                      {recentTestimonials.length > 0 ? (
                         recentTestimonials.map((t) => (
                           <div key={t.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
@@ -1001,13 +989,8 @@ const AdminDashboard = () => {
               </Card>
             </>
           ) : activeNav === "reports" ? (
-            usersLoading || bookingsLoading || testimonialsLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : <AdminReportsView bookings={bookings} users={users} testimonials={testimonials} />
+            <AdminReportsView bookings={bookings} users={users} testimonials={testimonials} />
           ) : activeNav === "customers" ? (
-            usersLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : (
             <div className="space-y-6">
               {/* Header */}
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1075,11 +1058,7 @@ const AdminDashboard = () => {
                 </TabsContent>
               </Tabs>
             </div>
-            )
           ) : activeNav === "admin" ? (
-            usersLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : (
             <div className="space-y-6">
               {/* Header */}
               <div>
@@ -1286,23 +1265,14 @@ const AdminDashboard = () => {
                 </TabsContent>
               </Tabs>
             </div>
-            )
           ) : activeNav === "bookings" ? (
-            bookingsLoading || usersLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : <AdminBookingsView bookings={bookings} users={users} />
+            <AdminBookingsView bookings={bookings} users={users} />
           ) : activeNav === "reviews" ? (
-            testimonialsLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : <AdminTestimonialsView testimonials={testimonials} onDataChange={loadData} />
+            <AdminTestimonialsView testimonials={testimonials} onDataChange={loadData} />
           ) : activeNav === "coupons" ? (
-            couponsLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : <AdminCouponsView initialCoupons={coupons} onDataChange={loadData} />
+            <AdminCouponsView initialCoupons={coupons} onDataChange={loadData} />
           ) : activeNav === "pricing" ? (
-            pricingLoading ? (
-              <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
-            ) : <AdminPricingView />
+            <AdminPricingView />
           ) : activeNav === "otp" ? (
             <AdminOTPManagementView />
           ) : activeNav === "settings" ? (
