@@ -247,6 +247,24 @@ export class SQLiteDatabase extends IDatabase {
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_bookings_userId ON bookings(userId)`);
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_testimonials_userId ON testimonials(userId)`);
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code)`);
+      this.db.run(`
+        CREATE TABLE IF NOT EXISTS otp_email_outbox (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          email TEXT NOT NULL,
+          encryptedOtp TEXT NOT NULL,
+          purpose TEXT NOT NULL DEFAULT 'signup',
+          expiresAt TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending',
+          attempts INTEGER NOT NULL DEFAULT 0,
+          nextAttemptAt TEXT NOT NULL,
+          lockedAt TEXT,
+          lastError TEXT,
+          createdAt TEXT NOT NULL,
+          sentAt TEXT
+        )
+      `);
+      this.db.run(`CREATE INDEX IF NOT EXISTS idx_otp_email_outbox_pending ON otp_email_outbox(status, nextAttemptAt, createdAt)`);
+
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_otp_verifications_email ON otp_verifications(email)`);
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_otp_send_history_email_purpose ON otp_send_history(email, purpose)`);
       this.db.run(`CREATE INDEX IF NOT EXISTS idx_otp_attempts_email ON otp_attempts(email)`);
@@ -848,6 +866,63 @@ export class SQLiteDatabase extends IDatabase {
     } catch (error) {
       throw new Error(`Failed to store OTP: ${error.message}`);
     }
+  }
+
+  async enqueueOTPEmail(email, encryptedOtp, expiresAt, purpose = 'signup') {
+    const now = new Date().toISOString();
+    this.db.run(
+      `INSERT INTO otp_email_outbox (email, encryptedOtp, expiresAt, purpose, nextAttemptAt, createdAt)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [email.toLowerCase(), encryptedOtp, expiresAt, purpose, now, now]
+    );
+    this._save();
+    return true;
+  }
+
+  async claimOTPEmailJobs(limit = 10) {
+    const now = new Date().toISOString();
+    const staleLock = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    const result = this.db.exec(
+      `SELECT id, email, encryptedOtp, expiresAt, purpose, attempts
+       FROM otp_email_outbox
+       WHERE (status = 'pending' AND nextAttemptAt <= ?)
+          OR (status = 'processing' AND lockedAt < ?)
+       ORDER BY createdAt LIMIT ?`,
+      [now, staleLock, limit]
+    );
+    const jobs = result?.[0]?.values || [];
+    const claimed = jobs.map(row => ({
+      id: row[0], email: row[1], encrypted_otp: row[2], expires_at: row[3],
+      purpose: row[4], attempts: row[5]
+    }));
+    for (const job of claimed) {
+      this.db.run(
+        `UPDATE otp_email_outbox SET status = 'processing', lockedAt = ? WHERE id = ?`,
+        [now, job.id]
+      );
+    }
+    if (claimed.length) this._save();
+    return claimed;
+  }
+
+  async markOTPEmailJobSent(id) {
+    this.db.run(
+      `UPDATE otp_email_outbox SET status = 'sent', sentAt = ?, lockedAt = NULL, lastError = NULL WHERE id = ?`,
+      [new Date().toISOString(), id]
+    );
+    this._save();
+  }
+
+  async markOTPEmailJobFailed(id, errorMessage, nextAttemptAt, maxAttempts = 3) {
+    this.db.run(
+      `UPDATE otp_email_outbox
+       SET attempts = attempts + 1,
+           status = CASE WHEN attempts + 1 >= ? THEN 'failed' ELSE 'pending' END,
+           nextAttemptAt = ?, lockedAt = NULL, lastError = ?
+       WHERE id = ?`,
+      [maxAttempts, nextAttemptAt, String(errorMessage || 'Email delivery failed').slice(0, 1000), id]
+    );
+    this._save();
   }
 
   async getOTP(email) {

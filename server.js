@@ -68,6 +68,8 @@ initDB()
   .then(async (db) => {
     const { getDB } = await import('./backend/db/index.js');
     await refreshPricingCache(db || getDB());
+    const { startOTPEmailWorker } = await import('./backend/services/otpEmailQueue.js');
+    startOTPEmailWorker();
   })
   .catch(err => {
     console.error('Failed to initialize database:', err);

@@ -1,7 +1,7 @@
 import express from 'express';
 import { createVerify, createHash, randomBytes } from 'node:crypto';
 import { UserRepository } from '../repositories/UserRepository.js';
-import { sendOTPEmail } from '../services/emailService.js';
+import { encryptOTPForEmail } from '../utils/otpEmailCrypto.js';
 import {
   generateOTP,
   getOTPExpirationTime,
@@ -783,24 +783,18 @@ router.post('/send-otp', async (req, res) => {
     const otp = generateOTP();
     const expiresAt = getOTPExpirationTime();
 
-    // Store keyed HMAC hash of OTP in database (never plaintext)
+    // Store the OTP hash and encrypted delivery payload before responding.
     await db.storeOTP(emailLower, hashOTP(otp, emailLower), expiresAt, purpose);
+    await db.enqueueOTPEmail(emailLower, encryptOTPForEmail(otp), expiresAt, purpose);
 
-    // Send OTP via email
-    await sendOTPEmail(emailLower, otp);
-
-    res.json({
-      message: 'OTP sent successfully',
+    res.status(202).json({
+      message: 'OTP email queued successfully',
       email: emailLower,
       expiresIn: '5 minutes',
       remaining: sendLimitCheck.remaining - 1
     });
   } catch (error) {
     console.error('Send OTP error:', error);
-
-    if (error.message.includes('Failed to send OTP email')) {
-      return res.status(500).json({ error: 'Failed to send OTP. Please try again.' });
-    }
 
     res.status(500).json({ error: error.message });
   }
