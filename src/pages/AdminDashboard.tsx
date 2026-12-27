@@ -152,17 +152,26 @@ const AdminDashboard = () => {
 
     const usersRequest = getAllUsersFromAPI()
       .then((result) => setUsers(result.users || []))
-      .catch((error) => console.error("Failed to load admin users:", error))
+      .catch((error) => {
+        console.error("Failed to load admin users:", error);
+        toast({ title: "Users could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
+      })
       .finally(() => setUsersLoading(false));
 
     const bookingsRequest = getAllBookings()
       .then((result) => setBookings(result.bookings || []))
-      .catch((error) => console.error("Failed to load admin bookings:", error))
+      .catch((error) => {
+        console.error("Failed to load admin bookings:", error);
+        toast({ title: "Bookings could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
+      })
       .finally(() => setBookingsLoading(false));
 
     const testimonialsRequest = getAllTestimonials()
       .then((result) => setTestimonials(result.testimonials || []))
-      .catch((error) => console.error("Failed to load admin testimonials:", error))
+      .catch((error) => {
+        console.error("Failed to load admin testimonials:", error);
+        toast({ title: "Testimonials could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
+      })
       .finally(() => setTestimonialsLoading(false));
 
     const couponsRequest = fetch('/api/coupons', { headers: getAuthHeaders() })
@@ -171,7 +180,10 @@ const AdminDashboard = () => {
         return res.json();
       })
       .then((result) => setCoupons(result.coupons || []))
-      .catch((error) => console.error("Failed to load admin coupons:", error))
+      .catch((error) => {
+        console.error("Failed to load admin coupons:", error);
+        toast({ title: "Coupons could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
+      })
       .finally(() => setCouponsLoading(false));
 
     const pricingRequest = fetch('/api/pricing/admin', { headers: getAuthHeaders() })
@@ -180,7 +192,10 @@ const AdminDashboard = () => {
         return res.json();
       })
       .then((result) => setCachedAdminPricingSnapshot(result))
-      .catch((error) => console.error("Failed to load admin pricing:", error))
+      .catch((error) => {
+        console.error("Failed to load admin pricing:", error);
+        toast({ title: "Pricing could not be loaded", description: "Use Refresh Data to try again.", variant: "destructive" });
+      })
       .finally(() => setPricingLoading(false));
 
     await Promise.all([usersRequest, bookingsRequest, testimonialsRequest, couponsRequest, pricingRequest]);
@@ -1053,6 +1068,7 @@ const AdminDashboard = () => {
                 </TabsContent>
               </Tabs>
             </div>
+            )
           ) : activeNav === "admin" ? (
             usersLoading ? (
               <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
@@ -1263,6 +1279,7 @@ const AdminDashboard = () => {
                 </TabsContent>
               </Tabs>
             </div>
+            )
           ) : activeNav === "bookings" ? (
             bookingsLoading || usersLoading ? (
               <div className="flex items-center justify-center min-h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600" /></div>
