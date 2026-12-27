@@ -304,6 +304,14 @@ export class SQLiteDatabase extends IDatabase {
     }
   }
 
+  /** Verify that the in-memory SQLite database can execute a query. */
+  async checkHealth() {
+    if (!this.db) {
+      throw new Error('SQLite database is not initialized');
+    }
+    this.db.exec('SELECT 1');
+  }
+
   /**
    * Save database to file
    */

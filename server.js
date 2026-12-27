@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { initDB } from './backend/db/index.js';
+import { initDB, getDB } from './backend/db/index.js';
 import authRoutes from './backend/routes/auth.js';
 import bookingRoutes from './backend/routes/bookings.js';
 import testimonialRoutes from './backend/routes/testimonials.js';
@@ -101,8 +101,14 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/pricing', pricingRoutes);
 
 // Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', message: 'Server is running' });
+app.get('/api/health', async (req, res) => {
+  try {
+    await getDB().checkHealth();
+    res.json({ status: 'ok', message: 'Server is running' });
+  } catch (error) {
+    console.error('Health check failed:', error.message);
+    res.status(503).json({ status: 'error', message: 'Database unavailable' });
+  }
 });
 
 // Region detection endpoint (query override disabled in production to prevent markup bypass)
