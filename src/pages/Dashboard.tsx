@@ -73,7 +73,9 @@ const Dashboard = () => {
   const { toast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 1024);
   const [activeNav, setActiveNav] = useState("overview");
@@ -215,52 +217,32 @@ const Dashboard = () => {
     }
   }, [user]);
 
-  // Load user data function
+  // Load each dashboard report independently so fast responses render without waiting for slow APIs.
   const loadData = async () => {
     if (!user?.id) return;
 
     setLoading(true);
-    try {
-      // Load independent sections separately so one failed endpoint does not hide all data.
-      const results = await Promise.allSettled([
-        getBookingsByUser(user.id),
-        getTestimonialsByUser(user.id),
-      ]);
+    setBookingsLoading(true);
+    setTestimonialsLoading(true);
 
-      const [bookingsResult, testimonialsResult] = results;
-      let failedSections = 0;
+    const bookingsRequest = getBookingsByUser(user.id)
+      .then((result) => setBookings(result.bookings || []))
+      .catch((error) => {
+        console.error("Failed to load user bookings:", error);
+        toast({ title: "Bookings could not be loaded", description: "Use Refresh to try again.", variant: "destructive" });
+      })
+      .finally(() => setBookingsLoading(false));
 
-      if (bookingsResult.status === "fulfilled") {
-        setBookings(bookingsResult.value.bookings || []);
-      } else {
-        failedSections += 1;
-        console.error("Failed to load user bookings:", bookingsResult.reason);
-      }
+    const testimonialsRequest = getTestimonialsByUser(user.id)
+      .then((result) => setTestimonials(result.testimonials || []))
+      .catch((error) => {
+        console.error("Failed to load user testimonials:", error);
+        toast({ title: "Reviews could not be loaded", description: "Use Refresh to try again.", variant: "destructive" });
+      })
+      .finally(() => setTestimonialsLoading(false));
 
-      if (testimonialsResult.status === "fulfilled") {
-        setTestimonials(testimonialsResult.value.testimonials || []);
-      } else {
-        failedSections += 1;
-        console.error("Failed to load user testimonials:", testimonialsResult.reason);
-      }
-
-      if (failedSections > 0) {
-        toast({
-          title: "Some dashboard data could not be loaded",
-          description: "Use Refresh to try loading the missing data again.",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error("Error loading data:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load your data. Please try Refresh.",
-        variant: "destructive"
-      });
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([bookingsRequest, testimonialsRequest]);
+    setLoading(false);
   };
 
   // Load user data when user is available
@@ -669,11 +651,7 @@ const Dashboard = () => {
 
         {/* Content */}
         <div className="p-4 space-y-6 sm:p-6">
-          {loading ? (
-            <div className="flex items-center justify-center h-96">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-            </div>
-          ) : activeNav === "overview" ? (
+          {activeNav === "overview" ? (
             <>
               {/* Statistics Cards Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -731,6 +709,10 @@ const Dashboard = () => {
                             </div>
                           </div>
                         ))
+                      ) : bookingsLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600"></div>
+                        </div>
                       ) : (
                         <div className="text-center py-8">
                           <AlertCircle className="w-12 h-12 text-gray-600 mx-auto mb-3" />
@@ -792,6 +774,10 @@ const Dashboard = () => {
                             </div>
                           </div>
                         ))
+                      ) : testimonialsLoading ? (
+                        <div className="flex items-center justify-center py-8">
+                          <div className="animate-spin rounded-full h-7 w-7 border-b-2 border-blue-600"></div>
+                        </div>
                       ) : (
                         <div className="text-center py-8">
                           <AlertCircle className="w-12 h-12 text-gray-600 mx-auto mb-3" />
@@ -916,6 +902,9 @@ const Dashboard = () => {
               </Card>
             </>
           ) : activeNav === "bookings" ? (
+            bookingsLoading ? (
+              <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600"></div></div>
+            ) : (
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">My Bookings</h3>
@@ -946,7 +935,11 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+            )
           ) : activeNav === "reviews" ? (
+            testimonialsLoading ? (
+              <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600"></div></div>
+            ) : (
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">My Reviews</h3>
@@ -982,6 +975,7 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+            )
           ) : activeNav === "profile" ? (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
