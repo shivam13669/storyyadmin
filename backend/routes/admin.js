@@ -3,7 +3,7 @@ import { getDB } from '../db/index.js';
 import { validatePasswordStrength } from '../utils/passwordUtils.js';
 import { validateMobileNumber } from '../utils/phoneUtils.js';
 import { requireAdmin } from '../utils/tokenUtils.js';
-import { hashUserPassword } from '../utils/passwordHash.js';
+import { UserRepository } from '../repositories/UserRepository.js';
 
 const router = express.Router();
 
@@ -60,10 +60,10 @@ router.post('/create-admin', isAdmin, async (req, res) => {
       return res.status(400).json({ error: 'An account with this email already exists' });
     }
 
-    const newUser = await db.createUser({
+    const newUser = await UserRepository.createWithPassword({
       fullName: full_name,
       email: email.trim().toLowerCase(),
-      password: await hashUserPassword(password),
+      password,
       mobileNumber: mobile_number || '0000000000',
       countryCode: country_code || 'IN',
       role: 'admin',

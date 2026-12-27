@@ -23,11 +23,10 @@ export class UserRepository {
       throw new Error('Mobile number already registered');
     }
 
-    const hashedPassword = await this.hashPassword(password);
-    const user = await db.createUser({
+    const user = await this.createWithPassword({
       fullName,
       email,
-      password: hashedPassword,
+      password,
       mobileNumber,
       countryCode,
       role: 'user',
@@ -36,6 +35,20 @@ export class UserRepository {
     });
 
     return this._formatUserResponse(user);
+  }
+
+  /**
+   * Create a user from a trusted server-side flow.
+   * Accepts a plaintext password, hashes it exactly once, then persists only the hash.
+   */
+  static async createWithPassword(userData) {
+    const db = getDB();
+    const hashedPassword = await this.hashPassword(userData.password);
+
+    return db.createUser({
+      ...userData,
+      password: hashedPassword
+    });
   }
 
   /**
@@ -260,16 +273,16 @@ export class UserRepository {
 
     // Create new user from Google data
     // Generate a random password since Google users don't have one
-    const randomPassword = await this.hashPassword(Math.random().toString(36).slice(-12));
+    const randomPassword = Math.random().toString(36).slice(-12);
 
     // For Google users, use phone number from OAuth if available, otherwise null
     const mobileNumber = googleData.phone_number || null;
 
-    const newUser = await db.createUser({
+    const newUser = await this.createWithPassword({
       fullName: googleData.name || 'Google User',
-      email: email,
+      email,
       password: randomPassword,
-      mobileNumber: mobileNumber,
+      mobileNumber,
       countryCode: mobileNumber ? (googleData.locale ? googleData.locale.substring(3) : 'US') : null,
       role: 'user',
       testimonialAllowed: 0,
