@@ -140,23 +140,51 @@ const AdminDashboard = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [usersResponse, bookingsResponse, testimonialsResponse, couponsResponse, pricingResponse] = await Promise.all([
+      // Keep each admin section independent; a slow endpoint must not block the whole dashboard.
+      const results = await Promise.allSettled([
         getAllUsersFromAPI(),
         getAllBookings(),
         getAllTestimonials(),
-        fetch('/api/coupons', { headers: getAuthHeaders() }).then(res => res.json()).catch(() => ({ coupons: [] })),
-        fetch('/api/pricing/admin', { headers: getAuthHeaders() }).then(res => (res.ok ? res.json() : null)).catch(() => null),
+        fetch('/api/coupons', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+          .then(async (res) => {
+            if (!res.ok) throw new Error(`Coupons request failed (${res.status})`);
+            return res.json();
+          }),
+        fetch('/api/pricing/admin', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+          .then(async (res) => {
+            if (!res.ok) throw new Error(`Pricing request failed (${res.status})`);
+            return res.json();
+          }),
       ]);
-      setUsers(usersResponse.users || []);
-      setBookings(bookingsResponse.bookings || []);
-      setTestimonials(testimonialsResponse.testimonials || []);
-      setCoupons(couponsResponse.coupons || []);
-      if (pricingResponse) {
-        setCachedAdminPricingSnapshot(pricingResponse);
+
+      const [usersResult, bookingsResult, testimonialsResult, couponsResult, pricingResult] = results;
+      const failures: string[] = [];
+
+      if (usersResult.status === "fulfilled") setUsers(usersResult.value.users || []);
+      else { failures.push("users"); console.error("Failed to load admin users:", usersResult.reason); }
+
+      if (bookingsResult.status === "fulfilled") setBookings(bookingsResult.value.bookings || []);
+      else { failures.push("bookings"); console.error("Failed to load admin bookings:", bookingsResult.reason); }
+
+      if (testimonialsResult.status === "fulfilled") setTestimonials(testimonialsResult.value.testimonials || []);
+      else { failures.push("testimonials"); console.error("Failed to load admin testimonials:", testimonialsResult.reason); }
+
+      if (couponsResult.status === "fulfilled") setCoupons(couponsResult.value.coupons || []);
+      else { failures.push("coupons"); console.error("Failed to load admin coupons:", couponsResult.reason); }
+
+      if (pricingResult.status === "fulfilled") setCachedAdminPricingSnapshot(pricingResult.value);
+      else { failures.push("pricing"); console.error("Failed to load admin pricing:", pricingResult.reason); }
+
+      if (failures.length > 0) {
+        toast({
+          title: "Some dashboard data could not be loaded",
+          description: `Failed sections: ${failures.join(", ")}. Use Refresh Data to retry.`,
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error("Error loading data:", error);
-      toast({ title: "Error", description: "Failed to load data" });
+      toast({ title: "Error", description: "Failed to load data. Please use Refresh Data." });
     } finally {
       setLoading(false);
     }
