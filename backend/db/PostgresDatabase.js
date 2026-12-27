@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initSqlJs from 'sql.js';
+import bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import { IDatabase } from './IDatabase.js';
 
@@ -630,11 +631,12 @@ export class PostgresDatabase extends IDatabase {
       } = userData;
 
       const emailLower = email.toLowerCase();
+      const hashedPassword = await bcrypt.hash(password, 10);
 
       await this._query(
         `INSERT INTO users (full_name, email, password, country_code, mobile_number, role, signup_date, testimonial_allowed, is_suspended)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [fullName, emailLower, password, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
+        [fullName, emailLower, hashedPassword, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
       );
 
       return this.getUserByEmail(emailLower);
@@ -1003,83 +1005,27 @@ export class PostgresDatabase extends IDatabase {
   async storeOTP(email, otp, expiresAt, purpose = 'signup') {
     try {
       const emailLower = email.toLowerCase();
-      const now = new Date().toISOString();
+      // Delete existing OTP for this email if any
+      await this._query(`DELETE FROM otp_verifications WHERE email = $1`, [emailLower]);
 
-      // Upsert replaces the previous OTP in one round trip instead of DELETE + INSERT.
+      // Insert new OTP
       await this._query(
         `INSERT INTO otp_verifications (email, otp, expires_at, created_at, purpose)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (email) DO UPDATE
-         SET otp = EXCLUDED.otp,
-             expires_at = EXCLUDED.expires_at,
-             created_at = EXCLUDED.created_at,
-             purpose = EXCLUDED.purpose`,
-        [emailLower, otp, expiresAt, now, purpose]
+         VALUES ($1, $2, $3, $4, $5)`,
+        [emailLower, otp, expiresAt, new Date().toISOString(), purpose]
       );
 
-      // Keep the send-history write separate so OTP replacement and audit history
-      // remain explicit and failures are surfaced to the caller.
+      // Record in send history
       await this._query(
         `INSERT INTO otp_send_history (email, purpose, sent_at)
          VALUES ($1, $2, $3)`,
-        [emailLower, purpose, now]
+        [emailLower, purpose, new Date().toISOString()]
       );
 
       return { email: emailLower, otp, expiresAt };
     } catch (error) {
       throw new Error(`Failed to store OTP: ${error.message}`);
     }
-  }
-
-  async enqueueOTPEmail(email, encryptedOtp, expiresAt, purpose = 'signup') {
-    await this._query(
-      `INSERT INTO otp_email_outbox (email, encrypted_otp, expires_at, purpose)
-       VALUES ($1, $2, $3, $4)`,
-      [email.toLowerCase(), encryptedOtp, expiresAt, purpose]
-    );
-    return true;
-  }
-
-  async claimOTPEmailJobs(limit = 10) {
-    const result = await this._query(
-      `WITH candidates AS (
-         SELECT id FROM otp_email_outbox
-         WHERE (status = 'pending' AND next_attempt_at <= NOW())
-            OR (status = 'processing' AND locked_at < NOW() - INTERVAL '2 minutes')
-         ORDER BY created_at
-         FOR UPDATE SKIP LOCKED
-         LIMIT $1
-       )
-       UPDATE otp_email_outbox AS jobs
-       SET status = 'processing', locked_at = NOW()
-       FROM candidates
-       WHERE jobs.id = candidates.id
-       RETURNING jobs.id, jobs.email, jobs.encrypted_otp, jobs.expires_at, jobs.purpose, jobs.attempts`,
-      [limit]
-    );
-    return result.rows;
-  }
-
-  async markOTPEmailJobSent(id) {
-    await this._query(
-      `UPDATE otp_email_outbox
-       SET status = 'sent', sent_at = NOW(), locked_at = NULL, last_error = NULL
-       WHERE id = $1`,
-      [id]
-    );
-  }
-
-  async markOTPEmailJobFailed(id, errorMessage, nextAttemptAt, maxAttempts = 3) {
-    await this._query(
-      `UPDATE otp_email_outbox
-       SET attempts = attempts + 1,
-           status = CASE WHEN attempts + 1 >= $4 THEN 'failed' ELSE 'pending' END,
-           next_attempt_at = $3,
-           locked_at = NULL,
-           last_error = LEFT($2, 1000)
-       WHERE id = $1`,
-      [id, String(errorMessage || 'Email delivery failed'), nextAttemptAt, maxAttempts]
-    );
   }
 
   async getOTP(email) {
