@@ -145,12 +145,12 @@ const AdminDashboard = () => {
         getAllUsersFromAPI(),
         getAllBookings(),
         getAllTestimonials(),
-        fetch('/api/coupons', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+        fetch('/api/coupons', { headers: getAuthHeaders() })
           .then(async (res) => {
             if (!res.ok) throw new Error(`Coupons request failed (${res.status})`);
             return res.json();
           }),
-        fetch('/api/pricing/admin', { headers: getAuthHeaders(), signal: AbortSignal.timeout(15_000) })
+        fetch('/api/pricing/admin', { headers: getAuthHeaders() })
           .then(async (res) => {
             if (!res.ok) throw new Error(`Pricing request failed (${res.status})`);
             return res.json();
