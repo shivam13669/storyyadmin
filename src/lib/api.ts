@@ -43,18 +43,13 @@ export function getAuthHeaders(extra: Record<string, string> = {}): Record<strin
   };
 }
 
-const API_REQUEST_TIMEOUT_MS = 15_000;
-
 function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const token = getAuthToken();
   const headers = new Headers(init.headers);
   if (token && !headers.has('Authorization')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
-
-  // Bound API requests so a stalled backend cannot leave dashboard loading forever.
-  const signal = init.signal ?? AbortSignal.timeout(API_REQUEST_TIMEOUT_MS);
-  return fetch(input, { ...init, headers, signal });
+  return fetch(input, { ...init, headers });
 }
 
 // Debug log for development
