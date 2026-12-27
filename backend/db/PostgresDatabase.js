@@ -1028,6 +1028,57 @@ export class PostgresDatabase extends IDatabase {
     }
   }
 
+  async enqueueOTPEmail(email, encryptedOtp, expiresAt, purpose = 'signup') {
+    await this._query(
+      `INSERT INTO otp_email_outbox (email, encrypted_otp, expires_at, purpose)
+       VALUES ($1, $2, $3, $4)`,
+      [email.toLowerCase(), encryptedOtp, expiresAt, purpose]
+    );
+    return true;
+  }
+
+  async claimOTPEmailJobs(limit = 10) {
+    const result = await this._query(
+      `WITH candidates AS (
+         SELECT id FROM otp_email_outbox
+         WHERE (status = 'pending' AND next_attempt_at <= NOW())
+            OR (status = 'processing' AND locked_at < NOW() - INTERVAL '2 minutes')
+         ORDER BY created_at
+         FOR UPDATE SKIP LOCKED
+         LIMIT $1
+       )
+       UPDATE otp_email_outbox AS jobs
+       SET status = 'processing', locked_at = NOW()
+       FROM candidates
+       WHERE jobs.id = candidates.id
+       RETURNING jobs.id, jobs.email, jobs.encrypted_otp, jobs.expires_at, jobs.purpose, jobs.attempts`,
+      [limit]
+    );
+    return result.rows;
+  }
+
+  async markOTPEmailJobSent(id) {
+    await this._query(
+      `UPDATE otp_email_outbox
+       SET status = 'sent', sent_at = NOW(), locked_at = NULL, last_error = NULL
+       WHERE id = $1`,
+      [id]
+    );
+  }
+
+  async markOTPEmailJobFailed(id, errorMessage, nextAttemptAt, maxAttempts = 3) {
+    await this._query(
+      `UPDATE otp_email_outbox
+       SET attempts = attempts + 1,
+           status = CASE WHEN attempts + 1 >= $4 THEN 'failed' ELSE 'pending' END,
+           next_attempt_at = $3,
+           locked_at = NULL,
+           last_error = LEFT($2, 1000)
+       WHERE id = $1`,
+      [id, String(errorMessage || 'Email delivery failed'), nextAttemptAt, maxAttempts]
+    );
+  }
+
   async getOTP(email) {
     try {
       const emailLower = email.toLowerCase();
