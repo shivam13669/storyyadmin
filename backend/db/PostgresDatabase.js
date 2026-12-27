@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initSqlJs from 'sql.js';
+import bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import { IDatabase } from './IDatabase.js';
 
@@ -630,11 +631,12 @@ export class PostgresDatabase extends IDatabase {
       } = userData;
 
       const emailLower = email.toLowerCase();
+      const hashedPassword = await bcrypt.hash(password, 10);
 
       await this._query(
         `INSERT INTO users (full_name, email, password, country_code, mobile_number, role, signup_date, testimonial_allowed, is_suspended)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [fullName, emailLower, password, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
+        [fullName, emailLower, hashedPassword, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
       );
 
       return this.getUserByEmail(emailLower);
@@ -720,7 +722,9 @@ export class PostgresDatabase extends IDatabase {
 
   async updateUser(id, updates) {
     try {
-      const entries = Object.entries(updates);
+      const normalizedUpdates = { ...updates };
+      if (normalizedUpdates.password) normalizedUpdates.password = await bcrypt.hash(normalizedUpdates.password, 10);
+      const entries = Object.entries(normalizedUpdates);
       if (entries.length === 0) {
         return this.getUserById(id);
       }
