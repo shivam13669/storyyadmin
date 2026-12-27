@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import { hashUserPassword, verifyUserPassword } from '../utils/passwordHash.js';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
@@ -79,14 +79,14 @@ export class UserRepository {
    * Verify password for user
    */
   static async verifyPassword(hashedPassword, plainPassword) {
-    return bcrypt.compare(plainPassword, hashedPassword);
+    return verifyUserPassword(plainPassword, hashedPassword);
   }
 
   /**
    * Hash password
    */
   static async hashPassword(password) {
-    return bcrypt.hash(password, 10);
+    return hashUserPassword(password);
   }
 
   /**
