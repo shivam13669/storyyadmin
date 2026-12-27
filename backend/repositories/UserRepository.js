@@ -1,4 +1,4 @@
-import { verifyUserPassword } from '../utils/passwordHash.js';
+import bcrypt from 'bcrypt';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
@@ -79,7 +79,7 @@ export class UserRepository {
    * Verify password for user
    */
   static async verifyPassword(hashedPassword, plainPassword) {
-    return verifyUserPassword(plainPassword, hashedPassword);
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 
   /**
@@ -165,6 +165,7 @@ export class UserRepository {
     }
 
     await db.updateUser(id, { isSuspended: 0 });
+
     return true;
   }
 
