@@ -1,4 +1,3 @@
-import bcrypt from 'bcrypt';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
@@ -337,12 +336,11 @@ export class SQLiteDatabase extends IDatabase {
       } = userData;
 
       const emailLower = email.toLowerCase();
-      const hashedPassword = await bcrypt.hash(password, 10);
 
       this.db.run(
         `INSERT INTO users (fullName, email, password, mobileNumber, countryCode, role, signupDate, testimonialAllowed, isSuspended)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [fullName, emailLower, hashedPassword, mobileNumber, countryCode, role, new Date().toISOString(), testimonialAllowed, isSuspended]
+        [fullName, emailLower, password, mobileNumber, countryCode, role, new Date().toISOString(), testimonialAllowed, isSuspended]
       );
 
       this._save();
