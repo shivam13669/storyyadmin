@@ -840,7 +840,9 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {recentUsers.length > 0 ? (
+                      {usersLoading ? (
+                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                      ) : recentUsers.length > 0 ? (
                         recentUsers.map((u) => (
                           <div key={u.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
@@ -881,7 +883,9 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {recentBookings.length > 0 ? (
+                      {bookingsLoading ? (
+                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                      ) : recentBookings.length > 0 ? (
                         recentBookings.map((b) => (
                           <div key={b.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
@@ -924,7 +928,9 @@ const AdminDashboard = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
-                      {recentTestimonials.length > 0 ? (
+                      {testimonialsLoading ? (
+                        <div className="flex items-center justify-center py-4"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" /></div>
+                      ) : recentTestimonials.length > 0 ? (
                         recentTestimonials.map((t) => (
                           <div key={t.id} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
                             <div>
