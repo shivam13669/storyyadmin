@@ -312,6 +312,24 @@ export class PostgresDatabase extends IDatabase {
     await this._query(`CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_testimonials_user_id ON testimonials(user_id)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_coupons_code ON coupons(code)`);
+    await this._query(`
+      CREATE TABLE IF NOT EXISTS otp_email_outbox (
+        id BIGSERIAL PRIMARY KEY,
+        email TEXT NOT NULL,
+        encrypted_otp TEXT NOT NULL,
+        purpose TEXT NOT NULL DEFAULT 'signup',
+        expires_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        attempts INTEGER NOT NULL DEFAULT 0,
+        next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        locked_at TIMESTAMPTZ,
+        last_error TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        sent_at TIMESTAMPTZ
+      )
+    `);
+    await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_email_outbox_pending ON otp_email_outbox(status, next_attempt_at, created_at)`);
+
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_verifications_email ON otp_verifications(email)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_send_history_email_purpose ON otp_send_history(email, purpose)`);
     await this._query(`CREATE INDEX IF NOT EXISTS idx_otp_attempts_email ON otp_attempts(email)`);
@@ -1011,6 +1029,57 @@ export class PostgresDatabase extends IDatabase {
     } catch (error) {
       throw new Error(`Failed to store OTP: ${error.message}`);
     }
+  }
+
+  async enqueueOTPEmail(email, encryptedOtp, expiresAt, purpose = 'signup') {
+    await this._query(
+      `INSERT INTO otp_email_outbox (email, encrypted_otp, expires_at, purpose)
+       VALUES ($1, $2, $3, $4)`,
+      [email.toLowerCase(), encryptedOtp, expiresAt, purpose]
+    );
+    return true;
+  }
+
+  async claimOTPEmailJobs(limit = 10) {
+    const result = await this._query(
+      `WITH candidates AS (
+         SELECT id FROM otp_email_outbox
+         WHERE (status = 'pending' AND next_attempt_at <= NOW())
+            OR (status = 'processing' AND locked_at < NOW() - INTERVAL '2 minutes')
+         ORDER BY created_at
+         FOR UPDATE SKIP LOCKED
+         LIMIT $1
+       )
+       UPDATE otp_email_outbox AS jobs
+       SET status = 'processing', locked_at = NOW()
+       FROM candidates
+       WHERE jobs.id = candidates.id
+       RETURNING jobs.id, jobs.email, jobs.encrypted_otp, jobs.expires_at, jobs.purpose, jobs.attempts`,
+      [limit]
+    );
+    return result.rows;
+  }
+
+  async markOTPEmailJobSent(id) {
+    await this._query(
+      `UPDATE otp_email_outbox
+       SET status = 'sent', sent_at = NOW(), locked_at = NULL, last_error = NULL
+       WHERE id = $1`,
+      [id]
+    );
+  }
+
+  async markOTPEmailJobFailed(id, errorMessage, nextAttemptAt, maxAttempts = 3) {
+    await this._query(
+      `UPDATE otp_email_outbox
+       SET attempts = attempts + 1,
+           status = CASE WHEN attempts + 1 >= $4 THEN 'failed' ELSE 'pending' END,
+           next_attempt_at = $3,
+           locked_at = NULL,
+           last_error = LEFT($2, 1000)
+       WHERE id = $1`,
+      [id, String(errorMessage || 'Email delivery failed'), nextAttemptAt, maxAttempts]
+    );
   }
 
   async getOTP(email) {
