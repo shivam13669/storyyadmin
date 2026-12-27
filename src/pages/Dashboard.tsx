@@ -221,7 +221,7 @@ const Dashboard = () => {
   const loadData = async () => {
     if (!user?.id) return;
 
-    setLoading(false);
+    setLoading(true);
     setBookingsLoading(true);
     setTestimonialsLoading(true);
 
@@ -242,6 +242,7 @@ const Dashboard = () => {
       .finally(() => setTestimonialsLoading(false));
 
     await Promise.all([bookingsRequest, testimonialsRequest]);
+    setLoading(false);
   };
 
   // Load user data when user is available
@@ -901,6 +902,9 @@ const Dashboard = () => {
               </Card>
             </>
           ) : activeNav === "bookings" ? (
+            bookingsLoading ? (
+              <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600"></div></div>
+            ) : (
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">My Bookings</h3>
@@ -931,7 +935,11 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+            )
           ) : activeNav === "reviews" ? (
+            testimonialsLoading ? (
+              <div className="flex items-center justify-center h-64"><div className="animate-spin rounded-full h-9 w-9 border-b-2 border-blue-600"></div></div>
+            ) : (
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-semibold text-gray-900">My Reviews</h3>
@@ -967,6 +975,7 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+            )
           ) : activeNav === "profile" ? (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
