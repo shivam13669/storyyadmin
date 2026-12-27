@@ -143,7 +143,7 @@ const AdminDashboard = () => {
 
   // Fetch each admin report independently; a slow endpoint never blocks other sections.
   const loadData = async () => {
-    setLoading(false);
+    setLoading(true);
     setUsersLoading(true);
     setBookingsLoading(true);
     setTestimonialsLoading(true);
@@ -199,6 +199,7 @@ const AdminDashboard = () => {
       .finally(() => setPricingLoading(false));
 
     await Promise.all([usersRequest, bookingsRequest, testimonialsRequest, couponsRequest, pricingRequest]);
+    setLoading(false);
   };
 
   const handleLogout = () => {
