@@ -23,10 +23,11 @@ export class UserRepository {
       throw new Error('Mobile number already registered');
     }
 
+    const hashedPassword = await this.hashPassword(password);
     const user = await db.createUser({
       fullName,
       email,
-      password,
+      password: hashedPassword,
       mobileNumber,
       countryCode,
       role: 'user',
