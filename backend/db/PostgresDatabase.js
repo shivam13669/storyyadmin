@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import initSqlJs from 'sql.js';
+import bcrypt from 'bcrypt';
 import { Pool } from 'pg';
 import { IDatabase } from './IDatabase.js';
 
@@ -630,11 +631,12 @@ export class PostgresDatabase extends IDatabase {
       } = userData;
 
       const emailLower = email.toLowerCase();
+      const hashedPassword = await bcrypt.hash(password, 10);
 
       await this._query(
         `INSERT INTO users (full_name, email, password, country_code, mobile_number, role, signup_date, testimonial_allowed, is_suspended)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [fullName, emailLower, password, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
+        [fullName, emailLower, hashedPassword, countryCode, mobileNumber, role, new Date().toISOString(), this._toBoolean(testimonialAllowed), this._toBoolean(isSuspended)]
       );
 
       return this.getUserByEmail(emailLower);
@@ -1003,26 +1005,21 @@ export class PostgresDatabase extends IDatabase {
   async storeOTP(email, otp, expiresAt, purpose = 'signup') {
     try {
       const emailLower = email.toLowerCase();
-      const now = new Date().toISOString();
+      // Delete existing OTP for this email if any
+      await this._query(`DELETE FROM otp_verifications WHERE email = $1`, [emailLower]);
 
-      // Upsert replaces the previous OTP in one round trip instead of DELETE + INSERT.
+      // Insert new OTP
       await this._query(
         `INSERT INTO otp_verifications (email, otp, expires_at, created_at, purpose)
-         VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT (email) DO UPDATE
-         SET otp = EXCLUDED.otp,
-             expires_at = EXCLUDED.expires_at,
-             created_at = EXCLUDED.created_at,
-             purpose = EXCLUDED.purpose`,
-        [emailLower, otp, expiresAt, now, purpose]
+         VALUES ($1, $2, $3, $4, $5)`,
+        [emailLower, otp, expiresAt, new Date().toISOString(), purpose]
       );
 
-      // Keep the send-history write separate so OTP replacement and audit history
-      // remain explicit and failures are surfaced to the caller.
+      // Record in send history
       await this._query(
         `INSERT INTO otp_send_history (email, purpose, sent_at)
          VALUES ($1, $2, $3)`,
-        [emailLower, purpose, now]
+        [emailLower, purpose, new Date().toISOString()]
       );
 
       return { email: emailLower, otp, expiresAt };

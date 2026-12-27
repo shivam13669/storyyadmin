@@ -1,4 +1,4 @@
-import { hashUserPassword, verifyUserPassword } from '../utils/passwordHash.js';
+import bcrypt from 'bcrypt';
 import { getDB } from '../db/index.js';
 
 export class UserRepository {
@@ -23,11 +23,10 @@ export class UserRepository {
       throw new Error('Mobile number already registered');
     }
 
-    const hashedPassword = await this.hashPassword(password);
     const user = await db.createUser({
       fullName,
       email,
-      password: hashedPassword,
+      password,
       mobileNumber,
       countryCode,
       role: 'user',
@@ -80,14 +79,14 @@ export class UserRepository {
    * Verify password for user
    */
   static async verifyPassword(hashedPassword, plainPassword) {
-    return verifyUserPassword(plainPassword, hashedPassword);
+    return bcrypt.compare(plainPassword, hashedPassword);
   }
 
   /**
    * Hash password
    */
   static async hashPassword(password) {
-    return hashUserPassword(password);
+    return bcrypt.hash(password, 10);
   }
 
   /**
