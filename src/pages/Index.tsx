@@ -31,7 +31,7 @@ const HOME_HERO_CONTENT = {
   titlePrefix: "Roads that lead to",
   titleSecondLinePrefix: "the",
   titleItalic: "high mountains.",
-  subtitle: "Ladakh, Spiti, Zanskar and beyond, with routes planned by riders who have covered every stretch of these mountains through every season.",
+  subtitle: "Guided journeys across Ladakh, Spiti, Zanskar & beyond.",
   ctaLabel: "Explore Expeditions",
   ctaTo: "/destinations",
 };
@@ -315,8 +315,8 @@ const Index = () => {
           <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
         </video>
 
-        {/* Editorial Scrim Overlay - uniform dim level matching hero.png */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/45 sm:from-black/70 sm:via-black/40 sm:to-black/20" />
+        {/* Editorial Scrim Overlay - lighter right side so the video breathes */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/35 sm:from-black/60 sm:via-black/25 sm:to-black/10" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Hero Content - Left aligned on all breakpoints */}
@@ -381,9 +381,8 @@ const Index = () => {
         </Link>
       </div>
 
-
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
-      <section id="popular-destinations" className="pt-8 pb-14 sm:pt-10 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
+      <section id="popular-destinations" className="pt-12 pb-14 sm:pt-14 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
