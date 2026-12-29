@@ -318,7 +318,7 @@ const Index = () => {
 
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
-      <section className="relative h-screen w-full overflow-hidden bg-slate-900">
+      <section className="relative h-[600px] sm:h-screen w-full overflow-hidden bg-slate-900">
         <video
           className="absolute inset-0 h-full w-full object-cover"
           autoPlay
@@ -332,27 +332,27 @@ const Index = () => {
         </video>
 
         {/* Left-to-right gradient overlay: darker behind left-aligned text, clear over the right side of the video */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/35 sm:from-black/60 sm:via-black/25 sm:to-black/10" />
         {/* Top gradient overlay so navbar links remain readable over bright video frames */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Left-Aligned Hero Content (matching exact Go4Explore typography & spacing) */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-start px-5 sm:px-6 lg:px-6 pt-28 sm:pt-32">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-start px-5 sm:px-6 lg:px-6 pt-16 pb-6 sm:pt-32 sm:pb-0">
           <div className="w-full max-w-[680px] flex flex-col items-start text-left">
             {/* Handwritten Cursive Eyebrow */}
-            <p className="mb-1 font-['Caveat',cursive] text-[26px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#fff602] [text-shadow:0_2px_10px_rgba(0,0,0,0.5)]">
+            <p className="mb-1 font-['Caveat',cursive] text-[22px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#fff602] [text-shadow:0_2px_10px_rgba(0,0,0,0.5)]">
               {HOME_HERO_CONTENT.eyebrow}
             </p>
 
             {/* Bold 2-Line Headline */}
-            <h1 className="mb-[14px] font-['Plus_Jakarta_Sans',sans-serif] text-[42px] sm:text-[54px] lg:text-[60px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.6)]">
+            <h1 className="mb-2.5 sm:mb-[14px] font-['Plus_Jakarta_Sans',sans-serif] text-[32px] sm:text-[54px] lg:text-[60px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.6)]">
               {HOME_HERO_CONTENT.titleLine1}
               <br />
               {HOME_HERO_CONTENT.titleLine2}
             </h1>
 
             {/* Light 2-Line Subtitle */}
-            <p className="mb-[26px] max-w-[650px] font-['Plus_Jakarta_Sans',sans-serif] text-[15px] sm:text-[18px] font-light leading-[26px] text-white/90">
+            <p className="mb-5 sm:mb-[26px] max-w-[650px] font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[18px] font-light leading-[20px] sm:leading-[26px] text-white/90">
               {HOME_HERO_CONTENT.subtitleLine1}
               <br className="hidden sm:block" />{" "}
               {HOME_HERO_CONTENT.subtitleLine2}
@@ -361,23 +361,23 @@ const Index = () => {
             {/* Glassmorphic Pill Search Bar with Circular Icon Button */}
             <form
               onSubmit={handleHeroSearch}
-              className="flex h-[58px] sm:h-[59.6px] w-full max-w-[680px] items-center gap-3 rounded-full border border-white/35 bg-white/[0.22] py-[6px] pl-[20px] sm:pl-[24px] pr-[8px] shadow-[0_12px_36px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-colors focus-within:border-white/60 focus-within:bg-white/[0.28]"
+              className="flex h-[50px] sm:h-[59.6px] w-full max-w-[680px] items-center gap-2.5 sm:gap-3 rounded-full border border-white/35 bg-white/[0.22] py-[5px] sm:py-[6px] pl-[16px] sm:pl-[24px] pr-[6px] sm:pr-[8px] shadow-[0_12px_36px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.2)] transition-colors focus-within:border-white/60 focus-within:bg-white/[0.28]"
             >
-              <MapPin className="h-[18px] w-[18px] shrink-0 text-white/95" />
+              <MapPin className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px] shrink-0 text-white/95" />
               <input
                 type="text"
                 value={heroSearchQuery}
                 onChange={(e) => setHeroSearchQuery(e.target.value)}
                 placeholder="Search the experiences, destinations...."
                 aria-label="Search experiences and destinations"
-                className="flex-1 min-w-0 bg-transparent font-['Plus_Jakarta_Sans',sans-serif] text-[15px] sm:text-[16px] font-medium text-white placeholder:text-white/90 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent font-['Plus_Jakarta_Sans',sans-serif] text-[13.5px] sm:text-[16px] font-medium text-white placeholder:text-white/90 focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Search trips"
-                className="flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2755b0] to-[#1e428a] text-white shadow-[0_4px_14px_rgba(39,85,176,0.4)] transition-transform duration-200 hover:scale-105"
+                className="flex h-[38px] w-[38px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2755b0] to-[#1e428a] text-white shadow-[0_4px_14px_rgba(39,85,176,0.4)] transition-transform duration-200 hover:scale-105"
               >
-                <Search className="h-5 w-5" />
+                <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             </form>
           </div>
