@@ -29,10 +29,11 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "EXPLORE • RIDE • BELONG",
-  titlePrefix: "Discover India's",
-  titleHighlight: "Wildest Journeys",
-  subtitle: "Curated expeditions across Ladakh, Zanskar, Tawang, Bhutan & Nepal.",
+  eyebrow: "Where Every Mile Tells a Story",
+  titleLine1: "Roads Worth",
+  titleLine2: "Remembering",
+  subtitleLine1: "Small-group bike trips & scenic escapes across Ladakh, Zanskar, Bhutan & Nepal.",
+  subtitleLine2: "Planned by riders who know every turn, stay, and season.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -330,88 +331,55 @@ const Index = () => {
           <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
         </video>
 
-        {/* Subtle dark overlay to keep hero text readable without dimming the video */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" />
+        {/* Left-to-right gradient overlay: darker behind left-aligned text, clear over the right side of the video */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
         {/* Top gradient overlay so navbar links remain readable over bright video frames */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
-        {/* Redesigned Centered Hero Content */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] flex-col items-center justify-center px-5 sm:px-8 pt-20 pb-24 text-center">
-          {/* Eyebrow Pill */}
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white/95 backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F29938]" />
-            <span>{HOME_HERO_CONTENT.eyebrow}</span>
-          </div>
+        {/* Left-Aligned Hero Content (matching exact Go4Explore typography & spacing) */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 sm:px-8 lg:px-14 pt-16">
+          <div className="w-full max-w-[680px] flex flex-col items-start text-left">
+            {/* Handwritten Cursive Eyebrow */}
+            <p className="mb-1 font-['Caveat',cursive] text-[26px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#fff602] drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]">
+              {HOME_HERO_CONTENT.eyebrow}
+            </p>
 
-          {/* Main Headline */}
-          <h1 className="font-fraunces text-[40px] sm:text-[62px] lg:text-[78px] font-normal leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
-            {HOME_HERO_CONTENT.titlePrefix}
-            <br />
-            <span className="italic text-[#F29938]">{HOME_HERO_CONTENT.titleHighlight}</span>
-          </h1>
+            {/* Bold 2-Line Headline */}
+            <h1 className="mb-[14px] font-['Plus_Jakarta_Sans',sans-serif] text-[42px] sm:text-[54px] lg:text-[60px] font-semibold leading-[1.12] tracking-[-0.02em] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">
+              {HOME_HERO_CONTENT.titleLine1}
+              <br />
+              {HOME_HERO_CONTENT.titleLine2}
+            </h1>
 
-          {/* Short Subtitle */}
-          <p className="mt-4 sm:mt-5 max-w-2xl text-sm sm:text-base md:text-lg font-normal leading-relaxed text-white/90 drop-shadow-sm">
-            {HOME_HERO_CONTENT.subtitle}
-          </p>
+            {/* Light 2-Line Subtitle */}
+            <p className="mb-[26px] max-w-[650px] font-['Plus_Jakarta_Sans',sans-serif] text-[15px] sm:text-[18px] font-light leading-[26px] text-white/90 drop-shadow-sm">
+              {HOME_HERO_CONTENT.subtitleLine1}
+              <br className="hidden sm:block" />{" "}
+              {HOME_HERO_CONTENT.subtitleLine2}
+            </p>
 
-          {/* Interactive Search Bar (inside hero, clean flat bottom edge) */}
-          <form
-            onSubmit={handleHeroSearch}
-            className="mt-7 sm:mt-9 w-full max-w-2xl rounded-2xl sm:rounded-full bg-white/95 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.35)] backdrop-blur-md border border-white/60"
-          >
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1">
-              <div className="flex flex-1 items-center gap-2.5 px-4 py-2.5 sm:py-2">
-                <MapPin className="h-4 w-4 text-[#F29938] shrink-0" />
-                <input
-                  type="text"
-                  value={heroSearchQuery}
-                  onChange={(e) => setHeroSearchQuery(e.target.value)}
-                  placeholder="Where do you want to go? (e.g. Ladakh, Bhutan...)"
-                  aria-label="Search destinations"
-                  className="w-full bg-transparent text-sm sm:text-[15px] font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none"
-                />
-              </div>
+            {/* Glassmorphic Pill Search Bar with Circular Icon Button */}
+            <form
+              onSubmit={handleHeroSearch}
+              className="flex h-[58px] sm:h-[60px] w-full max-w-[680px] items-center rounded-full border border-white/35 bg-white/[0.22] py-[6px] pl-[20px] sm:pl-[24px] pr-[8px] shadow-[0_12px_36px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.2)] backdrop-blur-md transition-colors focus-within:border-white/60 focus-within:bg-white/[0.28]"
+            >
+              <input
+                type="text"
+                value={heroSearchQuery}
+                onChange={(e) => setHeroSearchQuery(e.target.value)}
+                placeholder="Where would you like to travel next?"
+                aria-label="Search destinations"
+                className="flex-1 min-w-0 bg-transparent font-['Plus_Jakarta_Sans',sans-serif] text-[15px] sm:text-[16px] font-medium text-white placeholder:text-white/85 focus:outline-none"
+              />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-full bg-[#F29938] px-7 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#e0852a] shrink-0"
+                aria-label="Search trips"
+                className="flex h-[44px] w-[44px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full bg-[#F29938] text-white shadow-[0_4px_14px_rgba(242,153,56,0.45)] transition-all duration-200 hover:bg-[#e0852a] hover:scale-105"
               >
-                <Search className="h-4 w-4" />
-                <span>Explore</span>
+                <Search className="h-5 w-5" />
               </button>
-            </div>
-          </form>
-
-          {/* Quick Destination Chips */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            {POPULAR_DESTINATIONS.map((dest) => (
-              <Link
-                key={dest.slug}
-                to={`/destinations/${dest.slug}`}
-                className="rounded-full border border-white/25 bg-black/20 px-3.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm transition-colors duration-200 hover:border-white/70 hover:bg-white hover:text-slate-900"
-              >
-                {dest.name}
-              </Link>
-            ))}
+            </form>
           </div>
-        </div>
-
-        {/* Minimal Bottom Trust Strip inside Hero */}
-        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 text-xs sm:text-[13px] font-medium text-white/90">
-          <span className="inline-flex items-center gap-1.5">
-            <Star className="h-3.5 w-3.5 fill-[#F29938] text-[#F29938]" />
-            4.9 Rated Expeditions
-          </span>
-          <span className="hidden sm:inline text-white/40">•</span>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#F29938]" />
-            10,000+ Happy Travellers
-          </span>
-          <span className="hidden sm:inline text-white/40">•</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Compass className="h-3.5 w-3.5 text-[#F29938]" />
-            Local Road Captains
-          </span>
         </div>
 
       </section>
