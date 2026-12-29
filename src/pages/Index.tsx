@@ -337,7 +337,7 @@ const Index = () => {
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
         {/* Left-Aligned Hero Content (matching exact Go4Explore typography & spacing) */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-start px-5 sm:px-6 lg:px-6 pt-16 pb-6 sm:pt-32 sm:pb-0">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-start px-5 sm:px-6 lg:px-6 pt-16 pb-6 sm:pb-0">
           <div className="w-full max-w-[680px] flex flex-col items-start text-left">
             {/* Handwritten Cursive Eyebrow */}
             <p className="mb-1 font-['Caveat',cursive] text-[22px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#fff602] [text-shadow:0_2px_10px_rgba(0,0,0,0.5)]">
