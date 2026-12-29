@@ -315,10 +315,6 @@ const Index = () => {
           <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
         </video>
 
-        {/* Editorial Scrim Overlay - lighter right side so the video breathes */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/35 sm:from-black/60 sm:via-black/25 sm:to-black/10" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
-
         {/* Hero Content - Left aligned on all breakpoints */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
           <div className="max-w-6xl flex flex-col text-left items-start">
@@ -380,6 +376,7 @@ const Index = () => {
           </span>
         </Link>
       </div>
+
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-12 pb-14 sm:pt-14 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
