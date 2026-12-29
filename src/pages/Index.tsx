@@ -900,23 +900,41 @@ const Index = () => {
           {/* Mobile/Tablet Bottom Controls (Synced with both Swipe Scroll and Next/Prev) */}
           {filteredTours.length > 1 && (
             <div className="flex lg:hidden mt-6 items-center justify-between gap-3">
-              <div className="flex items-center overflow-x-auto scrollbar-hide">
-                {filteredTours.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    aria-label={`Slide to card ${idx + 1}`}
-                    onClick={() => scrollMobileTourTo(idx)}
-                    className="flex h-6 shrink-0 items-center justify-center rounded-full px-1"
-                  >
-                    <span
-                      className={`h-2 rounded-full transition-all duration-300 ${mobileTourIndex === idx
-                        ? "w-5 bg-[#5bc1d5]"
-                        : "w-2 bg-gray-300"
-                        }`}
-                    />
-                  </button>
-                ))}
+              <div className="flex items-center">
+                {(() => {
+                  const maxDots = 5;
+                  const total = filteredTours.length;
+                  const windowSize = Math.min(maxDots, total);
+                  const start = Math.max(
+                    0,
+                    Math.min(mobileTourIndex - Math.floor(windowSize / 2), total - windowSize)
+                  );
+                  return Array.from({ length: windowSize }, (_, offset) => {
+                    const idx = start + offset;
+                    const isEdge =
+                      (offset === 0 && start > 0) ||
+                      (offset === windowSize - 1 && start + windowSize < total);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        aria-label={`Slide to card ${idx + 1}`}
+                        onClick={() => scrollMobileTourTo(idx)}
+                        className="flex h-6 shrink-0 items-center justify-center rounded-full px-1"
+                      >
+                        <span
+                          className={`rounded-full transition-all duration-300 ${
+                            mobileTourIndex === idx
+                              ? "h-2 w-5 bg-[#5bc1d5]"
+                              : isEdge
+                              ? "h-1.5 w-1.5 bg-gray-300"
+                              : "h-2 w-2 bg-gray-300"
+                          }`}
+                        />
+                      </button>
+                    );
+                  });
+                })()}
               </div>
 
               <div className="flex items-center gap-4 text-sm font-medium shrink-0">
