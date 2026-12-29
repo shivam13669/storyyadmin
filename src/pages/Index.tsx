@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -7,7 +7,9 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  MapPin,
   Phone,
+  Search,
   Star,
   ShieldCheck,
   Compass,
@@ -27,13 +29,10 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "EXPEDITIONS • TRAVEL • ADVENTURE",
-  titlePrefix: "Roads that lead to",
-  titleSecondLinePrefix: "the",
-  titleItalic: "high mountains.",
-  subtitle: "Guided journeys across Ladakh, Spiti, Zanskar & beyond.",
-  ctaLabel: "Explore Expeditions",
-  ctaTo: "/destinations",
+  eyebrow: "EXPLORE • RIDE • BELONG",
+  titlePrefix: "Discover India's",
+  titleHighlight: "Wildest Journeys",
+  subtitle: "Curated expeditions across Ladakh, Zanskar, Tawang, Bhutan & Nepal.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -237,8 +236,29 @@ const Index = () => {
   const [tourIndex, setTourIndex] = useState(0);
   const [mobileTourIndex, setMobileTourIndex] = useState(0);
   const [destMenuOpen, setDestMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const [heroSearchQuery, setHeroSearchQuery] = useState("");
   const destMenuRef = useRef<HTMLDivElement>(null);
   const mobileToursRef = useRef<HTMLDivElement>(null);
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const query = heroSearchQuery.trim().toLowerCase();
+    if (!query) {
+      navigate("/destinations");
+      return;
+    }
+    const matchedDest = destinations.find(
+      (d) =>
+        d.name.toLowerCase().includes(query) ||
+        d.slug.toLowerCase().includes(query)
+    );
+    if (matchedDest) {
+      navigate(`/destinations/${matchedDest.slug}`);
+      return;
+    }
+    navigate("/destinations");
+  };
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -283,11 +303,6 @@ const Index = () => {
     }
   };
 
-  const currentSlide = HOME_HERO_CONTENT;
-  const titleWords = currentSlide.titleItalic.split(" ");
-  const titleLastWord = titleWords.pop();
-  const titleSecondLineLead = [currentSlide.titleSecondLinePrefix, ...titleWords].filter(Boolean).join(" ");
-
   return (
     <div className="w-full flex flex-col bg-white text-[#181A1F] font-sans">
       <SEO
@@ -316,72 +331,90 @@ const Index = () => {
         </video>
 
         {/* Subtle dark overlay to keep hero text readable without dimming the video */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/20 to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" />
         {/* Top gradient overlay so navbar links remain readable over bright video frames */}
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
 
-        {/* Hero Content - Left aligned on all breakpoints */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
-          <div className="max-w-6xl flex flex-col text-left items-start">
-            {/* Eyebrow */}
-            <div className="mb-3 sm:mb-5 flex items-center gap-4 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90">
-              <span className="hidden sm:inline-block h-px w-14 bg-white/45" />
-              <span>{currentSlide.eyebrow}</span>
+        {/* Redesigned Centered Hero Content */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1200px] flex-col items-center justify-center px-5 sm:px-8 pt-20 pb-24 text-center">
+          {/* Eyebrow Pill */}
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/25 px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white/95 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F29938]" />
+            <span>{HOME_HERO_CONTENT.eyebrow}</span>
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="font-fraunces text-[40px] sm:text-[62px] lg:text-[78px] font-normal leading-[1.03] tracking-[-0.03em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
+            {HOME_HERO_CONTENT.titlePrefix}
+            <br />
+            <span className="italic text-[#F29938]">{HOME_HERO_CONTENT.titleHighlight}</span>
+          </h1>
+
+          {/* Short Subtitle */}
+          <p className="mt-4 sm:mt-5 max-w-2xl text-sm sm:text-base md:text-lg font-normal leading-relaxed text-white/90 drop-shadow-sm">
+            {HOME_HERO_CONTENT.subtitle}
+          </p>
+
+          {/* Interactive Search Bar (inside hero, clean flat bottom edge) */}
+          <form
+            onSubmit={handleHeroSearch}
+            className="mt-7 sm:mt-9 w-full max-w-2xl rounded-2xl sm:rounded-full bg-white/95 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.35)] backdrop-blur-md border border-white/60"
+          >
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-1">
+              <div className="flex flex-1 items-center gap-2.5 px-4 py-2.5 sm:py-2">
+                <MapPin className="h-4 w-4 text-[#F29938] shrink-0" />
+                <input
+                  type="text"
+                  value={heroSearchQuery}
+                  onChange={(e) => setHeroSearchQuery(e.target.value)}
+                  placeholder="Where do you want to go? (e.g. Ladakh, Bhutan...)"
+                  aria-label="Search destinations"
+                  className="w-full bg-transparent text-sm sm:text-[15px] font-medium text-slate-900 placeholder:text-slate-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-full bg-[#F29938] px-7 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#e0852a] shrink-0"
+              >
+                <Search className="h-4 w-4" />
+                <span>Explore</span>
+              </button>
             </div>
+          </form>
 
-            {/* Main Serif Headline (2-line editorial balance across all slides) */}
-            <h1 className="font-fraunces text-[40px] sm:text-[64px] lg:text-[94.3328px] font-normal leading-[0.96] tracking-[-0.035em] text-[#fff6ec] drop-shadow-sm">
-              {currentSlide.titlePrefix}
-              <br />
-              {titleSecondLineLead ? `${titleSecondLineLead} ` : ""}
-              <span className="italic font-normal text-[#F29938]">{titleLastWord}</span>
-            </h1>
-
-            {/* Optional Subtitle */}
-            {"subtitle" in currentSlide && currentSlide.subtitle && (
-              <p className="mt-3 sm:mt-5 font-serif text-sm sm:text-lg md:text-[21px] text-white/95 font-normal tracking-wide max-w-xl">
-                {currentSlide.subtitle}
-              </p>
-            )}
-
-            {/* Glassy Pill CTA */}
-            <Link
-              to={currentSlide.ctaTo}
-              className="mt-5 sm:mt-8 inline-flex items-center gap-2.5 rounded-full border border-white/75 bg-black/25 px-6 py-2.5 sm:px-8 sm:py-3 font-serif text-sm sm:text-[15px] font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white hover:text-slate-950"
-            >
-              {currentSlide.ctaLabel}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          {/* Quick Destination Chips */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {POPULAR_DESTINATIONS.map((dest) => (
+              <Link
+                key={dest.slug}
+                to={`/destinations/${dest.slug}`}
+                className="rounded-full border border-white/25 bg-black/20 px-3.5 py-1 text-xs font-medium text-white/90 backdrop-blur-sm transition-colors duration-200 hover:border-white/70 hover:bg-white hover:text-slate-900"
+              >
+                {dest.name}
+              </Link>
+            ))}
           </div>
         </div>
 
-      </section>
-
-      {/* Hero Search Bar - straddles the hero's bottom edge */}
-      <div className="relative z-20 -mt-40 sm:-mt-14 mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-14">
-        <Link
-          to="/destinations"
-          className="group flex flex-col sm:flex-row overflow-hidden rounded-2xl sm:rounded-full bg-white text-slate-900 shadow-2xl sm:p-1.5"
-        >
-          <div className="flex-1 border-t first:border-t-0 sm:border-t-0 sm:border-l first:sm:border-l-0 border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Where to?</p>
-            <p className="mt-0.5 text-sm font-medium">All destinations</p>
-          </div>
-          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">When?</p>
-            <p className="mt-0.5 text-sm font-medium">Any time of year</p>
-          </div>
-          <div className="flex-1 border-t sm:border-t-0 sm:border-l border-slate-200 px-5 py-3 sm:px-7 sm:py-3.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-slate-500">Who with?</p>
-            <p className="mt-0.5 text-sm font-medium">Solo, couple or group</p>
-          </div>
-          <span className="flex items-center justify-center gap-2 bg-[#F29938] px-8 py-4 sm:py-3.5 text-sm font-medium text-white transition-colors group-hover:bg-[#e0852a] sm:rounded-full">
-            Search trips
-            <ArrowRight className="h-4 w-4" />
+        {/* Minimal Bottom Trust Strip inside Hero */}
+        <div className="absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5 text-xs sm:text-[13px] font-medium text-white/90">
+          <span className="inline-flex items-center gap-1.5">
+            <Star className="h-3.5 w-3.5 fill-[#F29938] text-[#F29938]" />
+            4.9 Rated Expeditions
           </span>
-        </Link>
-      </div>
+          <span className="hidden sm:inline text-white/40">•</span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#F29938]" />
+            10,000+ Happy Travellers
+          </span>
+          <span className="hidden sm:inline text-white/40">•</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Compass className="h-3.5 w-3.5 text-[#F29938]" />
+            Local Road Captains
+          </span>
+        </div>
 
+      </section>
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
       <section id="popular-destinations" className="pt-12 pb-14 sm:pt-14 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
