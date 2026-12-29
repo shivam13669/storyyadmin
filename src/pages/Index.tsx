@@ -29,11 +29,11 @@ import { buildHomeSEO } from "@/lib/seoShared";
 import { useCurrency, parsePrice } from "@/context/CurrencyContext";
 
 const HOME_HERO_CONTENT = {
-  eyebrow: "#1 Travel Experiences Platform in India",
-  titleLine1: "Discover",
-  titleLine2: "Handpicked Trips",
-  subtitleLine1: "Handpicked travel experiences across India & beyond.",
-  subtitleLine2: "Find the best bike trips, road journeys, and unforgettable routes.",
+  eyebrow: "India's Trusted Road & Group Trip Brand",
+  titleLine1: "Explore",
+  titleLine2: "Crafted Journeys",
+  subtitleLine1: "Thoughtfully planned bike & road trips across India.",
+  subtitleLine2: "Explore Ladakh, Zanskar, Tawang, Bhutan, Nepal & Meghalaya trails.",
 };
 
 const POPULAR_DESTINATIONS = [
@@ -345,14 +345,14 @@ const Index = () => {
             </p>
 
             {/* Bold 2-Line Headline */}
-            <h1 className="mb-2.5 sm:mb-[14px] font-['Plus_Jakarta_Sans',sans-serif] text-[32px] sm:text-[54px] lg:text-[60px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.6)]">
+            <h1 className="mb-2.5 sm:mb-[14px] font-['DM_Sans',sans-serif] text-[32px] sm:text-[54px] lg:text-[60px] font-semibold leading-[1.12] tracking-[-0.02em] text-white [text-shadow:0_4px_20px_rgba(0,0,0,0.6)]">
               {HOME_HERO_CONTENT.titleLine1}
               <br />
               {HOME_HERO_CONTENT.titleLine2}
             </h1>
 
             {/* Light 2-Line Subtitle */}
-            <p className="mb-5 sm:mb-[26px] max-w-[650px] font-['Plus_Jakarta_Sans',sans-serif] text-[13px] sm:text-[18px] font-light leading-[20px] sm:leading-[26px] text-white/90">
+            <p className="mb-5 sm:mb-[26px] max-w-[650px] font-['DM_Sans',sans-serif] text-[13px] sm:text-[18px] font-light leading-[20px] sm:leading-[26px] text-white/90">
               {HOME_HERO_CONTENT.subtitleLine1}
               <br className="hidden sm:block" />{" "}
               {HOME_HERO_CONTENT.subtitleLine2}
@@ -368,9 +368,9 @@ const Index = () => {
                 type="text"
                 value={heroSearchQuery}
                 onChange={(e) => setHeroSearchQuery(e.target.value)}
-                placeholder="Search the experiences, destinations...."
+                placeholder="Search trips, routes or destinations..."
                 aria-label="Search experiences and destinations"
-                className="flex-1 min-w-0 bg-transparent font-['Plus_Jakarta_Sans',sans-serif] text-[13.5px] sm:text-[16px] font-medium text-white placeholder:text-white/90 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent font-['DM_Sans',sans-serif] text-[13.5px] sm:text-[16px] font-medium text-white placeholder:text-white/90 focus:outline-none"
               />
               <button
                 type="submit"
