@@ -315,6 +315,11 @@ const Index = () => {
           <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
         </video>
 
+        {/* Subtle dark overlay to keep hero text readable without dimming the video */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/20 to-black/10" />
+        {/* Top gradient overlay so navbar links remain readable over bright video frames */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent" />
+
         {/* Hero Content - Left aligned on all breakpoints */}
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1380px] items-center justify-start px-5 pr-12 sm:px-8 lg:px-5 pt-14 pb-64 sm:pt-12 sm:pb-20">
           <div className="max-w-6xl flex flex-col text-left items-start">

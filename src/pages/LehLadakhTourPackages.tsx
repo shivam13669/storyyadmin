@@ -810,7 +810,8 @@ const LehLadakhTourPackagesPage = () => {
             >
               <source src={HERO_VIDEO} type="video/webm" />
             </video>
-            <div className="absolute inset-0 bg-black/55" />
+            {/* Light dark overlay (25%) for readable white hero text while keeping the video bright */}
+            <div className="absolute inset-0 bg-black/25" />
             <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white">
               <h1 className="font-['Montserrat'] text-[36px] font-bold leading-tight md:text-[50px] min-[992px]:text-[56px] min-[1200px]:text-[64px]">
                 Leh Ladakh Tour Packages &amp; Bike Trips
