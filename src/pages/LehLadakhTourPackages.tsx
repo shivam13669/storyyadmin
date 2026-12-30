@@ -800,13 +800,12 @@ const LehLadakhTourPackagesPage = () => {
           >
             <video
               ref={videoRef}
-              className="h-[600px] w-full object-cover md:h-[700px] 2xl:h-[760px]"
+              className="h-[600px] w-full bg-slate-900 object-cover md:h-[700px] 2xl:h-[760px]"
               autoPlay
               muted
               loop
               playsInline
               preload="auto"
-              poster="/hero.webp"
             >
               <source src={HERO_VIDEO} type="video/mp4" />
             </video>
