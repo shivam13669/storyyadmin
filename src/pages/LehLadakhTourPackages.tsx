@@ -805,7 +805,7 @@ const LehLadakhTourPackagesPage = () => {
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
             >
               <source src={HERO_VIDEO} type="video/mp4" />
             </video>
