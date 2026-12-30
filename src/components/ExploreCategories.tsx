@@ -176,7 +176,7 @@ const CategoryCard = ({ cat }: { cat: CategoryItem }) => {
 
 const ExploreCategories = () => {
   return (
-    <section className="relative py-16 bg-gradient-to-b from-[#f4f7fc] via-[#f8faff] to-white overflow-hidden">
+    <section className="relative py-12 sm:py-16 bg-gradient-to-b from-[#f4f7fc] via-[#f8faff] to-white overflow-hidden">
       {/* Subtle Dotted World-Map Style Background */}
       <div
         aria-hidden="true"
@@ -192,11 +192,11 @@ const ExploreCategories = () => {
       />
 
       <div
-        className="relative z-[5] w-full max-w-[1320px] px-3 mx-auto text-[var(--default-color,#35211f)]"
+        className="relative z-[5] w-full max-w-[1380px] px-5 sm:px-8 lg:px-12 mx-auto text-[var(--default-color,#35211f)]"
         style={{ fontFamily: 'Poppins, "Poppins Fallback", sans-serif' }}
       >
         {/* Left-Aligned Header Area (matching Journey to Incredible Places & Hot Tours) */}
-        <div className="relative mb-10 text-left">
+        <div className="relative mb-8 sm:mb-10 text-left">
           <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 mb-2.5">
             <span className="h-px w-8 bg-[#F29938]" />
             <span>Curated Experiences</span>

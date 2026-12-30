@@ -7,7 +7,6 @@ type TextTestimonial =
       id: string;
       type: "google";
       name: string;
-      avatar?: string;
       rating: number;
       timeAgo: string;
       text: string;
@@ -16,26 +15,9 @@ type TextTestimonial =
       id: string;
       type: "curated";
       name: string;
-      avatar?: string;
       tag: string;
       text: string;
     };
-
-const getInitials = (fullName: string) => {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
-
-const AVATAR_COLORS = [
-  "bg-slate-800",
-  "bg-blue-700",
-  "bg-emerald-700",
-  "bg-amber-700",
-  "bg-indigo-700",
-  "bg-rose-700",
-];
 
 // Verified working Stories by Foot trip photos (uniform 3-column grid above reviews)
 const GALLERY_PHOTOS = [
@@ -82,8 +64,6 @@ const testimonials: TextTestimonial[] = [
     id: "arjun-mehta",
     type: "google",
     name: "Arjun Mehta",
-    avatar:
-      "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?auto=format&fit=crop&w=200&q=80",
     rating: 5,
     timeAgo: "2w ago",
     text: "Stories by Foot turned the intimidating Himalayas into a dream ride. Every halt had hot chai, every route had a backup plan, and they never stopped surprising us with hidden gems.",
@@ -99,8 +79,6 @@ const testimonials: TextTestimonial[] = [
     id: "neha-kapoor",
     type: "google",
     name: "Neha Kapoor",
-    avatar:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80",
     rating: 5,
     timeAgo: "1mo ago",
     text: "From bamboo homestays to private rafting sessions, the itinerary was a perfect blend of thrill and serenity. Their crew felt like family by the end of the trip.",
@@ -117,8 +95,6 @@ const testimonials: TextTestimonial[] = [
     id: "kabir-singh",
     type: "curated",
     name: "Kabir Singh",
-    avatar:
-      "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=80",
     tag: "Adventure",
     text: "I have done a dozen driving trips, but none matched the precision of Stories by Foot. The lead marshals navigated blizzards like pros and kept morale sky high.",
   },
@@ -134,8 +110,6 @@ const testimonials: TextTestimonial[] = [
     id: "lara-dsouza",
     type: "google",
     name: "Lara Dsouza",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
     rating: 5,
     timeAgo: "1mo ago",
     text: "Sunrise meditations, organic breakfasts, and mindful hikes. They curated every little detail so I could focus on teaching and soaking in the mountains.",
@@ -151,8 +125,6 @@ const testimonials: TextTestimonial[] = [
     id: "vikram-reddy",
     type: "google",
     name: "Vikram Reddy",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
     rating: 5,
     timeAgo: "3mo ago",
     text: "Disconnecting from code and connecting with nature was exactly what I needed. The camel rides under starlit skies, bonfire stories, and the expertise of local guides made this journey truly magical.",
@@ -169,8 +141,6 @@ const testimonials: TextTestimonial[] = [
     id: "priya-malhotra",
     type: "curated",
     name: "Priya Malhotra",
-    avatar:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80",
     tag: "Travel Guide",
     text: "As a travel writer, I've explored many regions, but the storytelling approach of Stories by Foot was exceptional. They don't just guide you through destinations, they unveil the soul of each place through authentic local connections.",
   },
@@ -214,42 +184,17 @@ const testimonials: TextTestimonial[] = [
   },
 ];
 
-const HERO_AVATARS = testimonials.filter((t) => t.avatar).slice(0, 5);
-
-const AuthorAvatar = ({
-  name,
-  avatar,
-  index,
-}: {
-  name: string;
-  avatar?: string;
-  index: number;
-}) => {
-  if (avatar) {
-    return (
-      <img
-        src={avatar}
-        alt={name}
-        className="h-9 w-9 shrink-0 rounded-full object-cover"
-        loading="lazy"
-      />
-    );
-  }
-
-  return (
-    <div
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${
-        AVATAR_COLORS[index % AVATAR_COLORS.length]
-      }`}
-    >
-      {getInitials(name)}
-    </div>
-  );
-};
+const AuthorAvatar = () => (
+  <img
+    src="/logo-testimonials.png"
+    alt="Stories by Foot"
+    className="h-10 w-auto shrink-0 object-contain"
+  />
+);
 
 const TestimonialsPage = () => {
   return (
-    <div className="min-h-screen bg-white text-black font-['Poppins',sans-serif]">
+    <div className="min-h-screen bg-white text-black">
       <SEO
         title="Traveler Stories & Reviews | Testimonials | Stories by Foot"
         description="Read reviews and stories from travelers who completed bike trips and road journeys in Ladakh, Spiti, Tawang, Bhutan, Nepal, and Meghalaya with Stories by Foot."
@@ -258,59 +203,111 @@ const TestimonialsPage = () => {
       <Navigation />
 
       <main>
-        {/* Hero Section - matched top/bottom spacing & proportions */}
-        <section className="bg-white px-4 pt-40 pb-24 text-black md:px-10 md:pt-48 md:pb-28">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-10 lg:flex-row lg:items-center">
-            {/* Left Column: Big Stat & Google Rating */}
-            <div className="text-center lg:text-left">
-              <h2 className="text-6xl font-bold leading-none tracking-[-0.025em] text-[#1A1A1A] md:text-7xl lg:text-8xl">
-                120+
-              </h2>
-              <p className="mt-2 text-lg font-normal leading-7 text-black">
-                Traveler Stories &amp; Journeys
-              </p>
-              <p className="mt-4 text-xl font-semibold leading-7 text-black">
-                4.9+ on Google Reviews
-              </p>
-            </div>
+        {/* Hero Banner - exact Contact / Support page design */}
+        <section
+          className="relative pt-[114px] pb-[96px] sm:pt-[124px] sm:pb-[112px] mb-10"
+          style={{
+            backgroundColor: "#DF8255",
+          }}
+        >
+          {/* Subtle testimonials backdrop: oversized quote marks, stars & gentle waves */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 426"
+              preserveAspectRatio="none"
+              className="h-full w-full"
+            >
+              {/* Soft flowing ribbon curves */}
+              <path
+                d="M-60,310 C280,220 520,390 860,290 C1140,210 1310,270 1500,200"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity="0.14"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M-60,120 C240,200 500,50 820,140 C1100,215 1290,100 1500,155"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity="0.12"
+                strokeWidth="1.5"
+                strokeDasharray="6 8"
+              />
+              {/* Oversized subtle left & right quotation marks */}
+              <text
+                x="110"
+                y="265"
+                fill="#FFFFFF"
+                fillOpacity="0.11"
+                fontSize="260"
+                fontFamily="Georgia, serif"
+                fontWeight="700"
+              >
+                &ldquo;
+              </text>
+              <text
+                x="1220"
+                y="340"
+                fill="#FFFFFF"
+                fillOpacity="0.11"
+                fontSize="260"
+                fontFamily="Georgia, serif"
+                fontWeight="700"
+              >
+                &rdquo;
+              </text>
+              {/* Subtle floating review stars */}
+              <g fill="#FFFFFF" fillOpacity="0.22">
+                <path d="M270 105l4 8 9 1-6.5 6 1.5 9-8-4.5-8 4.5 1.5-9-6.5-6 9-1z" />
+                <path d="M1140 92l4.5 9 10 1.2-7.2 7 1.7 10-9-5-9 5 1.7-10-7.2-7 10-1.2z" />
+                <path d="M1045 258l3 6 7 1-5 4.5 1.2 7-6.2-3.5-6.2 3.5 1.2-7-5-4.5 7-1z" />
+                <path d="M365 272l2.8 5.6 6.2.8-4.5 4.3 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.5-4.3 6.2-.8z" />
+              </g>
+            </svg>
+          </div>
 
-            {/* Right Column: 5 Small Overlapping Avatars + Copy + Two Pill CTAs */}
-            <div className="flex max-w-md flex-col items-center text-center lg:items-start lg:text-left">
-              <div className="mb-4 flex -space-x-2">
-                {HERO_AVATARS.map((person) => (
-                  <img
-                    key={person.id}
-                    src={person.avatar}
-                    alt={person.name}
-                    className="h-7 w-7 rounded-full object-cover ring-2 ring-white"
-                  />
-                ))}
-              </div>
-              <p className="text-base font-normal leading-6 text-black">
-                Don&apos;t just take our word for it — hear from people who&apos;ve
-                turned their dream routes into unforgettable travel experiences
-                with Stories by Foot.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-                <Link
-                  to="/destinations"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1A1A1A] px-6 text-sm font-normal text-white shadow-md transition-all hover:bg-primary hover:shadow-lg"
-                >
-                  Explore Trips »
-                </Link>
-                <a
-                  href="#google-reviews"
-                  className="inline-flex h-[46px] items-center justify-center rounded-full border border-black bg-transparent px-6 text-[15px] font-medium text-black transition-colors hover:bg-black hover:text-white"
-                >
-                  Read Google Reviews
-                </a>
-              </div>
+          <div className="relative z-20 mx-auto max-w-[1128px] px-4 text-center sm:px-6 lg:px-0">
+            <h1 className="text-[28px] font-bold leading-[1.15] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)] sm:text-[40px] sm:leading-[44px]">
+              Traveler Stories &amp; Reviews
+            </h1>
+            <p className="mx-auto mt-3 max-w-2xl text-[15px] font-normal leading-relaxed text-white/90 sm:text-[17px]">
+              Real voices from travelers who&apos;ve turned their dream routes
+              into unforgettable journeys with Stories by Foot.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/destinations"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1A1A1A] shadow-md transition-all hover:bg-primary hover:text-white hover:shadow-lg"
+              >
+                Explore Trips »
+              </Link>
+              <a
+                href="#google-reviews"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1A1A1A]"
+              >
+                Read Google Reviews
+              </a>
             </div>
+          </div>
+
+          {/* Gentle convex arch transitioning cleanly into white gallery below */}
+          <div className="pointer-events-none absolute inset-x-0 -bottom-px overflow-hidden leading-none">
+            <svg
+              viewBox="0 0 1440 32"
+              preserveAspectRatio="none"
+              className="h-[24px] w-full sm:h-[28px]"
+            >
+              <path
+                d="M0,32 C360,0 1080,0 1440,32 L1440,32 L0,32 Z"
+                fill="#FFFFFF"
+              />
+            </svg>
           </div>
         </section>
 
         {/* Uniform 3-Column Photo Grid (leading above the reviews, matching live layout) */}
-        <section className="bg-white px-4 pb-6 md:px-10">
+        <section className="bg-white px-4 pb-6 md:px-10 font-['Poppins',sans-serif]">
           <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {GALLERY_PHOTOS.map((photo, idx) => (
               <div
@@ -335,9 +332,9 @@ const TestimonialsPage = () => {
         </section>
 
         {/* 3-Column Masonry Text Reviews Below Photo Grid */}
-        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-10">
+        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-10 font-['Poppins',sans-serif]">
           <div className="mx-auto max-w-[1380px] columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
-            {testimonials.map((item, idx) =>
+            {testimonials.map((item) =>
               item.type === "google" ? (
                 <article
                   key={item.id}
@@ -364,11 +361,7 @@ const TestimonialsPage = () => {
                     {item.text}
                   </p>
                   <div className="mt-5 flex items-center gap-3">
-                    <AuthorAvatar
-                      name={item.name}
-                      avatar={item.avatar}
-                      index={idx}
-                    />
+                    <AuthorAvatar />
                     <div>
                       <p className="text-sm font-semibold leading-5 text-black">
                         {item.name}
@@ -388,11 +381,7 @@ const TestimonialsPage = () => {
                     {item.text}
                   </p>
                   <div className="mt-5 flex items-center gap-3">
-                    <AuthorAvatar
-                      name={item.name}
-                      avatar={item.avatar}
-                      index={idx}
-                    />
+                    <AuthorAvatar />
                     <div>
                       <p className="text-sm font-semibold leading-5 text-black">
                         {item.name}
