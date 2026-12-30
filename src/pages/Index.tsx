@@ -386,9 +386,9 @@ const Index = () => {
       </section>
 
       {/* 2. Popular Destinations Section (Matching Mockup Layout) */}
-      <section id="popular-destinations" className="py-12 sm:py-16 bg-gradient-to-b from-white to-[#fefefe]">
+      <section id="popular-destinations" className="pt-12 pb-14 sm:pt-14 sm:pb-16 bg-gradient-to-b from-white to-[#fefefe]">
         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600 mb-2">
                 <span className="h-px w-4 bg-[#F29938]" />
@@ -504,9 +504,9 @@ const Index = () => {
       </section>
 
       {/* 3. Hot Tours Section */}
-      <section className="py-12 sm:py-16 bg-gradient-to-b from-white to-[#fefefe]">
-        <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+      <section className="py-16 bg-gradient-to-b from-white to-[#fefefe]">
+        <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 mb-2.5">
                 <span className="h-px w-8 bg-[#F29938]" />
@@ -966,50 +966,31 @@ const Index = () => {
       <ExploreCategories />
 
       {/* 4. Discover New Horizons (About / Why Choose Us / Mission) */}
-      <section className="py-16 sm:py-24 bg-[#FAF8F5]">
-        <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left Editorial Visual + Floating Trust Metrics */}
+      <section className="py-16 sm:py-20 bg-gradient-to-b from-[#FAF8F5] to-[#F9F7F4]">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[28px] shadow-[0_20px_50px_rgba(24,26,31,0.12)] group">
+              <div className="overflow-hidden rounded-2xl shadow-lg">
                 <img
                   src="/cliffhanger/images/index-3-556x382.jpg"
                   alt="Discover New Horizons with Stories by Foot"
-                  className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="w-full h-auto object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-
-                {/* Bottom Floating Stat Strip */}
-                <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6 grid grid-cols-3 gap-2 sm:gap-3 rounded-2xl border border-white/20 bg-black/45 p-3 sm:p-4 text-white backdrop-blur-md">
-                  <div className="text-center">
-                    <div className="text-base sm:text-xl font-bold text-[#fff602]">7+</div>
-                    <div className="text-[11px] sm:text-xs text-white/85">Mountain Regions</div>
-                  </div>
-                  <div className="border-x border-white/20 text-center">
-                    <div className="text-base sm:text-xl font-bold text-white">4.9 ★</div>
-                    <div className="text-[11px] sm:text-xs text-white/85">Google Rating</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-base sm:text-xl font-bold text-white">24/7</div>
-                    <div className="text-[11px] sm:text-xs text-white/85">On-Ground Crew</div>
-                  </div>
-                </div>
               </div>
             </div>
 
-            {/* Right Editorial Copy + Interactive Segmented Tabs */}
             <div className="lg:col-span-6">
               <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600 mb-2.5">
-                <span className="h-px w-8 bg-[#F29938]" />
+                <span className="h-px w-8 bg-[#C25E00]" />
                 <span>Our Philosophy</span>
               </div>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#181A1F] leading-tight mb-6">
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181A1F] mb-6">
                 Discover New <span className="italic font-medium text-[#F29938]">Horizons</span>
               </h2>
 
-              {/* Pill Segmented Tabs */}
-              <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-stone-200/90 bg-white p-1.5 shadow-sm mb-6">
+              {/* Tabs - Original clean horizontal underline tabs */}
+              <div className="flex flex-wrap gap-6 sm:gap-8 border-b border-stone-200 mb-6">
                 {[
                   { id: "about" as const, label: "About Us" },
                   { id: "why" as const, label: "Why Choose Us" },
@@ -1019,66 +1000,48 @@ const Index = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setAboutTab(tab.id)}
-                    className={`rounded-full px-4 sm:px-5 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 ${
-                      aboutTab === tab.id
-                        ? "bg-[#181A1F] text-white shadow-sm"
-                        : "text-slate-600 hover:text-[#181A1F]"
-                    }`}
+                    className={`-mb-px pb-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] border-b-2 transition-colors ${aboutTab === tab.id
+                      ? "border-[#C25E00] text-[#181A1F]"
+                      : "border-transparent text-slate-600 hover:text-[#181A1F]"
+                      }`}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
 
-              <div className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 shadow-sm">
-                {aboutTab === "about" && (
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    Stories by Foot is dedicated to delivering unforgettable Himalayan journeys and curated
-                    mountain routes across Ladakh, Zanskar, Spiti, Tawang, Bhutan, Nepal, and Meghalaya.
-                    We combine deep local knowledge with reliable logistics so every mile feels effortless.
-                  </p>
-                )}
-                {aboutTab === "why" && (
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    With experienced road captains, dedicated backup vehicles, emergency oxygen support, and
-                    handpicked boutique stays, we prioritize your safety and comfort across India&apos;s highest
-                    motorable passes.
-                  </p>
-                )}
-                {aboutTab === "mission" && (
-                  <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
-                    Our mission is to help travelers experience remote mountain cultures responsibly while
-                    turning challenging high-altitude routes into lifelong memories and genuine stories.
-                  </p>
-                )}
-
-                <div className="mt-4 pt-4 border-t border-stone-100 flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-[#181A1F]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#F29938]" />
-                    Certified Road Captains
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#F29938]" />
-                    Backup Vehicle &amp; Oxygen
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#F29938]" />
-                    Boutique Mountain Stays
-                  </span>
-                </div>
-              </div>
+              {aboutTab === "about" && (
+                <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                  Stories by Foot is dedicated to delivering unforgettable Himalayan expeditions and curated
+                  mountain journeys across Ladakh, Zanskar, Spiti, Tawang, Bhutan, Nepal, and Meghalaya.
+                  We combine deep local knowledge with reliable logistics so every mile feels effortless.
+                </p>
+              )}
+              {aboutTab === "why" && (
+                <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                  With experienced road captains, dedicated backup vehicles, emergency oxygen support, and
+                  handpicked boutique stays, we prioritize your safety and comfort across India's highest
+                  motorable passes.
+                </p>
+              )}
+              {aboutTab === "mission" && (
+                <p className="text-slate-600 leading-relaxed text-sm sm:text-base">
+                  Our mission is to help travelers experience remote mountain cultures responsibly while
+                  turning challenging high-altitude routes into lifelong memories and genuine stories.
+                </p>
+              )}
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F29938] px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_8px_20px_rgba(242,153,56,0.28)] hover:bg-[#e58b29] transition-all"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#F29938] px-6 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[#d89639] transition-colors"
                 >
                   Get in Touch
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/about"
-                  className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-medium text-slate-800 hover:border-[#181A1F] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-6 py-2.5 text-sm font-medium text-slate-800 hover:border-slate-900 transition-colors"
                 >
                   About Stories by Foot
                 </Link>
@@ -1088,59 +1051,33 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 5. Our Services Grid (What We Offer) */}
-      <section className="py-16 sm:py-24 bg-white">
-        <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
-            <div>
-              <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500 mb-2.5">
-                <span className="h-px w-8 bg-[#F29938]" />
-                <span>What We Offer</span>
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#181A1F] leading-tight">
-                Crafted for <span className="italic font-medium text-[#F29938]">Seamless</span> Journeys
-              </h2>
+      {/* 5. Our Services Grid */}
+      <section className="py-16 bg-gradient-to-b from-white to-[#fefefe]">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-600 mb-2.5">
+              <span className="h-px w-8 bg-[#C25E00]" />
+              <span>What We Offer</span>
+              <span className="h-px w-8 bg-[#C25E00]" />
             </div>
-            <p className="text-sm sm:text-base text-slate-600 max-w-md">
-              Thoughtful planning, reliable machines, and local expertise built into every departure.
-            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#181A1F]">
+              Crafted for <span className="italic font-medium text-[#F29938]">Seamless</span> Expeditions
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {SERVICES.map((svc, idx) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICES.map((svc) => {
               const Icon = svc.icon;
-              const iconBgs = [
-                "bg-[#eaf2ff] text-[#2755B0]",
-                "bg-[#fef3db] text-[#c26d0a]",
-                "bg-[#eaf8ed] text-[#0f8a4b]",
-                "bg-[#f1eafd] text-[#6d3cc7]",
-                "bg-[#feeaf2] text-[#c7366f]",
-                "bg-[#e8f4fc] text-[#0369a1]",
-              ];
               return (
                 <div
                   key={svc.title}
-                  className="group relative flex flex-col justify-between rounded-3xl border border-stone-200/80 bg-[#fcfbf9] p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F29938]/50 hover:bg-white hover:shadow-[0_18px_38px_rgba(24,26,31,0.08)]"
+                  className="rounded-2xl bg-[#FAF8F5] p-6 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <div>
-                    <div className="mb-5 flex items-center justify-between">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 ${iconBgs[idx % iconBgs.length]}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="text-xs font-semibold tracking-[0.2em] text-stone-300 transition-colors group-hover:text-[#F29938]">
-                        0{idx + 1}
-                      </span>
-                    </div>
-                    <h3 className="font-serif text-xl font-semibold text-[#181A1F] mb-2">
-                      {svc.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {svc.description}
-                    </p>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F29938]/15 text-[#b7771d]">
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <div className="mt-5 h-0.5 w-10 rounded-full bg-stone-200 transition-all duration-300 group-hover:w-16 group-hover:bg-[#F29938]" />
+                  <h3 className="font-serif text-xl font-semibold text-[#181A1F] mb-2">{svc.title}</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">{svc.description}</p>
                 </div>
               );
             })}
@@ -1149,7 +1086,7 @@ const Index = () => {
       </section>
 
       {/* 6. First-class Impressions Banner */}
-      <section className="relative py-16 sm:py-24 overflow-hidden bg-slate-950 text-white">
+      <section className="relative py-24 overflow-hidden bg-slate-950 text-white">
         <img
           src="/cliffhanger/images/parallax-1-1920x850.jpg"
           alt="First-class Impressions"
@@ -1178,6 +1115,39 @@ const Index = () => {
 
       {/* 7.5. Real Travel Stories Section (Vibe with Us) */}
       <VibeSection />
+
+      {/* 8. Nature Reimagined CTA */}
+      <section className="py-16 bg-[#FAF8F5]">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Nature Reimagined CTA Card */}
+          <div
+            className="relative overflow-hidden rounded-3xl p-8 sm:p-14 text-white bg-cover bg-center shadow-xl"
+            style={{
+              backgroundImage:
+                "url('https://images.unsplash.com/photo-1542718610-a1d656d1884c?q=80&w=1920&auto=format&fit=crop')",
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/30" />
+            <div className="relative z-10 max-w-xl">
+              <h2 className="font-serif text-3xl sm:text-5xl font-semibold leading-tight">
+                Nature Reimagined
+                <br />
+                <span className="italic text-[#F29938]">Visit us.</span>
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-white/85">
+                Ready to ride the highest passes and wake up beside alpine lakes? Let us plan your next story.
+              </p>
+              <Link
+                to="/contact"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F29938] px-7 py-3 text-sm font-semibold text-slate-950 hover:bg-[#d89639] transition-colors"
+              >
+                Plan Your Expedition
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
       </main>
     </div>
   );
