@@ -320,7 +320,7 @@ const TestimonialsPage = () => {
                 <img
                   src={photo.src}
                   alt={photo.alt}
-                  className="block aspect-[16/10] w-full object-cover"
+                  className="block aspect-[1.8/1] w-full object-cover"
                   loading={idx < 3 ? "eager" : "lazy"}
                 />
                 {idx < 3 && (
