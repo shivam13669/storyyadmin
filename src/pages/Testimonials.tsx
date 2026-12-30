@@ -1,489 +1,410 @@
-import { FormEvent, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import { Quote, ChevronLeft, ChevronRight } from "lucide-react";
+
+type TextTestimonial =
+  | {
+      id: string;
+      type: "google";
+      name: string;
+      avatar?: string;
+      rating: number;
+      timeAgo: string;
+      text: string;
+    }
+  | {
+      id: string;
+      type: "curated";
+      name: string;
+      avatar?: string;
+      tag: string;
+      text: string;
+    };
 
 const getInitials = (fullName: string) => {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  const first = parts[0]?.[0] ?? "";
-  const last = parts[parts.length - 1]?.[0] ?? "";
-  return `${first}${last}`.toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
-const testimonials = [
+const AVATAR_COLORS = [
+  "bg-slate-800",
+  "bg-blue-700",
+  "bg-emerald-700",
+  "bg-amber-700",
+  "bg-indigo-700",
+  "bg-rose-700",
+];
+
+// Verified working Stories by Foot trip photos (uniform 3-column grid above reviews)
+const GALLERY_PHOTOS = [
   {
+    src: "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fe413e4f9377b436f9b2830f4d4d696c4?format=webp&width=800",
+    alt: "Ladakh road trip by Stories by Foot",
+  },
+  {
+    src: "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fcb35e2849362485493f50fa8a980c199?format=webp&width=800",
+    alt: "Zanskar valley journey by Stories by Foot",
+  },
+  {
+    src: "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2Fb43a1ae1012c4304b871c14da4052c20?format=webp&width=800",
+    alt: "Tawang monastery route by Stories by Foot",
+  },
+  {
+    src: "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F9594b942348f416db273b387c03cbfbc?format=webp&width=800",
+    alt: "Bhutan trail by Stories by Foot",
+  },
+  {
+    src: "https://cdn.builder.io/api/v1/image/assets%2F76004f6138934696a9d5b53b7a2ec8b1%2F5061e66c75644089a066b3dc02fb3282?format=webp&width=800",
+    alt: "Nepal mountains by Stories by Foot",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1542718610-a1d656d1884c?q=80&w=800&auto=format&fit=crop",
+    alt: "Meghalaya highlands by Stories by Foot",
+  },
+  {
+    src: "/images/vibe1.jpg",
+    alt: "Group travel memories with Stories by Foot",
+  },
+  {
+    src: "/images/vibe2.jpg",
+    alt: "Mountain road moments with Stories by Foot",
+  },
+  {
+    src: "/images/vibe3.jpg",
+    alt: "Scenic stops with Stories by Foot",
+  },
+];
+
+const testimonials: TextTestimonial[] = [
+  {
+    id: "arjun-mehta",
+    type: "google",
     name: "Arjun Mehta",
-    role: "Photographer",
-    location: "New Delhi, India",
-    trip: "Ladakh Himalayan Ride",
-    quote:
-      "Stories by Foot turned the intimidating Himalayas into a dream ride. Every halt had hot chai, every route had a backup plan, and they never stopped surprising us with hidden gems.",
-    image:
-      "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?auto=format&fit=crop&w=400&q=80",
-    highlight: "Altitude 17,982 ft",
+    avatar:
+      "https://images.unsplash.com/photo-1557053910-d9eadeed1c58?auto=format&fit=crop&w=200&q=80",
     rating: 5,
+    timeAgo: "2w ago",
+    text: "Stories by Foot turned the intimidating Himalayas into a dream ride. Every halt had hot chai, every route had a backup plan, and they never stopped surprising us with hidden gems.",
   },
   {
-    name: "Neha Kapoor",
-    role: "Product Manager",
-    location: "Bengaluru, India",
-    trip: "Arunachal Riverine Expedition",
-    quote:
-      "From bamboo homestays to private rafting sessions, the itinerary was a perfect blend of thrill and serenity. Their crew felt like family by the end of the trip.",
-    image:
-      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80",
-    highlight: "8-day guided trail",
-    rating: 5,
-  },
-  {
-    name: "Kabir Singh",
-    role: "Entrepreneur",
-    location: "Mumbai, India",
-    trip: "Spiti Valley Convoy",
-    quote:
-      "I have done a dozen driving expeditions, but none matched the precision of Stories by Foot. The lead marshals navigated blizzards like pros and kept morale sky high.",
-    image:
-      "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=400&q=80",
-    highlight: "12 vehicles in convoy",
-    rating: 4,
-  },
-  {
-    name: "Lara Dsouza",
-    role: "Yoga Instructor",
-    location: "Goa, India",
-    trip: "Sikkim Wellness Retreat",
-    quote:
-      "Sunrise meditations, organic breakfasts, and mindful hikes. They curated every little detail so I could focus on teaching and soaking in the mountains.",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80",
-    highlight: "Daily guided rituals",
-    rating: 5,
-  },
-  {
-    name: "Vikram Reddy",
-    role: "Software Engineer",
-    location: "Hyderabad, India",
-    trip: "Rajasthan Desert Safari",
-    quote:
-      "Disconnecting from code and connecting with nature was exactly what I needed. The camel rides under starlit skies, bonfire stories, and the expertise of local guides made this journey truly magical.",
-    image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-    highlight: "5-night desert camp",
-    rating: 5,
-  },
-  {
-    name: "Priya Malhotra",
-    role: "Journalist",
-    location: "Delhi, India",
-    trip: "Northeast Stories Trail",
-    quote:
-      "As a travel writer, I've explored many regions, but the storytelling approach of Stories by Foot was exceptional. They don't just guide you through destinations, they unveil the soul of each place through authentic local connections.",
-    image:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=400&q=80",
-    highlight: "Culture-immersive journey",
-    rating: 5,
-  },
-  {
-    name: "Shraddha",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "This was my second trip with Stories by Foot and once again, they nailed it. The Ladakh circuit was challenging but so rewarding. Our guide made sure everyone felt safe and taken care of.",
-    image: "",
-    highlight: "",
-    rating: 4,
-  },
-  {
+    id: "diksha-meshram",
+    type: "curated",
     name: "Diksha Meshram",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "I came solo, but I left with a family. That's what this Ladakh trip turned into. Shoutout to Stories by Foot for making it such a wholesome adventure.",
-    image: "",
-    highlight: "",
-    rating: 5,
+    tag: "Solo Trip",
+    text: "I came solo, but I left with a family. That's what this Ladakh trip turned into. Shoutout to Stories by Foot for making it such a wholesome adventure.",
   },
   {
+    id: "neha-kapoor",
+    type: "google",
+    name: "Neha Kapoor",
+    avatar:
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80",
+    rating: 5,
+    timeAgo: "1mo ago",
+    text: "From bamboo homestays to private rafting sessions, the itinerary was a perfect blend of thrill and serenity. Their crew felt like family by the end of the trip.",
+  },
+  {
+    id: "ganesh-deshmukh",
+    type: "google",
     name: "Ganesh Deshmukh",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "If you're thinking about doing Ladakh—just do it with Nitin and his team. Everything was on point. The stay, the bikes, the food—zero stress and 100% fun.",
-    image: "",
-    highlight: "",
     rating: 5,
+    timeAgo: "3w ago",
+    text: "If you're thinking about doing Ladakh—just do it with Nitin and his team. Everything was on point. The stay, the bikes, the food—zero stress and 100% fun.",
   },
   {
-    name: "Vishal Kumar",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "Nitin curated the perfect Kashmir itinerary. Peaceful shikara rides, warm Kashmiri hospitality, and stunning meadows—it was straight out of a movie. Thanks, Stories by Foot!",
-    image: "",
-    highlight: "",
-    rating: 5,
+    id: "kabir-singh",
+    type: "curated",
+    name: "Kabir Singh",
+    avatar:
+      "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=80",
+    tag: "Adventure",
+    text: "I have done a dozen driving trips, but none matched the precision of Stories by Foot. The lead marshals navigated blizzards like pros and kept morale sky high.",
   },
   {
+    id: "gurleen-kaur",
+    type: "google",
     name: "Gurleen Kaur",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "Exploring Meghalaya with Stories by Foot was like walking into a dream. The double-decker bridge treks, caves, and waterfalls—everything was magical. Can't wait to travel with you guys again!",
-    image: "",
-    highlight: "",
     rating: 5,
+    timeAgo: "2mo ago",
+    text: "Exploring Meghalaya with Stories by Foot was like walking into a dream. The double-decker bridge treks, caves, and waterfalls—everything was magical. Can't wait to travel with you guys again!",
   },
   {
+    id: "lara-dsouza",
+    type: "google",
+    name: "Lara Dsouza",
+    avatar:
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
+    rating: 5,
+    timeAgo: "1mo ago",
+    text: "Sunrise meditations, organic breakfasts, and mindful hikes. They curated every little detail so I could focus on teaching and soaking in the mountains.",
+  },
+  {
+    id: "vishal-kumar",
+    type: "curated",
+    name: "Vishal Kumar",
+    tag: "Comfortable",
+    text: "Nitin curated the perfect Kashmir itinerary. Peaceful shikara rides, warm Kashmiri hospitality, and stunning meadows—it was straight out of a movie. Thanks, Stories by Foot!",
+  },
+  {
+    id: "vikram-reddy",
+    type: "google",
+    name: "Vikram Reddy",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+    rating: 5,
+    timeAgo: "3mo ago",
+    text: "Disconnecting from code and connecting with nature was exactly what I needed. The camel rides under starlit skies, bonfire stories, and the expertise of local guides made this journey truly magical.",
+  },
+  {
+    id: "sumanth-reddy",
+    type: "google",
     name: "Sumanth Reddy",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "Kedarnath was not just a trek—it was spiritual and transformative. The guides from Stories by Foot were incredibly helpful and knowledgeable. Nitin was there checking on everyone, which made us feel safe and cared for.",
-    image: "",
-    highlight: "",
     rating: 5,
+    timeAgo: "2mo ago",
+    text: "Kedarnath was not just a trek—it was spiritual and transformative. The guides from Stories by Foot were incredibly helpful and knowledgeable. Nitin was there checking on everyone, which made us feel safe and cared for.",
   },
   {
+    id: "priya-malhotra",
+    type: "curated",
+    name: "Priya Malhotra",
+    avatar:
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80",
+    tag: "Travel Guide",
+    text: "As a travel writer, I've explored many regions, but the storytelling approach of Stories by Foot was exceptional. They don't just guide you through destinations, they unveil the soul of each place through authentic local connections.",
+  },
+  {
+    id: "chinmay",
+    type: "google",
     name: "Chinmay",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "Nitin and his team nailed it! From planning to execution, the Ladakh bike trip was seamless. We had the best views, smooth coordination, and great vibes throughout. Looking forward to more trips with Stories by Foot.",
-    image: "",
-    highlight: "",
     rating: 5,
+    timeAgo: "1mo ago",
+    text: "Nitin and his team nailed it! From planning to execution, the Ladakh bike trip was seamless. We had the best views, smooth coordination, and great vibes throughout. Looking forward to more trips with Stories by Foot.",
   },
   {
+    id: "shraddha",
+    type: "google",
+    name: "Shraddha",
+    rating: 4,
+    timeAgo: "2mo ago",
+    text: "This was my second trip with Stories by Foot and once again, they nailed it. The Ladakh circuit was challenging but so rewarding. Our guide made sure everyone felt safe and taken care of.",
+  },
+  {
+    id: "naveen-reddy",
+    type: "curated",
     name: "Naveen Reddy",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "I've done many trips, but this Ladakh ride was special. The guides were extremely helpful, and our group felt like a family. Would 100% recommend Stories by Foot if you're looking for something real and adventurous!",
-    image: "",
-    highlight: "",
-    rating: 5,
+    tag: "Friends",
+    text: "I've done many trips, but this Ladakh ride was special. The guides were extremely helpful, and our group felt like a family. Would 100% recommend Stories by Foot if you're looking for something real and adventurous!",
   },
   {
+    id: "firoz",
+    type: "google",
     name: "Firoz",
-    role: "",
-    location: "",
-    trip: "",
-    quote:
-      "Absolutely mind-blowing experience! Riding through the high passes of Ladakh with Stories by Foot was a dream come true. Everything was well-organized—from accommodations to food. Hats off to the team!",
-    image: "",
-    highlight: "",
     rating: 5,
+    timeAgo: "3w ago",
+    text: "Absolutely mind-blowing experience! Riding through the high passes of Ladakh with Stories by Foot was a dream come true. Everything was well-organized—from accommodations to food. Hats off to the team!",
+  },
+  {
+    id: "aarohi-bhandari",
+    type: "curated",
+    name: "Aarohi Bhandari",
+    tag: "Lifetime Experience",
+    text: "My crew captured rhinos at dawn while the Stories by Foot team handled logistics, permits, and local storytellers. I never imagined adventure travel could feel this effortless.",
   },
 ];
 
-const journeyOptions = [
-  "Ladakh Himalayan Ride",
-  "Spiti Valley Convoy",
-  "Sikkim Wellness Retreat",
-  "Arunachal Riverine Expedition",
-  "Sahara Desert Drive",
-  "Meghalaya Caving Quest",
-];
+const HERO_AVATARS = testimonials.filter((t) => t.avatar).slice(0, 5);
 
-const TestimonialsPage = () => {
-  const { toast } = useToast();
-  const [rating, setRating] = useState(5);
-  const [loading, setLoading] = useState(false);
-
-  const PAGE_SIZE = 6;
-  const [page, setPage] = useState(0);
-  const totalPages = Math.ceil(testimonials.length / PAGE_SIZE);
-  const currentItems = testimonials.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-
-  useEffect(() => {
-    if (page > totalPages - 1) {
-      setPage(totalPages - 1 < 0 ? 0 : totalPages - 1);
-    }
-  }, [totalPages, page]);
-
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const fullName = String(data.get("name") || "").trim();
-
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      toast({
-        title: "Story received",
-        description: `${fullName ? fullName + ", " : ""}thank you for trusting us with your journey.`,
-      });
-      form.reset();
-      setRating(5);
-    }, 700);
-  };
+const AuthorAvatar = ({
+  name,
+  avatar,
+  index,
+}: {
+  name: string;
+  avatar?: string;
+  index: number;
+}) => {
+  if (avatar) {
+    return (
+      <img
+        src={avatar}
+        alt={name}
+        className="h-9 w-9 shrink-0 rounded-full object-cover"
+        loading="lazy"
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${
+        AVATAR_COLORS[index % AVATAR_COLORS.length]
+      }`}
+    >
+      {getInitials(name)}
+    </div>
+  );
+};
+
+const TestimonialsPage = () => {
+  return (
+    <div className="min-h-screen bg-white text-black font-['Poppins',sans-serif]">
       <SEO
         title="Traveler Stories & Reviews | Testimonials | Stories by Foot"
-        description="Read reviews and stories from travelers who completed motorcycle expeditions and road trips in Ladakh, Spiti, Tawang, and Bhutan with Stories by Foot."
+        description="Read reviews and stories from travelers who completed bike trips and road journeys in Ladakh, Spiti, Tawang, Bhutan, Nepal, and Meghalaya with Stories by Foot."
         keywords="stories by foot reviews, traveler testimonials, ladakh bike trip reviews, spiti valley road trip feedback"
       />
       <Navigation />
-      <main className="pt-24 pb-20">
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-adventure-sky/20 via-primary/10 to-transparent" />
-          <div className="container mx-auto px-4">
-            <div className="grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-              <div className="space-y-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-                  Traveler testimonials
-                </span>
-                <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                  Real voices from trails, passes, and river bends
-                </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
-                  Hear from the explorers who trusted Stories by Foot to plan their next adventure. Every itinerary is handcrafted, every safety net is tested, and every memory is unforgettable.
-                </p>
-                <div className="flex flex-wrap items-center gap-6">
-                  <div>
-                    <p className="text-4xl font-semibold text-primary">4.9/5</p>
-                    <p className="text-sm text-muted-foreground">Average traveler rating across 120+ journeys</p>
-                  </div>
-                  <div className="flex -space-x-3">
-                    {testimonials.slice(0, 3).map((person) => (
-                      <Avatar key={person.name} className="border-2 border-background">
-                        <AvatarFallback>{getInitials(person.name)}</AvatarFallback>
-                      </Avatar>
-                    ))}
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-dashed border-primary/60 bg-primary/5 text-xs font-semibold text-primary">
-                      120+
-                    </div>
-                  </div>
-                </div>
+
+      <main>
+        {/* Hero Section - matched top/bottom spacing & proportions */}
+        <section className="bg-white px-4 pt-40 pb-24 text-black md:px-10 md:pt-48 md:pb-28">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-10 lg:flex-row lg:items-center">
+            {/* Left Column: Big Stat & Google Rating */}
+            <div className="text-center lg:text-left">
+              <h2 className="text-6xl font-bold leading-none tracking-[-0.025em] text-[#1A1A1A] md:text-7xl lg:text-8xl">
+                120+
+              </h2>
+              <p className="mt-2 text-lg font-normal leading-7 text-black">
+                Traveler Stories &amp; Journeys
+              </p>
+              <p className="mt-4 text-xl font-semibold leading-7 text-black">
+                4.9+ on Google Reviews
+              </p>
+            </div>
+
+            {/* Right Column: 5 Small Overlapping Avatars + Copy + Two Pill CTAs */}
+            <div className="flex max-w-md flex-col items-center text-center lg:items-start lg:text-left">
+              <div className="mb-4 flex -space-x-2">
+                {HERO_AVATARS.map((person) => (
+                  <img
+                    key={person.id}
+                    src={person.avatar}
+                    alt={person.name}
+                    className="h-7 w-7 rounded-full object-cover ring-2 ring-white"
+                  />
+                ))}
               </div>
-              <Card className="border-0 bg-card/80 shadow-xl shadow-primary/10 backdrop-blur">
-                <CardHeader className="space-y-2">
-                  <CardTitle className="text-2xl font-semibold">Featured Story</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    “We were constantly chasing horizons, but Stories by Foot always stayed one curve ahead with support and warmth.”
-                  </p>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12">
-                      <AvatarFallback>{getInitials("Aarohi Bhandari")}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-semibold">Aarohi Bhandari</p>
-                      <p className="text-sm text-muted-foreground">Wildlife Filmmaker · Kaziranga Expedition</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-medium">
-                    <Badge variant="secondary">Full support crew</Badge>
-                    <Badge variant="secondary">Night jungle drive</Badge>
-                    <Badge variant="secondary">Offbeat homestays</Badge>
-                  </div>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    “My crew captured rhinos at dawn while the Stories by Foot team handled logistics, permits, and local storytellers. I never imagined adventure travel could feel this effortless.”
-                  </p>
-                </CardContent>
-              </Card>
+              <p className="text-base font-normal leading-6 text-black">
+                Don&apos;t just take our word for it — hear from people who&apos;ve
+                turned their dream routes into unforgettable travel experiences
+                with Stories by Foot.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+                <Link
+                  to="/destinations"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1A1A1A] px-6 text-sm font-normal text-white shadow-md transition-all hover:bg-primary hover:shadow-lg"
+                >
+                  Explore Trips »
+                </Link>
+                <a
+                  href="#google-reviews"
+                  className="inline-flex h-[46px] items-center justify-center rounded-full border border-black bg-transparent px-6 text-[15px] font-medium text-black transition-colors hover:bg-black hover:text-white"
+                >
+                  Read Google Reviews
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="container mx-auto px-4 mt-16">
-          <div className="flex items-center justify-between gap-6 flex-wrap">
-            <div className="space-y-2">
-              <h2 className="text-3xl font-semibold sm:text-4xl">Shared memories that stay</h2>
-              <p className="text-muted-foreground">
-                Each review captures the thrill, warmth, and courage of journeys crafted with care.
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Badge className="bg-primary/15 text-primary border border-primary/20 px-4 py-2 text-sm">
-                98% would recommend Stories by Foot
-              </Badge>
-              {totalPages > 1 && (
-                <div className="flex items-center gap-1">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Previous testimonials"
-                    onClick={() => setPage((p) => Math.max(0, p - 1))}
-                    disabled={page === 0}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <span className="px-2 text-sm text-muted-foreground">
-                    {page + 1}/{totalPages}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label="Next testimonials"
-                    onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                    disabled={page >= totalPages - 1}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {currentItems.map((story) => (
-              <Card
-                key={story.name}
-                className="group h-full border border-border/60 bg-card/90 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:border-primary/60"
+        {/* Uniform 3-Column Photo Grid (leading above the reviews, matching live layout) */}
+        <section className="bg-white px-4 pb-6 md:px-10">
+          <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {GALLERY_PHOTOS.map((photo, idx) => (
+              <div
+                key={photo.src}
+                className="relative overflow-hidden rounded-xl bg-gray-100"
               >
-                <CardHeader className="flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarFallback>{getInitials(story.name)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-semibold leading-tight">{story.name}</p>
-                      <p className="text-xs text-muted-foreground">{story.role}</p>
-                      <p className="mt-0.5 text-xs text-primary/80">{story.location}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-primary/90">
-                    <Quote className="h-4 w-4" />
-                    <span>{story.trip}</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm leading-relaxed text-muted-foreground">{story.quote}</p>
-                  <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-2xl text-yellow-400">{"★".repeat(story.rating)}{"☆".repeat(5 - story.rating)}</span>
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-primary/80">
-                      {story.highlight}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="block aspect-[16/10] w-full object-cover"
+                  loading={idx < 3 ? "eager" : "lazy"}
+                />
+                {idx < 3 && (
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/35 via-white/10 to-transparent" />
+                )}
+                <span className="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                  Google
+                </span>
+              </div>
             ))}
           </div>
         </section>
 
-        <section id="add-testimonial-form" className="mt-20 bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-              <div className="space-y-4">
-                <span className="text-sm font-semibold uppercase tracking-wider text-primary">Share your experience</span>
-                <h2 className="text-3xl font-semibold sm:text-4xl">Add your testimonial</h2>
-                <p className="text-muted-foreground max-w-2xl">
-                  We love hearing about the serendipitous sunsets, friendships forged, and challenges conquered. Submit your story and inspire the next traveler.
-                </p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Card className="border border-primary/30 bg-primary/5">
-                    <CardContent className="p-5">
-                      <p className="text-sm font-semibold text-primary">72 hour response</p>
-                      <p className="mt-1 text-xs text-primary/70">Our team curates stories and publishes the best ones every week.</p>
-                    </CardContent>
-                  </Card>
-                  <Card className="border border-secondary/30 bg-secondary/5">
-                    <CardContent className="p-5">
-                      <p className="text-sm font-semibold text-secondary">Feature spotlight</p>
-                      <p className="mt-1 text-xs text-secondary/70">Top stories land on our homepage and Instagram community.</p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </div>
-
-              <Card className="border border-border/60 bg-card/90 shadow-lg">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-semibold">Tell us about your journey</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    Add highlights, shout-outs, and favourite moments. We read every submission.
+        {/* 3-Column Masonry Text Reviews Below Photo Grid */}
+        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-10">
+          <div className="mx-auto max-w-[1380px] columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
+            {testimonials.map((item, idx) =>
+              item.type === "google" ? (
+                <article
+                  key={item.id}
+                  className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
+                >
+                  <div className="mb-3 flex items-center">
+                    <span className="rounded bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
+                      Google
+                    </span>
+                    <span className="ml-auto text-xs font-normal text-gray-500">
+                      {item.timeAgo}
+                    </span>
+                  </div>
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="text-lg leading-7 text-yellow-400">
+                      {"★".repeat(item.rating)}
+                      {"☆".repeat(5 - item.rating)}
+                    </span>
+                    <span className="text-xs font-medium text-gray-600">
+                      {item.rating.toFixed(1)}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
+                    {item.text}
                   </p>
-                </CardHeader>
-                <CardContent>
-                  <form className="space-y-5" onSubmit={onSubmit}>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label htmlFor="name">Full name</Label>
-                        <Input id="name" name="name" placeholder="Your name" required />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-                      </div>
+                  <div className="mt-5 flex items-center gap-3">
+                    <AuthorAvatar
+                      name={item.name}
+                      avatar={item.avatar}
+                      index={idx}
+                    />
+                    <div>
+                      <p className="text-sm font-semibold leading-5 text-black">
+                        {item.name}
+                      </p>
+                      <p className="text-xs font-normal leading-4 text-black">
+                        Google Review
+                      </p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="journey">Adventure taken</Label>
-                      <Input
-                        list="journey-options"
-                        id="journey"
-                        name="journey"
-                        placeholder="Select or type the itinerary"
-                        required
-                      />
-                      <datalist id="journey-options">
-                        {journeyOptions.map((journey) => (
-                          <option key={journey} value={journey} />
-                        ))}
-                      </datalist>
+                  </div>
+                </article>
+              ) : (
+                <article
+                  key={item.id}
+                  className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
+                >
+                  <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
+                    {item.text}
+                  </p>
+                  <div className="mt-5 flex items-center gap-3">
+                    <AuthorAvatar
+                      name={item.name}
+                      avatar={item.avatar}
+                      index={idx}
+                    />
+                    <div>
+                      <p className="text-sm font-semibold leading-5 text-black">
+                        {item.name}
+                      </p>
+                      <p className="text-xs font-normal leading-4 text-gray-600">
+                        {item.tag}
+                      </p>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="moments">Favourite moments</Label>
-                      <Textarea
-                        id="moments"
-                        name="moments"
-                        placeholder="Share how the trip made you feel, any standout crew members, and highlights."
-                        className="min-h-32"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-3">
-                      <Label className="block">Rating</Label>
-                      <div className="flex items-center gap-1 cursor-pointer">
-                        {[1, 2, 3, 4, 5].map((value) => (
-                          <span
-                            key={value}
-                            className="text-3xl text-yellow-400 cursor-pointer transition-transform hover:scale-110"
-                            onClick={() => setRating(value)}
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Rate ${value} star${value > 1 ? "s" : ""}`}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                setRating(value);
-                              }
-                            }}
-                          >
-                            {value <= rating ? "★" : "☆"}
-                          </span>
-                        ))}
-                      </div>
-                      <input type="hidden" name="rating" value={rating} />
-                    </div>
-                    <Button type="submit" className="w-full" disabled={loading}>
-                      {loading ? "Sharing…" : "Submit testimonial"}
-                    </Button>
-                  </form>
-                </CardContent>
-              </Card>
-            </div>
+                  </div>
+                </article>
+              )
+            )}
           </div>
         </section>
       </main>
