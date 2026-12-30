@@ -806,7 +806,6 @@ const LehLadakhTourPackagesPage = () => {
               loop
               playsInline
               preload="metadata"
-              poster={ladakhDest.heroImage}
             >
               <source src={HERO_VIDEO} type="video/mp4" />
             </video>
