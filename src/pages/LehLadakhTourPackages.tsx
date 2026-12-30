@@ -805,10 +805,10 @@ const LehLadakhTourPackagesPage = () => {
               muted
               loop
               playsInline
-              preload="metadata"
-              poster={ladakhDest.heroImage}
+              preload="auto"
+              poster="/hero.webp"
             >
-              <source src={HERO_VIDEO} type="video/webm" />
+              <source src={HERO_VIDEO} type="video/mp4" />
             </video>
             {/* Light dark overlay (25%) for readable white hero text while keeping the video bright */}
             <div className="absolute inset-0 bg-black/25" />
