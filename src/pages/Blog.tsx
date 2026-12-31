@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
@@ -52,8 +52,8 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     tags: ["Adventure", "Ladakh", "Bike Trip"],
     title: "Leh Ladakh Bike Trip Guide",
     description:
-      "Your ultimate guide to a Leh Ladakh bike trip in 2026. Discover routes, estimated costs, essential gear, and the new frontier of high-altitude adventure.",
-    date: "Season 2026",
+      "Your ultimate guide to a Leh Ladakh bike trip in 2027. Discover routes, estimated costs, essential gear, and the new frontier of high-altitude adventure.",
+    date: "Season 2027",
     readTime: "9 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -66,8 +66,8 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     tags: ["Adventure", "Ladakh", "Packing List"],
     title: "Things to carry in Ladakh bike trip",
     description:
-      "The difference between a legendary adventure and a difficult ordeal lies in your luggage. Curating the definitive Ladakh motorcycle tour essentials list for 2026.",
-    date: "Season 2026",
+      "The difference between a legendary adventure and a difficult ordeal lies in your luggage. Curating the definitive Ladakh motorcycle tour essentials list for 2027.",
+    date: "Season 2027",
     readTime: "7 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -80,8 +80,8 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     tags: ["Adventure", "Ladakh", "Fuel Guide"],
     title: "Petrol Pump Guide of Ladakh",
     description:
-      "Managing your petrol is a strategy, not just geography. Here is the definitive guide to fueling your 2026 Himalayan expedition.",
-    date: "Season 2026",
+      "Managing your petrol is a strategy, not just geography. Here is the definitive guide to fueling your 2027 Himalayan expedition.",
+    date: "Season 2027",
     readTime: "6 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -94,8 +94,8 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     tags: ["Adventure", "Ladakh", "Zanskar"],
     title: "Zanskar the Hidden Gem",
     description:
-      "Zanskar is not just a destination; it is a feeling of raw, untouched isolation. Explore the ultimate frontier for 2026.",
-    date: "Season 2026",
+      "Zanskar is not just a destination; it is a feeling of raw, untouched isolation. Explore the ultimate frontier for 2027.",
+    date: "Season 2027",
     readTime: "8 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -108,8 +108,8 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     tags: ["Adventure", "Ladakh", "Bike Trip"],
     title: "Ladakh the Land of High Passes",
     description:
-      "Understanding the geography, culture, and logistics of Ladakh is the first step toward a successful journey. Your ultimate 2026 biking guide.",
-    date: "Season 2026",
+      "Understanding the geography, culture, and logistics of Ladakh is the first step toward a successful journey. Your ultimate 2027 biking guide.",
+    date: "Season 2027",
     readTime: "8 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -123,21 +123,21 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     title: "Aryan's Village of India in Ladakh",
     description:
       "Discover the lost Aryan Valley, home to the Brokpa people and descendants of Alexander the Great's soldiers. Explore ancient traditions in this hidden Himalayan sanctuary.",
-    date: "Season 2026",
+    date: "Season 2027",
     readTime: "7 min read",
     author: "Stories by Foot Editorial Team",
   },
   {
     slug: getSlug("Pregnancy Tourism In Ladakh"),
     image:
-      "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&h=560&q=80",
+      "https://images.unsplash.com/photo-1519681393784-d120277933ba?auto=format&fit=crop&w=900&h=560&q=80",
     category: "Culture",
     categoryTone: "pink",
     tags: ["Culture", "Myths", "Ladakh"],
     title: "Pregnancy Tourism In Ladakh",
     description:
       "Separating fact from fiction: Understanding the reality of the Brokpa community and debunking sensationalist narratives about 'Pregnancy Tourism' in the Aryan Valley.",
-    date: "Season 2026",
+    date: "Season 2027",
     readTime: "6 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -161,7 +161,7 @@ const EXTRA_POSTS: BlogArticleItem[] = newBlogPosts.map((p, idx) => ({
   tags: p.tags,
   title: p.cardTitle,
   description: p.excerpt,
-  date: "Season 2026",
+  date: "Season 2027",
   readTime: "8 min read",
   author: "Stories by Foot Editorial Team",
 }));

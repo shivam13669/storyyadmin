@@ -36,14 +36,16 @@ const HERO_VIDEO =
 
 const PRIMARY = "#5bc1d5";
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const DEPARTURE_MONTHS = [
-  "Apr 2026",
-  "May 2026",
-  "Jun 2026",
-  "Jul 2026",
-  "Aug 2026",
-  "Sep 2026",
-  "Oct 2026",
+  `Apr ${CURRENT_YEAR}`,
+  `May ${CURRENT_YEAR}`,
+  `Jun ${CURRENT_YEAR}`,
+  `Jul ${CURRENT_YEAR}`,
+  `Aug ${CURRENT_YEAR}`,
+  `Sep ${CURRENT_YEAR}`,
+  `Oct ${CURRENT_YEAR}`,
 ];
 
 const DURATION_OPTIONS = [
@@ -775,9 +777,9 @@ const LehLadakhTourPackagesPage = () => {
       style={{ fontFamily: 'Poppins, "Poppins Fallback", sans-serif' }}
     >
       <SEO
-        title="Leh Ladakh Tour Packages & Bike Trips 2026 | Stories by Foot"
+        title={`Leh Ladakh Tour Packages & Bike Trips ${CURRENT_YEAR} | Stories by Foot`}
         description="Book Leh Ladakh tour packages & bike trips with Stories by Foot. Explore Nubra, Pangong, Hanle, Umling La & Turtuk starting from ₹18,333."
-        keywords="leh ladakh tour packages, ladakh bike trip, leh ladakh packages 2026, umling la bike trip, pangong nubra tour, stories by foot ladakh"
+        keywords={`leh ladakh tour packages, ladakh bike trip, leh ladakh packages ${CURRENT_YEAR}, umling la bike trip, pangong nubra tour, stories by foot ladakh`}
         image={ladakhDest.heroImage}
         type="website"
         schema={seoSchema}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
@@ -88,15 +88,15 @@ const BlogPost = () => {
   // Mock content for the blog post based on the requested design
   const basePost = {
     title: slug === "leh-ladakh-bike-trip-guide"
-      ? "The Ultimate Guide to Your Leh Ladakh Bike Trip 2026: Routes, Costs, and the New Frontier"
+      ? "The Ultimate Guide to Your Leh Ladakh Bike Trip 2027: Routes, Costs, and the New Frontier"
       : slug === "things-to-carry-in-ladakh-bike-trip"
-        ? "The Ultimate Ladakh Bike Trip Packing List 2026: Gear Up Like a Pro"
+        ? "The Ultimate Ladakh Bike Trip Packing List 2027: Gear Up Like a Pro"
         : slug === "petrol-pump-guide-of-ladakh"
           ? "Fuel Guide Ladakh: Where to Find Petrol Stations in Ladakh for Your Bike Trip"
           : slug === "zanskar-the-hidden-gem"
             ? "Zanskar Unveiled: The Ultimate Guide to the Kingdom of High Passes"
             : slug === "ladakh-the-land-of-high-passes"
-              ? "Ladakh: The Land of High Passes – The Ultimate 2026 Biking Guide"
+              ? "Ladakh: The Land of High Passes – The Ultimate 2027 Biking Guide"
               : slug === "aryan-s-village-of-india-in-ladakh"
                 ? "The Lost Tribe of Alexander: A Journey into the Aryan Valley with Stories by Foot"
                 : slug === "pregnancy-tourism-in-ladakh"
@@ -113,7 +113,7 @@ const BlogPost = () => {
             : slug === "aryan-s-village-of-india-in-ladakh"
               ? "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&h=600&q=80"
               : slug === "pregnancy-tourism-in-ladakh"
-                ? "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&h=600&q=80"
+                ? "https://images.unsplash.com/photo-1519681393784-d120277933ba?auto=format&fit=crop&w=1200&h=600&q=80"
                 : "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&h=600&q=80",
     authors: slug === "things-to-carry-in-ladakh-bike-trip" || slug === "aryan-s-village-of-india-in-ladakh" || slug === "pregnancy-tourism-in-ladakh"
       ? [creatorPhotos[2]]
@@ -139,7 +139,7 @@ const BlogPost = () => {
                 : ["Adventure", "Ladakh", "Bike Trip"],
     content: slug === "things-to-carry-in-ladakh-bike-trip"
       ? `
-      <p>Planning a <strong>Leh Ladakh bike trip package 2026</strong> is an exhilarating feeling, but the difference between a legendary adventure and a difficult ordeal lies in your luggage. When you're riding through the Zanskar Loop or climbing the 19,024ft to <strong>Umling La Pass</strong>, you can't just "pop into a shop" for a forgotten spark plug or a thermal liner.</p>
+      <p>Planning a <strong>Leh Ladakh bike trip package 2027</strong> is an exhilarating feeling, but the difference between a legendary adventure and a difficult ordeal lies in your luggage. When you're riding through the Zanskar Loop or climbing the 19,024ft to <strong>Umling La Pass</strong>, you can't just "pop into a shop" for a forgotten spark plug or a thermal liner.</p>
 
       <p>At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we've led thousands of riders across the Himalayas. We've used that experience to curate the definitive Ladakh motorcycle tour essentials list. Whether you are embarking on a <strong>Leh Ladakh bike expedition from Manali</strong> or a shorter 6-day circuit, here is what you need to carry.</p>
 
@@ -153,7 +153,7 @@ const BlogPost = () => {
       </ul>
 
       <h3>2. Master the Art of Layering: The 3-Layer System</h3>
-      <p>Temperatures in 2026 can swing from 25°C in the afternoon sun to -5°C at the top of <strong>Tanglang La</strong>. Don't pack one heavy jacket; pack layers.</p>
+      <p>Temperatures in 2027 can swing from 25°C in the afternoon sun to -5°C at the top of <strong>Tanglang La</strong>. Don't pack one heavy jacket; pack layers.</p>
       <ul>
         <li><strong>Base Layer:</strong> Moisture-wicking thermal inners (top and bottom) to keep sweat away from your skin.</li>
         <li><strong>Mid Layer:</strong> A fleece hoodie or a lightweight puffer jacket to trap body heat.</li>
@@ -180,7 +180,7 @@ const BlogPost = () => {
         <li><strong>Skin Protection:</strong> SPF 50+ Sunscreen, lip balm with SPF, and mustard oil (veterans use this to prevent dry, bleeding nostrils in the arid cold).</li>
       </ul>
 
-      <h3>5. Electronics and Connectivity for 2026</h3>
+      <h3>5. Electronics and Connectivity for 2027</h3>
       <p>While digital connectivity is improving, parts of the <strong>Hanle</strong> and <strong>Nyoma</strong> sectors remain off-grid.</p>
       <ul>
         <li><strong>Postpaid SIM:</strong> Only Postpaid BSNL, Airtel, or Jio connections work in Ladakh.</li>
@@ -199,16 +199,16 @@ const BlogPost = () => {
       </ul>
 
       <h3>Ready to Ride with Stories by Foot?</h3>
-      <p>At <strong>Stories by Foot</strong>, we handle the heavy lifting. Our <strong>Leh Ladakh bike trip packages 2026</strong> include a backup vehicle, a professional mechanic, and medical-grade oxygen so you can focus on the ride.</p>
-      <p>Check out our 2026 Departure Dates at www.storiesbyfoot.com and let's conquer the mountains together!</p>
+      <p>At <strong>Stories by Foot</strong>, we handle the heavy lifting. Our <strong>Leh Ladakh bike trip packages 2027</strong> include a backup vehicle, a professional mechanic, and medical-grade oxygen so you can focus on the ride.</p>
+      <p>Check out our 2027 Departure Dates at www.storiesbyfoot.com and let's conquer the mountains together!</p>
       `
       : slug === "petrol-pump-guide-of-ladakh"
         ? `
-        <p>Embarking on a <strong>Leh Ladakh bike trip package 2026</strong> is the ultimate dream, but in the <strong>Land of High Passes</strong>, your fuel gauge is as important as your GPS. As routes expand to the world's highest motorable road at <strong>Umling La</strong>, the strategy for managing your petrol has changed. In the high-altitude desert, running out of fuel isn't just an inconvenience—it's a safety risk.</p>
+        <p>Embarking on a <strong>Leh Ladakh bike trip package 2027</strong> is the ultimate dream, but in the <strong>Land of High Passes</strong>, your fuel gauge is as important as your GPS. As routes expand to the world's highest motorable road at <strong>Umling La</strong>, the strategy for managing your petrol has changed. In the high-altitude desert, running out of fuel isn't just an inconvenience—it's a safety risk.</p>
 
-        <p>At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we've mapped every operational pump and hidden fuel point to ensure your <strong>Ladakh motorcycle tour price</strong> includes the peace of mind that you'll never be stranded. Here is the definitive guide to fueling your 2026 Himalayan expedition.</p>
+        <p>At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we've mapped every operational pump and hidden fuel point to ensure your <strong>Ladakh motorcycle tour price</strong> includes the peace of mind that you'll never be stranded. Here is the definitive guide to fueling your 2027 Himalayan expedition.</p>
 
-        <p>Finding petrol in the high-altitude wilderness of Ladakh is as much about strategy as it is about geography. For your 2026 expedition, you must plan your fuel stops with precision, especially when heading into the remote eastern sectors.</p>
+        <p>Finding petrol in the high-altitude wilderness of Ladakh is as much about strategy as it is about geography. For your 2027 expedition, you must plan your fuel stops with precision, especially when heading into the remote eastern sectors.</p>
 
         <p>Here is the breakdown of fuel availability across your route:</p>
 
@@ -238,18 +238,18 @@ const BlogPost = () => {
         </ul>
 
         <h3>Stories by Foot Safety Protocol</h3>
-        <p>Because of these dead zones, our <strong>Leh Ladakh bike trip packages 2026</strong> always include a backup vehicle carrying a large reserve of high-quality fuel. This ensures you can conquer <strong>Umling La</strong> without the stress of "fuel anxiety" or the risk of using sub-par black-market petrol.</p>
+        <p>Because of these dead zones, our <strong>Leh Ladakh bike trip packages 2027</strong> always include a backup vehicle carrying a large reserve of high-quality fuel. This ensures you can conquer <strong>Umling La</strong> without the stress of "fuel anxiety" or the risk of using sub-par black-market petrol.</p>
         `
         : slug === "zanskar-the-hidden-gem"
           ? `
           <p>Zanskar is not just a destination; it is a feeling of raw, untouched isolation. Nestled deep within the Kargil district of Ladakh, this sub-region is arguably the most remote and culturally preserved corner of the Indian Himalayas. For years, Zanskar was a "forbidden" valley, cut off from the world for six months of the year, accessible only by a grueling trek over the frozen Zanskar River (the famous <strong>Chadar Trek</strong>).</p>
 
-          <p>But in 2026, the landscape of travel has changed. New roads have carved through ancient mountains, making this majestic land accessible to the modern adventurer. Here is everything you need to know about where Zanskar is, how to get there, and what awaits you in this high-altitude sanctuary.</p>
+          <p>But in 2027, the landscape of travel has changed. New roads have carved through ancient mountains, making this majestic land accessible to the modern adventurer. Here is everything you need to know about where Zanskar is, how to get there, and what awaits you in this high-altitude sanctuary.</p>
 
           <h3>Where is Zanskar?</h3>
           <p>Geographically, Zanskar is a semi-arid, high-altitude desert located in the eastern section of the Ladakh Union Territory. It is separated from the rest of Ladakh by the towering <strong>Zanskar Mountain Range</strong> and from the Lahaul Valley by the <strong>Great Himalayan Range</strong>. The heart of the valley is <strong>Padum</strong>, which serves as the administrative center and the base for all exploration in the region.</p>
 
-          <h3>How to Reach Zanskar: The 2026 Connectivity Revolution</h3>
+          <h3>How to Reach Zanskar: The 2027 Connectivity Revolution</h3>
           <p>Until recently, there was only one way into Zanskar by road. Today, there are three distinct axes connecting it to the outside world:</p>
           <ul>
             <li><strong>The Classic Route (via Kargil):</strong> The most established path. You travel from Srinagar or Leh to <strong>Kargil</strong>, and then head south toward Padum (approx. 240 km). This route takes you through the stunning <strong>Suru Valley</strong>.</li>
@@ -282,36 +282,36 @@ const BlogPost = () => {
             <li><strong>Zangla Palace:</strong> The former seat of the Zanskari kings, where the royal family still resides today in a ceremonial capacity.</li>
           </ul>
 
-          <h3>Vital Tips for 2026</h3>
+          <h3>Vital Tips for 2027</h3>
           <ul>
             <li><strong>Fuel & ATM:</strong> Padum has the region's only official petrol pump and ATM. However, both are prone to running out of stock or cash. <strong>Stories by Foot</strong> recommends carrying a minimum of 10-15 liters of spare fuel and ample cash for your Zanskar loop.</li>
             <li><strong>Connectivity:</strong> Mobile network (Postpaid BSNL/Airtel/Jio) is available in Padum, but expect complete "dead zones" once you leave the town for places like Purne or Lingshed.</li>
             <li><strong>Acclimatization:</strong> Do not rush Shinku La. At over 16,500 ft, altitude sickness is a real threat. Spend at least one night in <strong>Jispa</strong> or <strong>Darcha</strong> before making the climb.</li>
           </ul>
 
-          <p>Zanskar is changing, but its spirit remains ancient and wild. Whether you're riding through the dust of the Shinku La or trekking to the silence of Phugtal, this is the ultimate frontier for 2026.</p>
+          <p>Zanskar is changing, but its spirit remains ancient and wild. Whether you're riding through the dust of the Shinku La or trekking to the silence of Phugtal, this is the ultimate frontier for 2027.</p>
           `
           : slug === "ladakh-the-land-of-high-passes"
             ? `
             <p>Ladakh is more than a destination; it is a spiritual homecoming for the adventurous soul. Known as the "Land of High Passes," this high-altitude desert in the northernmost tip of India offers a landscape so surreal it feels like another planet. At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we specialize in turning this rugged terrain into a canvas for your most epic travel stories.</p>
 
-            <p>Whether you are looking for a <strong>Leh Ladakh bike trip package 2026</strong> or planning a solo <strong>Leh Ladakh bike expedition from Manali</strong>, understanding the geography, culture, and logistics of this region is the first step toward a successful journey.</p>
+            <p>Whether you are looking for a <strong>Leh Ladakh bike trip package 2027</strong> or planning a solo <strong>Leh Ladakh bike expedition from Manali</strong>, understanding the geography, culture, and logistics of this region is the first step toward a successful journey.</p>
 
             <h3>Where is Ladakh?</h3>
             <p>Ladakh is a Union Territory located between the Kunlun mountain range in the north and the Great Himalayas to the south. It is divided into two districts: <strong>Leh</strong> (the Buddhist heartland) and <strong>Kargil</strong> (the gateway to Kashmir and Zanskar). The region is defined by its stark, treeless mountains, deep turquoise lakes, and ancient Tibetan Buddhist culture.</p>
 
             <h3>How to Reach Ladakh: The Three Great Axes</h3>
-            <p>In 2026, Ladakh is more connected than ever, yet it remains wonderfully isolated. There are three primary ways to enter the region:</p>
+            <p>In 2027, Ladakh is more connected than ever, yet it remains wonderfully isolated. There are three primary ways to enter the region:</p>
             <ul>
               <li><strong>The Manali-Leh Highway:</strong> The most popular route for bikers. It takes you through five high passes, including the mighty <strong>Baralacha La</strong> and <strong>Tanglang La</strong>. This route is famous for its dramatic transitions from the green valleys of Lahaul to the red-rock canyons of Ladakh.</li>
               <li><strong>The Srinagar-Leh Highway:</strong> Often called the "Acclimatization Route." It offers a gentler climb, passing through the lush meadows of Sonamarg, the historic town of <strong>Kargil</strong>, and the unique moon-like landscapes of Lamayuru.</li>
-              <li><strong>The Zanskar Axis (New for 2026):</strong> As mentioned in our previous guide, the route from Darcha over <strong>Shinku La</strong> directly into Padum and then to Leh is the newest way to experience the most remote corners of the region.</li>
+              <li><strong>The Zanskar Axis (New for 2027):</strong> As mentioned in our previous guide, the route from Darcha over <strong>Shinku La</strong> directly into Padum and then to Leh is the newest way to experience the most remote corners of the region.</li>
             </ul>
 
             <h3>The "Big Three" High Passes</h3>
             <p>No bike trip is complete without conquering these legendary milestones:</p>
             <ul>
-              <li><strong>Umling La Pass (19,024 ft):</strong> Currently the world's highest motorable road. Reaching this summit is the ultimate bragging right for any rider in 2026.</li>
+              <li><strong>Umling La Pass (19,024 ft):</strong> Currently the world's highest motorable road. Reaching this summit is the ultimate bragging right for any rider in 2027.</li>
               <li><strong>Khardung La (17,582 ft):</strong> The historic gateway to the <strong>Nubra and Shyok Valleys</strong>. It remains one of the most photographed passes in the world.</li>
               <li><strong>Tanglang La (17,480 ft):</strong> The second-highest pass on the Manali-Leh road, known for its sheer scale and the breathtaking views of the Changthang plateau.</li>
             </ul>
@@ -336,13 +336,13 @@ const BlogPost = () => {
             <h3>Essential Logistics: Fuel and Safety</h3>
             <p>At <strong>Stories by Foot</strong>, we prioritize your safety above all else. Ladakh is beautiful, but it is also unforgiving.</p>
             <ul>
-              <li><strong>The 48-Hour Rule:</strong> If you fly into Leh, 2026 regulations mandate a <strong>48-hour mandatory acclimatization period</strong> before you can apply for Inner Line Permits (ILP). We use this time for bike trials and local sightseeing.</li>
+              <li><strong>The 48-Hour Rule:</strong> If you fly into Leh, 2027 regulations mandate a <strong>48-hour mandatory acclimatization period</strong> before you can apply for Inner Line Permits (ILP). We use this time for bike trials and local sightseeing.</li>
               <li><strong>Fuel Strategy:</strong> Remember the "Dead Zones." There is <strong>no fuel on the Hanle road for 350 km</strong>. Always fill up at the many petrol stations in Leh or the one in Karu.</li>
               <li><strong>Connectivity:</strong> Only Postpaid SIMs (BSNL, Airtel, Jio) work in Ladakh. While Leh has 5G, expect zero signal once you cross the high passes into the valleys.</li>
             </ul>
 
             <h3>The Stories by Foot Difference</h3>
-            <p>Our <strong>Leh Ladakh bike trip package 2026</strong> is designed for the modern rider. We provide:</p>
+            <p>Our <strong>Leh Ladakh bike trip package 2027</strong> is designed for the modern rider. We provide:</p>
             <ul>
               <li><strong>Backup Vehicles:</strong> Carrying your luggage, spare fuel, and a professional mechanic.</li>
               <li><strong>Medical Support:</strong> Every group is equipped with medical-grade oxygen cylinders to tackle altitude sickness.</li>
@@ -436,15 +436,15 @@ const BlogPost = () => {
       <p><strong>Let's move beyond the myths and experience the real Aryan Valley.</strong></p>
     `
               : `
-      <p>Are you ready to trade the humdrum of the city for the roar of an engine against the backdrop of the world's highest peaks? A <strong>Leh Ladakh bike trip package 2026</strong> is more than just a tour; it's a rite of passage for every adventure rider. At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we don't just offer trips; we offer the chance to write your own Himalayan saga.</p>
+      <p>Are you ready to trade the humdrum of the city for the roar of an engine against the backdrop of the world's highest peaks? A <strong>Leh Ladakh bike trip package 2027</strong> is more than just a tour; it's a rite of passage for every adventure rider. At <strong>Stories by Foot</strong> (www.storiesbyfoot.com), we don't just offer trips; we offer the chance to write your own Himalayan saga.</p>
 
-      <p>As we head into the 2026 riding season, the landscape of Ladakh travel is changing. With the recent opening of the <strong>Shinku La Tunnel</strong> and the growing fame of <strong>Umling La</strong>, the "classic" routes are evolving into something even more epic. Whether you are looking for a <strong>Leh Ladakh bike expedition from Delhi</strong> or a specialized <strong>Ladakh motorcycle tour price</strong> that fits your budget, this guide is your roadmap to the heavens.</p>
+      <p>As we head into the 2027 riding season, the landscape of Ladakh travel is changing. With the recent opening of the <strong>Shinku La Tunnel</strong> and the growing fame of <strong>Umling La</strong>, the "classic" routes are evolving into something even more epic. Whether you are looking for a <strong>Leh Ladakh bike expedition from Delhi</strong> or a specialized <strong>Ladakh motorcycle tour price</strong> that fits your budget, this guide is your roadmap to the heavens.</p>
 
-      <h3>Why 2026 is the Year of the Himalayan Rider</h3>
-      <p>The 2026 season is special. Infrastructure developments by the BRO (Border Roads Organization) have made once-impossible routes accessible to those with the right grit.</p>
+      <h3>Why 2027 is the Year of the Himalayan Rider</h3>
+      <p>The 2027 season is special. Infrastructure developments by the BRO (Border Roads Organization) have made once-impossible routes accessible to those with the right grit.</p>
       <ul>
         <li><strong>The Zanskar Revolution:</strong> The Shinku La Tunnel now provides a more reliable gateway into the Zanskar Valley, cutting down hours of treacherous climbing and opening up an all-weather axis.</li>
-        <li><strong>The 19,024ft Club:</strong> Umling La Pass, now officially the world's highest motorable road, has become the "Holy Grail" of our 2026 itineraries.</li>
+        <li><strong>The 19,024ft Club:</strong> Umling La Pass, now officially the world's highest motorable road, has become the "Holy Grail" of our 2027 itineraries.</li>
         <li><strong>Stories by Foot Expertise:</strong> We've mapped these new roads to ensure our riders are the first to witness the untouched beauty of the <strong>Hanle</strong> and <strong>Nyoma</strong> sectors.</li>
       </ul>
 
@@ -465,10 +465,10 @@ const BlogPost = () => {
       <p>Ideal for those worried about AMS (Acute Mountain Sickness). Starting from Srinagar allows your body to adjust to the altitude slowly as you pass through the historic town of Kargil and the "Moonland" of Lamayuru.</p>
 
       <h3>2. Choosing Your Circuit: 6, 7, or 8 Days?</h3>
-      <p>Not everyone has two weeks to spare. We've optimized our shorter <strong>Leh Ladakh bike trip packages 2026</strong> to ensure you don't miss a single "Big" moment.</p>
+      <p>Not everyone has two weeks to spare. We've optimized our shorter <strong>Leh Ladakh bike trip packages 2027</strong> to ensure you don't miss a single "Big" moment.</p>
 
       <h4>The 6-Day "KhardungLa ChangLa Loop"</h4>
-      <p>Designed for the time-crunched rider. We fly you into Leh, spend 48 hours on mandatory acclimatization (the "Golden Rule" of 2026 safety), and then hit the road.</p>
+      <p>Designed for the time-crunched rider. We fly you into Leh, spend 48 hours on mandatory acclimatization (the "Golden Rule" of 2027 safety), and then hit the road.</p>
       <ul>
         <li><strong>Focus:</strong> Leh, Khardung La, Nubra Valley, and Pangong Tso.</li>
       </ul>
@@ -485,7 +485,7 @@ const BlogPost = () => {
       </ul>
 
       <h3>3. Understanding the Ladakh Motorcycle Tour Price</h3>
-      <p>When you search for <strong>Ladakh motorcycle tour price</strong>, you'll see a wide range. At Stories by Foot, we pride ourselves on transparency. In 2026, a "cheap" tour often means old bikes and no oxygen. We don't play that game.</p>
+      <p>When you search for <strong>Ladakh motorcycle tour price</strong>, you'll see a wide range. At Stories by Foot, we pride ourselves on transparency. In 2027, a "cheap" tour often means old bikes and no oxygen. We don't play that game.</p>
 
       <table class="w-full border-collapse">
         <thead>
@@ -528,12 +528,12 @@ const BlogPost = () => {
       <p>Riding through the Hunder sand dunes on a motorcycle feels like a scene from <em>Dune</em>. We organize stays in high-end Swiss tents so you can relax after a day of desert riding.</p>
 
       <h4>Hanle & The Road to Umling La</h4>
-      <p>The road to <strong>Umling La</strong> via <strong>Hanle</strong> is a masterclass in BRO engineering. It's a smooth, black ribbon of tarmac that cuts through some of the most desolate yet beautiful terrain on the planet. This is the highlight of our <strong>Leh Ladakh bike trip package 2026</strong>.</p>
+      <p>The road to <strong>Umling La</strong> via <strong>Hanle</strong> is a masterclass in BRO engineering. It's a smooth, black ribbon of tarmac that cuts through some of the most desolate yet beautiful terrain on the planet. This is the highlight of our <strong>Leh Ladakh bike trip package 2027</strong>.</p>
 
-      <h3>5. Essential Tips for the 2026 Season</h3>
+      <h3>5. Essential Tips for the 2027 Season</h3>
 
       <h4>The 48-Hour Acclimatization Rule</h4>
-      <p>In 2026, Leh authorities are stricter than ever. If you fly into Leh, you <em>cannot</em> apply for permits until 48 hours have passed. We use this time to conduct bike trials and explore local hidden gems like the <strong>Magnetic Hill</strong> and <strong>Pathar Sahib Gurudwara</strong>.</p>
+      <p>In 2027, Leh authorities are stricter than ever. If you fly into Leh, you <em>cannot</em> apply for permits until 48 hours have passed. We use this time to conduct bike trials and explore local hidden gems like the <strong>Magnetic Hill</strong> and <strong>Pathar Sahib Gurudwara</strong>.</p>
 
       <h4>Gear Up for All Seasons in One Day</h4>
       <p>In Ladakh, you can get sunburnt and frostbitten in the same hour. We recommend a 3-layer riding jacket, waterproof gloves for the <strong>Zoji La</strong> slush, and high-ankle boots for the river crossings near <strong>Sarchu</strong>.</p>
@@ -544,7 +544,7 @@ const BlogPost = () => {
       <h3>6. How to Book with Stories by Foot</h3>
       <p>Ready to join the tribe? Booking your <strong>Leh Ladakh bike expedition from Delhi</strong> or Manali is simple:</p>
       <ol>
-        <li><strong>Select Your Date:</strong> Check our 2026 Fixed Departure calendar on www.storiesbyfoot.com.</li>
+        <li><strong>Select Your Date:</strong> Check our 2027 Fixed Departure calendar on www.storiesbyfoot.com.</li>
         <li><strong>Pick Your Ride:</strong> Choose between the classic Royal Enfield Bullet, the versatile Himalayan 450, or bring your own bike.</li>
         <li><strong>Confirm & Prep:</strong> Once you pay your deposit, you'll receive our "Himalayan Survival Guide" and a fitness plan to prepare your lungs for the altitude.</li>
       </ol>
@@ -552,8 +552,8 @@ const BlogPost = () => {
       <h3>Final Thoughts: It's Not Just a Trip, It's a Story</h3>
       <p>Ladakh changes you. There is something about the silence of the <strong>Puga Valley</strong> and the sheer scale of the <strong>Tanglang La Pass</strong> that puts life into perspective. At <strong>Stories by Foot</strong>, we are committed to making sure your story is one of triumph, safety, and pure, unadulterated joy.</p>
 
-      <p>Don't let 2026 pass you by. The mountains are calling, the roads are open, and your bike is waiting.</p>
-      <p>Explore our 2026 Ladakh Packages at www.storiesbyfoot.com and let's start riding!</p>
+      <p>Don't let 2027 pass you by. The mountains are calling, the roads are open, and your bike is waiting.</p>
+      <p>Explore our 2027 Ladakh Packages at www.storiesbyfoot.com and let's start riding!</p>
     `
   };
 
