@@ -754,7 +754,7 @@ const BlogPost = () => {
             <nav
               className={`${
                 mobileToc ? "block" : "hidden"
-              } rounded-b-[2rem] bg-[#f9f2ff] p-4 lg:block lg:rounded-[2rem] lg:pt-2`}
+              } rounded-[2rem] bg-[#f9f2ff] p-4 lg:block lg:pt-2`}
             >
               <ul className="grid gap-1">
                 {toc.length > 0 ? (
