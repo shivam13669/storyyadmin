@@ -1,23 +1,7 @@
 import { Link } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import SEO from "@/components/SEO";
-
-type TextTestimonial =
-  | {
-      id: string;
-      type: "google";
-      name: string;
-      rating: number;
-      timeAgo: string;
-      text: string;
-    }
-  | {
-      id: string;
-      type: "curated";
-      name: string;
-      tag: string;
-      text: string;
-    };
+import { testimonials } from "@/data/testimonialsData";
 
 // Verified working Stories by Foot trip photos (uniform 3-column grid above reviews)
 const GALLERY_PHOTOS = [
@@ -59,131 +43,6 @@ const GALLERY_PHOTOS = [
   },
 ];
 
-const testimonials: TextTestimonial[] = [
-  {
-    id: "arjun-mehta",
-    type: "google",
-    name: "Arjun Mehta",
-    rating: 5,
-    timeAgo: "2w ago",
-    text: "Stories by Foot turned the intimidating Himalayas into a dream ride. Every halt had hot chai, every route had a backup plan, and they never stopped surprising us with hidden gems.",
-  },
-  {
-    id: "diksha-meshram",
-    type: "curated",
-    name: "Diksha Meshram",
-    tag: "Solo Trip",
-    text: "I came solo, but I left with a family. That's what this Ladakh trip turned into. Shoutout to Stories by Foot for making it such a wholesome adventure.",
-  },
-  {
-    id: "neha-kapoor",
-    type: "google",
-    name: "Neha Kapoor",
-    rating: 5,
-    timeAgo: "1mo ago",
-    text: "From bamboo homestays to private rafting sessions, the itinerary was a perfect blend of thrill and serenity. Their crew felt like family by the end of the trip.",
-  },
-  {
-    id: "ganesh-deshmukh",
-    type: "google",
-    name: "Ganesh Deshmukh",
-    rating: 5,
-    timeAgo: "3w ago",
-    text: "If you're thinking about doing Ladakh—just do it with Nitin and his team. Everything was on point. The stay, the bikes, the food—zero stress and 100% fun.",
-  },
-  {
-    id: "kabir-singh",
-    type: "curated",
-    name: "Kabir Singh",
-    tag: "Adventure",
-    text: "I have done a dozen driving trips, but none matched the precision of Stories by Foot. The lead marshals navigated blizzards like pros and kept morale sky high.",
-  },
-  {
-    id: "gurleen-kaur",
-    type: "google",
-    name: "Gurleen Kaur",
-    rating: 5,
-    timeAgo: "2mo ago",
-    text: "Exploring Meghalaya with Stories by Foot was like walking into a dream. The double-decker bridge treks, caves, and waterfalls—everything was magical. Can't wait to travel with you guys again!",
-  },
-  {
-    id: "lara-dsouza",
-    type: "google",
-    name: "Lara Dsouza",
-    rating: 5,
-    timeAgo: "1mo ago",
-    text: "Sunrise meditations, organic breakfasts, and mindful hikes. They curated every little detail so I could focus on teaching and soaking in the mountains.",
-  },
-  {
-    id: "vishal-kumar",
-    type: "curated",
-    name: "Vishal Kumar",
-    tag: "Comfortable",
-    text: "Nitin curated the perfect Kashmir itinerary. Peaceful shikara rides, warm Kashmiri hospitality, and stunning meadows—it was straight out of a movie. Thanks, Stories by Foot!",
-  },
-  {
-    id: "vikram-reddy",
-    type: "google",
-    name: "Vikram Reddy",
-    rating: 5,
-    timeAgo: "3mo ago",
-    text: "Disconnecting from code and connecting with nature was exactly what I needed. The camel rides under starlit skies, bonfire stories, and the expertise of local guides made this journey truly magical.",
-  },
-  {
-    id: "sumanth-reddy",
-    type: "google",
-    name: "Sumanth Reddy",
-    rating: 5,
-    timeAgo: "2mo ago",
-    text: "Kedarnath was not just a trek—it was spiritual and transformative. The guides from Stories by Foot were incredibly helpful and knowledgeable. Nitin was there checking on everyone, which made us feel safe and cared for.",
-  },
-  {
-    id: "priya-malhotra",
-    type: "curated",
-    name: "Priya Malhotra",
-    tag: "Travel Guide",
-    text: "As a travel writer, I've explored many regions, but the storytelling approach of Stories by Foot was exceptional. They don't just guide you through destinations, they unveil the soul of each place through authentic local connections.",
-  },
-  {
-    id: "chinmay",
-    type: "google",
-    name: "Chinmay",
-    rating: 5,
-    timeAgo: "1mo ago",
-    text: "Nitin and his team nailed it! From planning to execution, the Ladakh bike trip was seamless. We had the best views, smooth coordination, and great vibes throughout. Looking forward to more trips with Stories by Foot.",
-  },
-  {
-    id: "shraddha",
-    type: "google",
-    name: "Shraddha",
-    rating: 4,
-    timeAgo: "2mo ago",
-    text: "This was my second trip with Stories by Foot and once again, they nailed it. The Ladakh circuit was challenging but so rewarding. Our guide made sure everyone felt safe and taken care of.",
-  },
-  {
-    id: "naveen-reddy",
-    type: "curated",
-    name: "Naveen Reddy",
-    tag: "Friends",
-    text: "I've done many trips, but this Ladakh ride was special. The guides were extremely helpful, and our group felt like a family. Would 100% recommend Stories by Foot if you're looking for something real and adventurous!",
-  },
-  {
-    id: "firoz",
-    type: "google",
-    name: "Firoz",
-    rating: 5,
-    timeAgo: "3w ago",
-    text: "Absolutely mind-blowing experience! Riding through the high passes of Ladakh with Stories by Foot was a dream come true. Everything was well-organized—from accommodations to food. Hats off to the team!",
-  },
-  {
-    id: "aarohi-bhandari",
-    type: "curated",
-    name: "Aarohi Bhandari",
-    tag: "Lifetime Experience",
-    text: "My crew captured rhinos at dawn while the Stories by Foot team handled logistics, permits, and local storytellers. I never imagined adventure travel could feel this effortless.",
-  },
-];
-
 const AuthorAvatar = () => (
   <img
     src="/logo-testimonials.png"
@@ -205,7 +64,7 @@ const TestimonialsPage = () => {
       <main>
         {/* Hero Banner - exact Contact / Support page design */}
         <section
-          className="relative pt-[114px] pb-[96px] sm:pt-[124px] sm:pb-[112px] mb-10"
+          className="relative pt-[114px] pb-[110px] sm:pt-[124px] sm:pb-[128px]"
           style={{
             backgroundColor: "#DF8255",
           }}
@@ -267,44 +126,27 @@ const TestimonialsPage = () => {
             </svg>
           </div>
 
-          <div className="relative z-20 mx-auto flex max-w-[1128px] flex-col items-center justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-0">
-            {/* Left Column: Big 120+ Stat & Google Rating (matching earlier Testimonials highlight) */}
-            <div className="text-center lg:text-left">
-              <div className="text-6xl font-bold leading-none tracking-[-0.025em] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.08)] sm:text-7xl lg:text-[84px]">
-                120+
-              </div>
-              <p className="mt-2 text-base font-normal leading-7 text-white/95 sm:text-lg">
-                Traveler Stories &amp; Journeys
-              </p>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-lg font-semibold leading-7 text-white lg:justify-start sm:text-xl">
-                <span className="text-[#fde047]" aria-hidden="true">★</span>
-                4.9+ on Google Reviews
-              </p>
-            </div>
-
-            {/* Right Column: Headline, Description & CTAs */}
-            <div className="max-w-xl text-center lg:text-left">
-              <h1 className="text-[28px] font-bold leading-[1.15] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)] sm:text-[40px] sm:leading-[44px]">
-                Traveler Stories &amp; Reviews
-              </h1>
-              <p className="mt-3 text-[15px] font-normal leading-relaxed text-white/90 sm:text-[17px]">
-                Real voices from travelers who&apos;ve turned their dream routes
-                into unforgettable journeys with Stories by Foot.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                <Link
-                  to="/destinations"
-                  className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1A1A1A] shadow-md transition-all hover:bg-primary hover:text-white hover:shadow-lg"
-                >
-                  Explore Trips »
-                </Link>
-                <a
-                  href="#google-reviews"
-                  className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1A1A1A]"
-                >
-                  Read Google Reviews
-                </a>
-              </div>
+          <div className="relative z-20 mx-auto max-w-[1128px] px-4 text-center sm:px-6 lg:px-0">
+            <h1 className="text-[28px] font-bold leading-[1.15] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)] sm:text-[40px] sm:leading-[44px]">
+              Traveler Stories &amp; Reviews
+            </h1>
+            <p className="mx-auto mt-3 max-w-2xl text-[15px] font-normal leading-relaxed text-white/90 sm:text-[17px]">
+              Real voices from travelers who&apos;ve turned their dream routes
+              into unforgettable journeys with Stories by Foot.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/destinations"
+                className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1A1A1A] shadow-md transition-all hover:bg-primary hover:text-white hover:shadow-lg"
+              >
+                Explore Trips »
+              </Link>
+              <a
+                href="#google-reviews"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1A1A1A]"
+              >
+                Read Google Reviews
+              </a>
             </div>
           </div>
 
@@ -322,6 +164,33 @@ const TestimonialsPage = () => {
             </svg>
           </div>
         </section>
+
+        {/* Floating Stat Card overlapping the Hero & Gallery transition */}
+        <div className="relative z-30 -mt-12 mb-10 px-4 sm:-mt-14 md:px-10">
+          <div className="mx-auto max-w-[700px] rounded-2xl border border-gray-100 bg-white px-6 py-5 shadow-[0_14px_38px_rgba(0,0,0,0.08)] sm:px-8 sm:py-6">
+            <div className="grid grid-cols-1 divide-y divide-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              <div className="flex flex-col items-center justify-center pb-4 text-center sm:pb-0 sm:pr-6">
+                <div className="inline-flex items-center text-4xl font-bold leading-none tracking-tight text-[#1A1A1A] sm:text-[42px]">
+                  <span>120</span>
+                  <span className="ml-0.5 -translate-y-[0.06em]">+</span>
+                </div>
+                <p className="mt-1.5 text-sm font-medium text-gray-600 sm:text-[15px]">
+                  Traveler Stories &amp; Journeys
+                </p>
+              </div>
+              <div className="flex flex-col items-center justify-center pt-4 text-center sm:pl-6 sm:pt-0">
+                <div className="inline-flex items-center gap-1.5 text-4xl font-bold leading-none tracking-tight text-[#1A1A1A] sm:text-[42px]">
+                  <span className="text-3xl text-[#facc15] sm:text-[34px]" aria-hidden="true">★</span>
+                  <span>4.9</span>
+                  <span className="-ml-1 -translate-y-[0.06em]">+</span>
+                </div>
+                <p className="mt-1.5 text-sm font-medium text-gray-600 sm:text-[15px]">
+                  on Google Reviews
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Uniform 3-Column Photo Grid (leading above the reviews, matching live layout) */}
         <section className="bg-white px-4 pb-6 md:px-10 font-['Poppins',sans-serif]">
