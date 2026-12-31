@@ -162,7 +162,6 @@ const DestinationsPage = () => {
   }, []);
 
   const [openGroups, setOpenGroups] = useState({
-    destination: true,
     price: true,
     month: true,
     duration: false,
