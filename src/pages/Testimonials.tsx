@@ -171,7 +171,7 @@ const TestimonialsPage = () => {
             <div className="grid grid-cols-1 divide-y divide-gray-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
               <div className="flex flex-col items-center justify-center pb-4 text-center sm:pb-0 sm:pr-6">
                 <div className="inline-flex items-center text-4xl font-bold leading-none tracking-tight text-[#1A1A1A] sm:text-[42px]">
-                  <span>120</span>
+                  <span>2K</span>
                   <span className="ml-0.5 -translate-y-[0.06em]">+</span>
                 </div>
                 <p className="mt-1.5 text-sm font-medium text-gray-600 sm:text-[15px]">
