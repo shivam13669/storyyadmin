@@ -209,6 +209,7 @@ export class SQLiteDatabase extends IDatabase {
           basePrice INTEGER,
           oldPrice INTEGER,
           markupPercent REAL,
+          gstPercent REAL,
           bikePrices TEXT,
           updatedAt TEXT NOT NULL
         )
@@ -216,6 +217,7 @@ export class SQLiteDatabase extends IDatabase {
       for (const alterSql of [
         `ALTER TABLE package_price_overrides ADD COLUMN oldPrice INTEGER`,
         `ALTER TABLE package_price_overrides ADD COLUMN markupPercent REAL`,
+        `ALTER TABLE package_price_overrides ADD COLUMN gstPercent REAL`,
         `ALTER TABLE package_price_overrides ADD COLUMN bikePrices TEXT`,
       ]) {
         try {
@@ -1288,7 +1290,7 @@ export class SQLiteDatabase extends IDatabase {
 
   async getPackagePriceOverrides() {
     const result = this.db.exec(
-      `SELECT slug, basePrice, oldPrice, markupPercent, bikePrices, updatedAt FROM package_price_overrides`
+      `SELECT slug, basePrice, oldPrice, markupPercent, gstPercent, bikePrices, updatedAt FROM package_price_overrides`
     );
     if (!result || result.length === 0) return [];
     return result[0].values.map((row) => ({
@@ -1296,15 +1298,16 @@ export class SQLiteDatabase extends IDatabase {
       basePrice: row[1] !== null && row[1] !== undefined ? Number(row[1]) : null,
       oldPrice: row[2] !== null && row[2] !== undefined ? Number(row[2]) : null,
       markupPercent: row[3] !== null && row[3] !== undefined ? Number(row[3]) : null,
+      gstPercent: row[4] !== null && row[4] !== undefined ? Number(row[4]) : null,
       bikePrices: (() => {
-        if (!row[4]) return null;
+        if (!row[5]) return null;
         try {
-          return JSON.parse(row[4]);
+          return JSON.parse(row[5]);
         } catch {
           return null;
         }
       })(),
-      updatedAt: row[5],
+      updatedAt: row[6],
     }));
   }
 
@@ -1312,39 +1315,41 @@ export class SQLiteDatabase extends IDatabase {
     return this.upsertPackageOverride(slug, { basePrice });
   }
 
-  async upsertPackageOverride(slug, { basePrice, oldPrice, markupPercent, bikePrices }) {
+  async upsertPackageOverride(slug, { basePrice, oldPrice, markupPercent, gstPercent, bikePrices }) {
     const updatedAt = new Date().toISOString();
     const existingRes = this.db.exec(
-      `SELECT basePrice, oldPrice, markupPercent, bikePrices FROM package_price_overrides WHERE slug = ?`,
+      `SELECT basePrice, oldPrice, markupPercent, gstPercent, bikePrices FROM package_price_overrides WHERE slug = ?`,
       [slug]
     );
     const existingRow = existingRes && existingRes.length > 0 && existingRes[0].values.length > 0
       ? existingRes[0].values[0]
-      : [null, null, null, null];
+      : [null, null, null, null, null];
 
     const nextBase = basePrice !== undefined ? (basePrice === null ? null : Math.round(Number(basePrice))) : existingRow[0];
     const nextOld = oldPrice !== undefined ? (oldPrice === null ? null : Math.round(Number(oldPrice))) : existingRow[1];
     const nextMarkup = markupPercent !== undefined ? (markupPercent === null ? null : Number(markupPercent)) : existingRow[2];
+    const nextGst = gstPercent !== undefined ? (gstPercent === null ? null : Number(gstPercent)) : existingRow[3];
     const nextBikes = bikePrices !== undefined
       ? (bikePrices === null || Object.keys(bikePrices).length === 0 ? null : JSON.stringify(bikePrices))
-      : existingRow[3];
+      : existingRow[4];
 
-    if (nextBase === null && nextOld === null && nextMarkup === null && nextBikes === null) {
+    if (nextBase === null && nextOld === null && nextMarkup === null && nextGst === null && nextBikes === null) {
       this.db.run(`DELETE FROM package_price_overrides WHERE slug = ?`, [slug]);
       this._save();
       return null;
     }
 
     this.db.run(
-      `INSERT INTO package_price_overrides (slug, basePrice, oldPrice, markupPercent, bikePrices, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO package_price_overrides (slug, basePrice, oldPrice, markupPercent, gstPercent, bikePrices, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(slug) DO UPDATE
        SET basePrice = excluded.basePrice,
            oldPrice = excluded.oldPrice,
            markupPercent = excluded.markupPercent,
+           gstPercent = excluded.gstPercent,
            bikePrices = excluded.bikePrices,
            updatedAt = excluded.updatedAt`,
-      [slug, nextBase, nextOld, nextMarkup, nextBikes, updatedAt]
+      [slug, nextBase, nextOld, nextMarkup, nextGst, nextBikes, updatedAt]
     );
     this._save();
     return {
@@ -1352,6 +1357,7 @@ export class SQLiteDatabase extends IDatabase {
       basePrice: nextBase,
       oldPrice: nextOld,
       markupPercent: nextMarkup,
+      gstPercent: nextGst,
       bikePrices: nextBikes ? JSON.parse(nextBikes) : null,
       updatedAt,
     };

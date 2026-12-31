@@ -105,7 +105,7 @@ const DestinationsPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
-  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice, getPerPersonGstLabel } = useCurrency();
 
   useLayoutEffect(() => {
     if (location.pathname === "/destinations" || location.pathname.startsWith("/destinations/")) {
@@ -841,7 +841,7 @@ const DestinationsPage = () => {
                               )}
                             </div>
                             <p className="text-[12px] font-medium leading-4 text-[#374151]">
-                              per person + 5% GST
+                              {getPerPersonGstLabel(pkg.slug)}
                             </p>
                           </div>
 

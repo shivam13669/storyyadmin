@@ -61,6 +61,10 @@ interface AdminPricingPackage {
   defaultOldPrice?: number | null;
   effectiveOldPrice?: number | null;
   isOldPriceOverridden?: boolean;
+  defaultGstPercent?: number;
+  gstPercent?: number | null;
+  effectiveGstPercent?: number;
+  isGstOverridden?: boolean;
   isOverridden: boolean;
   isPriceOverridden: boolean;
   isBikesOverridden?: boolean;
@@ -145,6 +149,13 @@ export function AdminPricingView() {
     }
     return drafts;
   });
+  const [pkgGstInputs, setPkgGstInputs] = useState<Record<string, string>>(() => {
+    const drafts: Record<string, string> = {};
+    for (const pkg of cachedAdminPricingSnapshot?.packages || []) {
+      drafts[pkg.slug] = String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5);
+    }
+    return drafts;
+  });
   const [bikePriceDrafts, setBikePriceDrafts] = useState<
     Record<string, Record<string, { solo: string; "dual-sharing": string; "seat-in-backup": string }>>
   >({});
@@ -179,6 +190,7 @@ export function AdminPricingView() {
     const nextPrices: Record<string, string> = {};
     const nextOldPrices: Record<string, string> = {};
     const nextMarkups: Record<string, string> = {};
+    const nextGsts: Record<string, string> = {};
     for (const pkg of nextPackages) {
       nextPrices[pkg.slug] = String(pkg.effectiveBasePrice);
       nextOldPrices[pkg.slug] =
@@ -186,10 +198,12 @@ export function AdminPricingView() {
           ? String(pkg.effectiveOldPrice)
           : "";
       nextMarkups[pkg.slug] = pkg.markupPercent !== null ? String(pkg.markupPercent) : "";
+      nextGsts[pkg.slug] = String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5);
     }
     setPriceInputs(nextPrices);
     setOldPriceInputs(nextOldPrices);
     setPkgMarkupInputs(nextMarkups);
+    setPkgGstInputs(nextGsts);
     setBikePriceDrafts({});
   };
 
@@ -300,6 +314,7 @@ export function AdminPricingView() {
       basePrice?: number | null;
       oldPrice?: number | null;
       markupPercent?: number | null;
+      gstPercent?: number | null;
       bikePrices?: Record<string, BikeSeatingPrices> | null;
     }> = [];
 
@@ -324,6 +339,13 @@ export function AdminPricingView() {
       const markupVal = normalizeNullableNumber(pkgMarkupInputs[pkg.slug] ?? "");
       const markupChanged = markupVal !== pkg.markupPercent;
 
+      const gstRaw = pkgGstInputs[pkg.slug] ?? String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5);
+      const gstVal = normalizeNullableNumber(gstRaw);
+      const currentEffectiveGst = pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5;
+      const gstChanged =
+        (gstRaw.trim() === "" && pkg.gstPercent !== null) ||
+        (gstVal !== null && gstVal !== currentEffectiveGst);
+
       const stagedBikeDraft = bikePriceDrafts[pkg.slug];
       let bikePricesPayload: Record<string, BikeSeatingPrices> | null | undefined = undefined;
       if (stagedBikeDraft) {
@@ -343,12 +365,13 @@ export function AdminPricingView() {
         bikePricesPayload = Object.keys(sanitized).length > 0 ? sanitized : null;
       }
 
-      if (priceChanged || oldPriceChanged || markupChanged || bikePricesPayload !== undefined) {
+      if (priceChanged || oldPriceChanged || markupChanged || gstChanged || bikePricesPayload !== undefined) {
         changedPackages.push({
           slug: pkg.slug,
           ...(priceChanged ? { basePrice: priceNum } : {}),
           ...(oldPriceChanged ? { oldPrice: oldPriceNormalized } : {}),
           ...(markupChanged ? { markupPercent: markupVal } : {}),
+          ...(gstChanged ? { gstPercent: gstRaw.trim() === "" ? null : gstVal } : {}),
           ...(bikePricesPayload !== undefined ? { bikePrices: bikePricesPayload } : {}),
         });
       }
@@ -375,6 +398,7 @@ export function AdminPricingView() {
     priceInputs,
     oldPriceInputs,
     pkgMarkupInputs,
+    pkgGstInputs,
     bikePriceDrafts,
   ]);
 
@@ -431,6 +455,18 @@ export function AdminPricingView() {
         toast({
           title: "Invalid Package Markup",
           description: "Enter a percentage between 0 and 500.",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (
+        item.gstPercent !== undefined &&
+        item.gstPercent !== null &&
+        (item.gstPercent < 0 || item.gstPercent > 100)
+      ) {
+        toast({
+          title: "Invalid GST",
+          description: "Enter a GST percentage between 0 and 100.",
           variant: "destructive",
         });
         return;
@@ -771,6 +807,7 @@ export function AdminPricingView() {
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Destination</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Price (INR)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Cut Price</th>
+                      <th className="px-6 py-4 text-left font-semibold text-gray-900">GST (%)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Markup (%)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">International</th>
                       <th className="px-6 py-4 text-right font-semibold text-gray-900">Vehicle</th>
@@ -842,6 +879,29 @@ export function AdminPricingView() {
                                 }
                                 className="pl-6 h-9 font-medium text-gray-900 tabular-nums placeholder:text-gray-400 border-gray-300 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent"
                               />
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="relative w-24">
+                              <Input
+                                type="number"
+                                data-pricing-input="true"
+                                min={0}
+                                max={100}
+                                step="any"
+                                placeholder="0"
+                                value={pkgGstInputs[pkg.slug] ?? String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5)}
+                                onChange={(e) =>
+                                  setPkgGstInputs((prev) => ({
+                                    ...prev,
+                                    [pkg.slug]: e.target.value,
+                                  }))
+                                }
+                                className="pr-6 h-9 font-medium text-gray-900 tabular-nums placeholder:text-gray-400 border-gray-300 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent"
+                              />
+                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-700">
+                                %
+                              </span>
                             </div>
                           </td>
                           <td className="px-6 py-4">

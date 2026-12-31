@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 
 const CATALOG_PATH = path.join(__dirname, '..', 'data', 'packageCatalog.json');
 const DEFAULT_INTERNATIONAL_MARKUP_PERCENT = 50;
+const DEFAULT_GST_PERCENT = 5;
 const MARKUP_SETTING_KEY = 'international_markup_percent';
 
 // Live in-memory overrides loaded from DB at startup and refreshed on admin update (0 ms DB overhead per request)
@@ -14,6 +15,7 @@ let internationalMarkupPercent = DEFAULT_INTERNATIONAL_MARKUP_PERCENT;
 const priceOverrideMap = new Map();       // slug (lower) -> basePrice
 const oldPriceOverrideMap = new Map();    // slug (lower) -> oldPrice (strikethrough cut price)
 const packageMarkupMap = new Map();       // slug (lower) -> markupPercent
+const gstPercentOverrideMap = new Map();  // slug (lower) -> gstPercent (0 hides "+ X% GST")
 const bikePriceOverrideMap = new Map();   // slug (lower) -> { [bikeId]: { solo?, 'dual-sharing'?, 'seat-in-backup'? } }
 const destinationMarkupMap = new Map();   // destinationName (lower) -> markupPercent
 
@@ -119,6 +121,7 @@ export async function refreshPricingCache(db) {
       priceOverrideMap.clear();
       oldPriceOverrideMap.clear();
       packageMarkupMap.clear();
+      gstPercentOverrideMap.clear();
       bikePriceOverrideMap.clear();
       for (const row of overrides) {
         if (!row.slug) continue;
@@ -131,6 +134,9 @@ export async function refreshPricingCache(db) {
         }
         if (row.markupPercent !== null && row.markupPercent !== undefined && Number.isFinite(row.markupPercent) && row.markupPercent >= 0 && row.markupPercent <= 500) {
           packageMarkupMap.set(key, row.markupPercent);
+        }
+        if (row.gstPercent !== null && row.gstPercent !== undefined && Number.isFinite(row.gstPercent) && row.gstPercent >= 0 && row.gstPercent <= 100) {
+          gstPercentOverrideMap.set(key, row.gstPercent);
         }
         if (row.bikePrices && typeof row.bikePrices === 'object') {
           bikePriceOverrideMap.set(key, row.bikePrices);
@@ -222,13 +228,19 @@ export function getPublicPricingSnapshot() {
   for (const [slug, map] of bikePriceOverrideMap.entries()) {
     bikePriceOverrides[slug] = map;
   }
+  const gstOverrides = {};
+  for (const [slug, pct] of gstPercentOverrideMap.entries()) {
+    gstOverrides[slug] = pct;
+  }
   return {
     internationalMarkupPercent,
     markupMultiplier: 1 + internationalMarkupPercent / 100,
+    defaultGstPercent: DEFAULT_GST_PERCENT,
     overrides,
     oldPriceOverrides,
     packageMarkups,
     destinationMarkups,
+    gstOverrides,
     bikePriceOverrides,
   };
 }
@@ -254,6 +266,10 @@ export function getAdminPricingSnapshot() {
 
     const markupPercent = packageMarkupMap.has(slugLower) ? packageMarkupMap.get(slugLower) : null;
     const effectiveMarkup = getEffectiveMarkup(pkg.slug, destName);
+
+    const isGstOverridden = gstPercentOverrideMap.has(slugLower);
+    const gstPercent = isGstOverridden ? gstPercentOverrideMap.get(slugLower) : null;
+    const effectiveGstPercent = isGstOverridden ? gstPercent : DEFAULT_GST_PERCENT;
 
     const bikeOverrides = bikePriceOverrideMap.get(slugLower) || null;
     const bikes = (pkg.bikes || []).map((bike) => {
@@ -285,7 +301,11 @@ export function getAdminPricingSnapshot() {
       defaultOldPrice,
       effectiveOldPrice,
       isOldPriceOverridden,
-      isOverridden: isPriceOverridden || isOldPriceOverridden || markupPercent !== null || isBikesOverridden,
+      defaultGstPercent: DEFAULT_GST_PERCENT,
+      gstPercent,
+      effectiveGstPercent,
+      isGstOverridden,
+      isOverridden: isPriceOverridden || isOldPriceOverridden || markupPercent !== null || isGstOverridden || isBikesOverridden,
       isPriceOverridden,
       isBikesOverridden,
       markupPercent,

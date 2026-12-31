@@ -230,7 +230,7 @@ const ALL_HOT_TOURS = (() => {
 
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
-  const { formatPrice, formatPackagePrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getPerPersonGstLabel } = useCurrency();
   const [aboutTab, setAboutTab] = useState<"about" | "why" | "mission">("about");
   const [selectedDest, setSelectedDest] = useState<string>("all");
   const [budgetFilter, setBudgetFilter] = useState<"all" | "under25" | "25to50" | "above50">("all");
@@ -721,7 +721,7 @@ const Index = () => {
                               )}
                             </div>
                             <p className="text-[12px] font-medium leading-4 text-gray-700 whitespace-nowrap">
-                              per person + 5% GST
+                              {getPerPersonGstLabel(tour.to.split("/").pop())}
                             </p>
                           </div>
 
@@ -824,7 +824,7 @@ const Index = () => {
                             )}
                           </div>
                           <p className="text-[12px] font-medium leading-4 text-gray-700 whitespace-nowrap">
-                            per person + 5% GST
+                            {getPerPersonGstLabel(tour.to.split("/").pop())}
                           </p>
                         </div>
 

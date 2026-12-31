@@ -249,6 +249,19 @@ router.patch('/bulk', requireAdmin, async (req, res) => {
           }
         }
 
+        let nextGst = undefined;
+        if (item.gstPercent !== undefined) {
+          if (item.gstPercent === null || item.gstPercent === '') {
+            nextGst = null;
+          } else {
+            const parsedGst = Number(item.gstPercent);
+            if (!Number.isFinite(parsedGst) || parsedGst < 0 || parsedGst > 100) {
+              return res.status(400).json({ error: `Invalid GST for package: ${slug}. Must be 0%–100%.` });
+            }
+            nextGst = Math.round(parsedGst * 100) / 100;
+          }
+        }
+
         let nextBikes = undefined;
         if (item.bikePrices !== undefined) {
           if (item.bikePrices === null) {
@@ -279,12 +292,14 @@ router.patch('/bulk', requireAdmin, async (req, res) => {
           nextBase !== undefined ||
           nextOld !== undefined ||
           nextMarkup !== undefined ||
+          nextGst !== undefined ||
           nextBikes !== undefined
         ) {
           await db.upsertPackageOverride(slug, {
             basePrice: nextBase,
             oldPrice: nextOld,
             markupPercent: nextMarkup,
+            gstPercent: nextGst,
             bikePrices: nextBikes,
           });
         }

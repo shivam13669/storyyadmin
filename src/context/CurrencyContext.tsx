@@ -31,9 +31,12 @@ type CurrencyContextValue = {
   bikePriceOverrides: Record<string, Record<string, { solo?: number; "dual-sharing"?: number; "seat-in-backup"?: number }>>;
   packageMarkups: Record<string, number>;
   destinationMarkups: Record<string, number>;
+  gstOverrides: Record<string, number>;
   getMarkupMultiplierForPackage: (packageSlug?: string, destinationName?: string) => number;
   getEffectivePackagePrice: (packageSlug: string | undefined, fallbackPrice: number) => number;
   getEffectiveOldPrice: (packageSlug: string | undefined, fallbackOldPrice: number) => number;
+  getEffectiveGstPercent: (packageSlug?: string | null) => number;
+  getPerPersonGstLabel: (packageSlug?: string | null) => string;
   getEffectiveBikePrice: (
     packageSlug: string | undefined,
     bikeId: string | undefined,
@@ -208,6 +211,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   >({});
   const [packageMarkups, setPackageMarkups] = useState<Record<string, number>>({});
   const [destinationMarkups, setDestinationMarkups] = useState<Record<string, number>>({});
+  const [gstOverrides, setGstOverrides] = useState<Record<string, number>>({});
+  const [defaultGstPercent, setDefaultGstPercent] = useState<number>(5);
 
   const lastPricingFetchRef = useRef(0);
 
@@ -215,6 +220,9 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     if (!pricing || typeof pricing !== "object") return;
     if (typeof pricing.markupMultiplier === "number" && pricing.markupMultiplier >= 1) {
       setInternationalMarkupMultiplier(pricing.markupMultiplier);
+    }
+    if (typeof pricing.defaultGstPercent === "number" && pricing.defaultGstPercent >= 0) {
+      setDefaultGstPercent(pricing.defaultGstPercent);
     }
     if (pricing.overrides && typeof pricing.overrides === "object") {
       setPackagePriceOverrides(pricing.overrides);
@@ -230,6 +238,9 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     }
     if (pricing.destinationMarkups && typeof pricing.destinationMarkups === "object") {
       setDestinationMarkups(pricing.destinationMarkups);
+    }
+    if (pricing.gstOverrides && typeof pricing.gstOverrides === "object") {
+      setGstOverrides(pricing.gstOverrides);
     }
   }, []);
 
@@ -402,6 +413,30 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     [oldPriceOverrides]
   );
 
+  const getEffectiveGstPercent = useCallback(
+    (packageSlug?: string | null) => {
+      if (packageSlug) {
+        const key = packageSlug.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(gstOverrides, key)) {
+          const override = gstOverrides[key];
+          if (typeof override === "number" && Number.isFinite(override) && override >= 0) {
+            return override; // 0 explicitly hides "+ X% GST"
+          }
+        }
+      }
+      return defaultGstPercent;
+    },
+    [gstOverrides, defaultGstPercent]
+  );
+
+  const getPerPersonGstLabel = useCallback(
+    (packageSlug?: string | null) => {
+      const gst = getEffectiveGstPercent(packageSlug);
+      return gst > 0 ? `per person + ${gst}% GST` : "per person";
+    },
+    [getEffectiveGstPercent]
+  );
+
   const getEffectiveBikePrice = useCallback(
     (
       packageSlug: string | undefined,
@@ -488,9 +523,12 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     bikePriceOverrides,
     packageMarkups,
     destinationMarkups,
+    gstOverrides,
     getMarkupMultiplierForPackage,
     getEffectivePackagePrice,
     getEffectiveOldPrice,
+    getEffectiveGstPercent,
+    getPerPersonGstLabel,
     getEffectiveBikePrice,
     formatPackagePrice,
     refreshPricing,

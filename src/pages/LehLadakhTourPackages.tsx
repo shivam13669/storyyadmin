@@ -286,7 +286,7 @@ const LehLadakhTourPackagesPage = () => {
     () => destinations.find((d) => d.slug === "ladakh") ?? destinations[0],
     []
   );
-  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice } = useCurrency();
+  const { formatPrice, formatPackagePrice, getEffectivePackagePrice, getEffectiveOldPrice, getPerPersonGstLabel } = useCurrency();
 
   const [muted, setMuted] = useState(true);
   const [aboutExpanded, setAboutExpanded] = useState(false);
@@ -1344,7 +1344,7 @@ const LehLadakhTourPackagesPage = () => {
                                 )}
                               </div>
                               <p className="text-[12px] font-medium leading-4 text-[#374151]">
-                                per person + 5% GST
+                                {getPerPersonGstLabel(pkg.slug)}
                               </p>
                             </div>
 

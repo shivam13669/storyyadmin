@@ -281,12 +281,14 @@ export class PostgresDatabase extends IDatabase {
         base_price INTEGER,
         old_price INTEGER,
         markup_percent DOUBLE PRECISION,
+        gst_percent DOUBLE PRECISION,
         bike_prices TEXT,
         updated_at TEXT NOT NULL
       )
     `);
     await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS old_price INTEGER`);
     await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS markup_percent DOUBLE PRECISION`);
+    await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS gst_percent DOUBLE PRECISION`);
     await this._query(`ALTER TABLE package_price_overrides ADD COLUMN IF NOT EXISTS bike_prices TEXT`);
     await this._query(`ALTER TABLE package_price_overrides ALTER COLUMN base_price DROP NOT NULL`);
 
@@ -1435,13 +1437,14 @@ export class PostgresDatabase extends IDatabase {
 
   async getPackagePriceOverrides() {
     const result = await this._query(
-      `SELECT slug, base_price, old_price, markup_percent, bike_prices, updated_at FROM package_price_overrides`
+      `SELECT slug, base_price, old_price, markup_percent, gst_percent, bike_prices, updated_at FROM package_price_overrides`
     );
     return result.rows.map((row) => ({
       slug: row.slug,
       basePrice: row.base_price !== null && row.base_price !== undefined ? Number(row.base_price) : null,
       oldPrice: row.old_price !== null && row.old_price !== undefined ? Number(row.old_price) : null,
       markupPercent: row.markup_percent !== null && row.markup_percent !== undefined ? Number(row.markup_percent) : null,
+      gstPercent: row.gst_percent !== null && row.gst_percent !== undefined ? Number(row.gst_percent) : null,
       bikePrices: (() => {
         if (!row.bike_prices) return null;
         try {
@@ -1458,47 +1461,51 @@ export class PostgresDatabase extends IDatabase {
     return this.upsertPackageOverride(slug, { basePrice });
   }
 
-  async upsertPackageOverride(slug, { basePrice, oldPrice, markupPercent, bikePrices }) {
+  async upsertPackageOverride(slug, { basePrice, oldPrice, markupPercent, gstPercent, bikePrices }) {
     const updatedAt = new Date().toISOString();
     const existingResult = await this._query(
-      `SELECT base_price, old_price, markup_percent, bike_prices FROM package_price_overrides WHERE slug = $1`,
+      `SELECT base_price, old_price, markup_percent, gst_percent, bike_prices FROM package_price_overrides WHERE slug = $1`,
       [slug]
     );
     const existing = existingResult.rows[0] || {
       base_price: null,
       old_price: null,
       markup_percent: null,
+      gst_percent: null,
       bike_prices: null,
     };
 
     const nextBase = basePrice !== undefined ? (basePrice === null ? null : Math.round(Number(basePrice))) : existing.base_price;
     const nextOld = oldPrice !== undefined ? (oldPrice === null ? null : Math.round(Number(oldPrice))) : existing.old_price;
     const nextMarkup = markupPercent !== undefined ? (markupPercent === null ? null : Number(markupPercent)) : existing.markup_percent;
+    const nextGst = gstPercent !== undefined ? (gstPercent === null ? null : Number(gstPercent)) : existing.gst_percent;
     const nextBikes = bikePrices !== undefined
       ? (bikePrices === null || Object.keys(bikePrices).length === 0 ? null : JSON.stringify(bikePrices))
       : existing.bike_prices;
 
-    if (nextBase === null && nextOld === null && nextMarkup === null && nextBikes === null) {
+    if (nextBase === null && nextOld === null && nextMarkup === null && nextGst === null && nextBikes === null) {
       await this._query(`DELETE FROM package_price_overrides WHERE slug = $1`, [slug]);
       return null;
     }
 
     await this._query(
-      `INSERT INTO package_price_overrides (slug, base_price, old_price, markup_percent, bike_prices, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO package_price_overrides (slug, base_price, old_price, markup_percent, gst_percent, bike_prices, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (slug) DO UPDATE
        SET base_price = EXCLUDED.base_price,
            old_price = EXCLUDED.old_price,
            markup_percent = EXCLUDED.markup_percent,
+           gst_percent = EXCLUDED.gst_percent,
            bike_prices = EXCLUDED.bike_prices,
            updated_at = EXCLUDED.updated_at`,
-      [slug, nextBase, nextOld, nextMarkup, nextBikes, updatedAt]
+      [slug, nextBase, nextOld, nextMarkup, nextGst, nextBikes, updatedAt]
     );
     return {
       slug,
       basePrice: nextBase,
       oldPrice: nextOld,
       markupPercent: nextMarkup,
+      gstPercent: nextGst,
       bikePrices: nextBikes ? JSON.parse(nextBikes) : null,
       updatedAt,
     };
