@@ -192,10 +192,10 @@ const TestimonialsPage = () => {
           </div>
         </div>
 
-        {/* Uniform 3-Column Photo Grid (leading above the reviews, matching live layout) */}
+        {/* Top 3-Column Photo Row leading into mixed masonry */}
         <section className="bg-white px-4 pb-6 md:px-10 font-['Poppins',sans-serif]">
-          <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {GALLERY_PHOTOS.map((photo, idx) => (
+          <div className="mx-auto grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {GALLERY_PHOTOS.slice(0, 3).map((photo) => (
               <div
                 key={photo.src}
                 className="relative overflow-hidden rounded-xl bg-gray-100"
@@ -204,11 +204,9 @@ const TestimonialsPage = () => {
                   src={photo.src}
                   alt={photo.alt}
                   className="block aspect-[16/10] w-full object-cover"
-                  loading={idx < 3 ? "eager" : "lazy"}
+                  loading="eager"
                 />
-                {idx < 3 && (
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/35 via-white/10 to-transparent" />
-                )}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/35 via-white/10 to-transparent" />
                 <span className="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
                   Google
                 </span>
@@ -217,69 +215,94 @@ const TestimonialsPage = () => {
           </div>
         </section>
 
-        {/* 3-Column Masonry Text Reviews Below Photo Grid */}
-        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-10 font-['Poppins',sans-serif]">
-          <div className="mx-auto max-w-[1380px] columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
-            {testimonials.map((item) =>
-              item.type === "google" ? (
-                <article
-                  key={item.id}
-                  className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
-                >
-                  <div className="mb-3 flex items-center">
-                    <span className="rounded bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
+        {/* 3-Column Masonry Text Reviews with Interleaved Photos */}
+        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-6 font-['Poppins',sans-serif]">
+          <div className="mx-auto w-full columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
+            {testimonials.map((item, idx) => {
+              const photoSlot =
+                idx > 0 && idx % 12 === 0
+                  ? GALLERY_PHOTOS[(3 + Math.floor(idx / 12) - 1) % GALLERY_PHOTOS.length]
+                  : null;
+
+              const reviewCard =
+                item.type === "google" ? (
+                  <article
+                    key={item.id}
+                    className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
+                  >
+                    <div className="mb-3 flex items-center">
+                      <span className="rounded bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
+                        Google
+                      </span>
+                      <span className="ml-auto text-xs font-normal text-gray-500">
+                        {item.timeAgo}
+                      </span>
+                    </div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <span className="text-lg leading-7 text-yellow-400">
+                        {"★".repeat(item.rating)}
+                        {"☆".repeat(5 - item.rating)}
+                      </span>
+                      <span className="text-xs font-medium text-gray-600">
+                        {item.rating.toFixed(1)}
+                      </span>
+                    </div>
+                    <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
+                      {item.text}
+                    </p>
+                    <div className="mt-5 flex items-center gap-3">
+                      <AuthorAvatar />
+                      <div>
+                        <p className="text-sm font-semibold leading-5 text-black">
+                          {item.name}
+                        </p>
+                        <p className="text-xs font-normal leading-4 text-black">
+                          Google Review
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ) : (
+                  <article
+                    key={item.id}
+                    className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
+                  >
+                    <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
+                      {item.text}
+                    </p>
+                    <div className="mt-5 flex items-center gap-3">
+                      <AuthorAvatar />
+                      <div>
+                        <p className="text-sm font-semibold leading-5 text-black">
+                          {item.name}
+                        </p>
+                        <p className="text-xs font-normal leading-4 text-gray-600">
+                          {item.tag}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+
+              if (!photoSlot) return reviewCard;
+
+              return (
+                <div key={`${item.id}-with-photo`} className="contents">
+                  {reviewCard}
+                  <div className="relative break-inside-avoid overflow-hidden rounded-xl bg-gray-100">
+                    <img
+                      src={photoSlot.src}
+                      alt={photoSlot.alt}
+                      className="block aspect-[16/10] w-full object-cover"
+                      loading="lazy"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
                       Google
                     </span>
-                    <span className="ml-auto text-xs font-normal text-gray-500">
-                      {item.timeAgo}
-                    </span>
                   </div>
-                  <div className="mb-3 flex items-center gap-2">
-                    <span className="text-lg leading-7 text-yellow-400">
-                      {"★".repeat(item.rating)}
-                      {"☆".repeat(5 - item.rating)}
-                    </span>
-                    <span className="text-xs font-medium text-gray-600">
-                      {item.rating.toFixed(1)}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
-                    {item.text}
-                  </p>
-                  <div className="mt-5 flex items-center gap-3">
-                    <AuthorAvatar />
-                    <div>
-                      <p className="text-sm font-semibold leading-5 text-black">
-                        {item.name}
-                      </p>
-                      <p className="text-xs font-normal leading-4 text-black">
-                        Google Review
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              ) : (
-                <article
-                  key={item.id}
-                  className="break-inside-avoid rounded-2xl bg-[#fafafa] p-6 shadow-sm"
-                >
-                  <p className="whitespace-pre-line text-base font-normal leading-relaxed text-black">
-                    {item.text}
-                  </p>
-                  <div className="mt-5 flex items-center gap-3">
-                    <AuthorAvatar />
-                    <div>
-                      <p className="text-sm font-semibold leading-5 text-black">
-                        {item.name}
-                      </p>
-                      <p className="text-xs font-normal leading-4 text-gray-600">
-                        {item.tag}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              )
-            )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </main>
