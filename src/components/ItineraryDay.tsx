@@ -85,9 +85,21 @@ const ItineraryDay = ({ day, title, description, transfer, stay, experiences, hi
               <div className="relative pl-6 space-y-4">
                 {/* From */}
                 <div className="relative">
-                  <div className="absolute left-[-24px] top-1 w-4 h-4 rounded-full border-2 border-primary bg-background flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  </div>
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="absolute left-[-24px] top-1 w-4 h-4 text-primary"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="6.5"
+                      fill="hsl(var(--background))"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                    />
+                    <circle cx="8" cy="8" r="3" fill="currentColor" />
+                  </svg>
                   <span className="text-xs text-primary font-medium">From</span>
                   <div className="border border-border rounded-lg p-3 mt-2">
                     <div className="flex items-center gap-2">
@@ -109,9 +121,21 @@ const ItineraryDay = ({ day, title, description, transfer, stay, experiences, hi
 
                 {/* To */}
                 <div className="relative">
-                  <div className="absolute left-[-24px] top-1 w-4 h-4 rounded-full border-2 border-primary bg-background flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  </div>
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="absolute left-[-24px] top-1 w-4 h-4 text-primary"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="6.5"
+                      fill="hsl(var(--background))"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                    />
+                    <circle cx="8" cy="8" r="3" fill="currentColor" />
+                  </svg>
                   <span className="text-xs text-primary font-medium">To</span>
                   <div className="border border-border rounded-lg p-3 mt-2">
                     <div className="flex items-center gap-2">
