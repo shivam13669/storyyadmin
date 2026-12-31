@@ -23,12 +23,16 @@ import {
 } from "lucide-react";
 import { useCurrency } from "@/context/CurrencyContext";
 
-const DEPARTURE_MONTHS = Array.from({ length: 8 }, (_, idx) => {
-  const d = new Date();
-  d.setDate(1);
-  d.setMonth(d.getMonth() + idx);
-  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-});
+const DEPARTURE_MONTHS = [
+  "Jan 2027",
+  "Feb 2027",
+  "Mar 2027",
+  "Apr 2027",
+  "May 2027",
+  "Jun 2027",
+  "Jul 2027",
+  "Aug 2027",
+];
 
 const DURATION_OPTIONS = [
   { id: "up-to-4", label: "Up to 4 days" },
