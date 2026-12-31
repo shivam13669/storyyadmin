@@ -34,6 +34,24 @@ interface ItineraryDayProps {
   location?: string;
 }
 
+const RouteDot = () => (
+  <svg
+    viewBox="0 0 16 16"
+    className="absolute left-[-24px] z-10 w-4 h-4 text-primary"
+    aria-hidden="true"
+  >
+    <circle
+      cx="8"
+      cy="8"
+      r="6.5"
+      fill="hsl(var(--background))"
+      stroke="currentColor"
+      strokeWidth="1.75"
+    />
+    <circle cx="8" cy="8" r="3" fill="currentColor" />
+  </svg>
+);
+
 const ItineraryDay = ({ day, title, description, transfer, stay, experiences, highlights, location }: ItineraryDayProps) => {
   const [isOpen, setIsOpen] = useState(day === 1);
 
@@ -82,63 +100,37 @@ const ItineraryDay = ({ day, title, description, transfer, stay, experiences, hi
               </div>
               <h4 className="font-semibold text-foreground">Transfer in {transfer.vehicle}</h4>
 
-              <div className="relative pl-6 space-y-4">
-                {/* From */}
-                <div className="relative">
-                  <div className="relative flex items-center">
-                    <svg
-                      viewBox="0 0 16 16"
-                      className="absolute left-[-24px] w-4 h-4 text-primary"
-                      aria-hidden="true"
-                    >
-                      <circle
-                        cx="8"
-                        cy="8"
-                        r="6.5"
-                        fill="hsl(var(--background))"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                      />
-                      <circle cx="8" cy="8" r="3" fill="currentColor" />
-                    </svg>
-                    <span className="text-xs leading-4 text-primary font-medium">From</span>
-                  </div>
-                  <div className="border border-border rounded-lg p-3 mt-2">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-muted-foreground" />
-                      <span className="text-foreground font-medium">{transfer.from}</span>
+              <div className="pl-6 space-y-4">
+                {/* From + optional Stops with connecting line ending cleanly at To circle */}
+                <div className="relative space-y-4">
+                  <div className="absolute left-[-17px] top-[8px] bottom-[-24px] w-0.5 bg-border" />
+
+                  {/* From */}
+                  <div className="relative">
+                    <div className="relative flex items-center">
+                      <RouteDot />
+                      <span className="text-xs leading-4 text-primary font-medium">From</span>
+                    </div>
+                    <div className="border border-border rounded-lg p-3 mt-2">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground font-medium">{transfer.from}</span>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Stops */}
+                  {(transfer.stops ?? 0) > 0 && (
+                    <div className="text-center">
+                      <a href="#" className="text-primary text-sm hover:underline">↕ View {transfer.stops} Stop{transfer.stops > 1 ? 's' : ''}</a>
+                    </div>
+                  )}
                 </div>
-
-                {/* Connecting line */}
-                <div className="absolute left-[-16px] top-8 bottom-8 w-0.5 bg-border" />
-
-                {/* Stops */}
-                {(transfer.stops ?? 0) > 0 && (
-                  <div className="text-center">
-                    <a href="#" className="text-primary text-sm hover:underline">↕ View {transfer.stops} Stop{transfer.stops > 1 ? 's' : ''}</a>
-                  </div>
-                )}
 
                 {/* To */}
                 <div className="relative">
                   <div className="relative flex items-center">
-                    <svg
-                      viewBox="0 0 16 16"
-                      className="absolute left-[-24px] w-4 h-4 text-primary"
-                      aria-hidden="true"
-                    >
-                      <circle
-                        cx="8"
-                        cy="8"
-                        r="6.5"
-                        fill="hsl(var(--background))"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                      />
-                      <circle cx="8" cy="8" r="3" fill="currentColor" />
-                    </svg>
+                    <RouteDot />
                     <span className="text-xs leading-4 text-primary font-medium">To</span>
                   </div>
                   <div className="border border-border rounded-lg p-3 mt-2">
