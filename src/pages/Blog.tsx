@@ -50,10 +50,10 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
     category: "Ladakh Guide",
     categoryTone: "green",
     tags: ["Adventure", "Ladakh", "Bike Trip"],
-    title: "Leh Ladakh Bike Trip Guide",
+    title: "Leh Ladakh Bike Trip 2026: Everything Riders and Travelers Need to Know",
     description:
-      "Your ultimate guide to a Leh Ladakh bike trip in 2026. Discover routes, estimated costs, essential gear, and the new frontier of high-altitude adventure.",
-    date: "Season 2026",
+      "A practical guide to Himalayan routes, bike rentals, permit timelines, packing essentials and the latest Ladakh road trip updates for riders.",
+    date: "12 March 2026",
     readTime: "9 min read",
     author: "Stories by Foot Editorial Team",
   },
@@ -237,7 +237,7 @@ function MetaRow({ article }: { article: BlogArticleItem }) {
 function ArticleCard({ article, compact = false }: { article: BlogArticleItem; compact?: boolean }) {
   return (
     <article
-      className={`group overflow-hidden rounded-[1rem] border border-[#f3f5f8] bg-white shadow-[0_3px_8px_rgba(0,0,0,0.1)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(25,55,101,0.12)] ${
+      className={`group overflow-hidden rounded-lg border border-[#f3f5f8] bg-white shadow-[0_3px_8px_rgba(0,0,0,0.1)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(25,55,101,0.12)] ${
         compact ? "flex min-h-[170px]" : "flex flex-col"
       }`}
     >
@@ -317,7 +317,7 @@ const Blog = () => {
   const essentialCompact = EXTRA_POSTS.slice(1, 3);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#272127]">
+    <div className="min-h-screen flex flex-col bg-white text-[#272127] font-['Inter',sans-serif]">
       <SEO
         title="Travel Blog, Guides & Tips | Stories by Foot"
         description="Read travel guides, packing lists, route tips, and destination insights for domestic and international group trips and tour packages."
@@ -335,7 +335,7 @@ const Blog = () => {
         <section className="mx-auto max-w-[1312px] px-5 pb-16 sm:px-6">
           <Link
             to={`/blog/${featured.slug}`}
-            className="group grid overflow-hidden rounded-[2rem] bg-white shadow-[0_0_15px_rgba(0,0,0,0.1)] lg:grid-cols-2"
+            className="group grid overflow-hidden rounded-2xl bg-white shadow-[0_0_15px_rgba(0,0,0,0.1)] lg:grid-cols-2"
           >
             <div className="min-h-[260px] overflow-hidden lg:min-h-[340px]">
               <img
@@ -369,7 +369,7 @@ const Blog = () => {
 
         {/* Recent Articles Grid */}
         <section id="latest" className="mx-auto max-w-[1312px] scroll-mt-24 px-5 pb-16 sm:px-6">
-          <h2 className="font-serif text-3xl font-normal text-[#272127] sm:text-4xl">
+          <h2 className="font-['Georgia',serif] text-3xl font-normal text-[#272127] sm:text-4xl">
             {selectedTopic ? `${selectedTopic} Guides` : "Our Recent Articles"}
           </h2>
           <p className="mt-2 text-base text-[#4f5354]">
@@ -397,7 +397,7 @@ const Blog = () => {
         {/* Explore by Topic */}
         <section id="topics" className="border-y border-slate-100 bg-[#f9f2ff] py-14">
           <div className="mx-auto max-w-[1312px] px-5 sm:px-6">
-            <h2 className="font-serif text-3xl font-normal text-[#272127] sm:text-4xl">
+            <h2 className="font-['Georgia',serif] text-3xl font-normal text-[#272127] sm:text-4xl">
               Explore by topic
             </h2>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -432,7 +432,7 @@ const Blog = () => {
         <section id="guides" className="mx-auto max-w-[1312px] scroll-mt-24 px-5 py-16 sm:px-6">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-serif text-3xl font-normal text-[#272127] sm:text-4xl">
+              <h2 className="font-['Georgia',serif] text-3xl font-normal text-[#272127] sm:text-4xl">
                 Essential travel guides
               </h2>
               <p className="mt-2 text-base text-[#4f5354]">
