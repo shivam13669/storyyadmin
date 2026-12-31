@@ -1085,7 +1085,7 @@ export class PostgresDatabase extends IDatabase {
     try {
       const emailLower = email.toLowerCase();
       const result = await this._query(
-        `SELECT id, email, otp, expires_at, purpose FROM otp_verifications WHERE email = $1`,
+        `SELECT id, email, otp, expires_at, purpose, created_at FROM otp_verifications WHERE email = $1`,
         [emailLower]
       );
 
@@ -1099,7 +1099,8 @@ export class PostgresDatabase extends IDatabase {
         email: row.email,
         otp: row.otp,
         expiresAt: row.expires_at,
-        purpose: row.purpose || 'signup'
+        purpose: row.purpose || 'signup',
+        createdAt: row.created_at,
       };
     } catch (error) {
       throw new Error(`Failed to get OTP: ${error.message}`);
