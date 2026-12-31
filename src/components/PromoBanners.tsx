@@ -78,7 +78,7 @@ const PromoBanners = () => {
 
         <div className="text-center">
           <p className="text-primary-foreground/80 text-sm mb-3">Hurry - up Sale ends in!</p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-start gap-2">
             <div className="text-center">
               <div className="flex gap-1">
                 <div className="flip-card">{String(timeLeft.days).padStart(2, '0')[0]}</div>
@@ -86,7 +86,7 @@ const PromoBanners = () => {
               </div>
               <span className="text-xs text-primary-foreground/60 mt-1 block">DAYS</span>
             </div>
-            <span className="text-2xl text-primary-foreground font-bold">:</span>
+            <span className="flex h-[55px] items-center text-2xl text-primary-foreground font-bold leading-none">:</span>
             <div className="text-center">
               <div className="flex gap-1">
                 <div className="flip-card">{String(timeLeft.hours).padStart(2, '0')[0]}</div>
@@ -94,7 +94,7 @@ const PromoBanners = () => {
               </div>
               <span className="text-xs text-primary-foreground/60 mt-1 block">HOURS</span>
             </div>
-            <span className="text-2xl text-primary-foreground font-bold">:</span>
+            <span className="flex h-[55px] items-center text-2xl text-primary-foreground font-bold leading-none">:</span>
             <div className="text-center">
               <div className="flex gap-1">
                 <div className="flip-card">{String(timeLeft.minutes).padStart(2, '0')[0]}</div>
