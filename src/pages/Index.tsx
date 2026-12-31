@@ -325,7 +325,7 @@ const Index = () => {
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           poster="/hero.webp"
         >
           <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
