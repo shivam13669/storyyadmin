@@ -43,7 +43,7 @@ export default function CookiePolicyPage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-12">
           {/* Content */}
-          <article className="text-justify hyphens-auto [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left">
+          <article className="text-justify">
             <div className="space-y-12">
               {/* Introduction */}
               <section className="space-y-4 pb-8 border-b border-slate-200">
@@ -57,7 +57,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 1 */}
               <section id="purpose-of-this-policy" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">1.</span><span>Purpose of This Policy</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">1. Purpose of This Policy</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   The purpose of this Cookie Policy is to inform you about:
                 </p>
@@ -86,7 +86,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 2 */}
               <section id="what-are-cookies" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">2.</span><span>What Are Cookies</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">2. What Are Cookies</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Cookies are small text files placed on your device when you visit a website. They are widely used to ensure websites function efficiently, remember user preferences, and provide analytics for improvement.
                 </p>
@@ -97,31 +97,31 @@ export default function CookiePolicyPage() {
 
               {/* Section 3 */}
               <section id="types-of-cookies-we-use" className="space-y-6 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">3.</span><span>Types of Cookies We Use</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">3. Types of Cookies We Use</h2>
                 <p className="text-slate-700 leading-relaxed mb-4">
                   Stories by Foot uses the following categories of cookies on its Website:
                 </p>
 
                 <div className="space-y-4 ml-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.1.</span><span>Essential Cookies</span></h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.1. Essential Cookies</h3>
                     <p className="text-slate-700 leading-relaxed">These cookies are required for the Website to function correctly. They enable key features such as secure login, form submissions, and navigation. Disabling these cookies may affect the Website's core functionality.</p>
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.2.</span><span>Performance and Analytics Cookies</span></h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.2. Performance and Analytics Cookies</h3>
                     <p className="text-slate-700 leading-relaxed mb-2">These cookies help us understand how visitors interact with the Website — such as which pages are visited most often or if users encounter errors.</p>
                     <p className="text-slate-700 leading-relaxed mb-2">We use this data to enhance user experience and improve performance.</p>
                     <p className="text-slate-700 leading-relaxed">Analytics may be conducted using tools such as Google Analytics or similar trusted platforms.</p>
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.3.</span><span>Functional Cookies</span></h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.3. Functional Cookies</h3>
                     <p className="text-slate-700 leading-relaxed">These cookies allow the Website to remember your choices, such as language preference or location, providing a more personalized experience.</p>
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.4.</span><span>Advertising and Third-Party Cookies</span></h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.4. Advertising and Third-Party Cookies</h3>
                     <p className="text-slate-700 leading-relaxed mb-2">Some cookies may be placed by third-party service providers for marketing, advertising, or social media purposes. These cookies may track your browsing activity across different websites.</p>
                     <p className="text-slate-700 leading-relaxed">Stories by Foot does not control these third-party cookies and encourages you to review their respective privacy and cookie policies.</p>
                   </div>
@@ -130,7 +130,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 4 */}
               <section id="how-we-use-cookie-data" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">4.</span><span>How We Use Cookie Data</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">4. How We Use Cookie Data</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   We use cookies to:
                 </p>
@@ -163,7 +163,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 5 */}
               <section id="managing-and-disabling-cookies" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">5.</span><span>Managing and Disabling Cookies</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">5. Managing and Disabling Cookies</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Most web browsers allow you to control cookies through their settings. You can:
                 </p>
@@ -191,7 +191,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 6 */}
               <section id="third-party-tools-and-services" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">6.</span><span>Third-Party Tools and Services</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">6. Third-Party Tools and Services</h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Stories by Foot may use trusted third-party tools, such as:
                 </p>
@@ -212,7 +212,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 7 */}
               <section id="data-protection-and-privacy" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">7.</span><span>Data Protection and Privacy</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">7. Data Protection and Privacy</h2>
                 <p className="text-slate-700 leading-relaxed mb-2">
                   All data collected through cookies is handled in accordance with our Privacy Policy.
                 </p>
@@ -226,7 +226,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 8 */}
               <section id="updates-to-this-policy" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">8.</span><span>Updates to This Policy</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">8. Updates to This Policy</h2>
                 <p className="text-slate-700 leading-relaxed mb-2">
                   We may revise or update this Cookie Policy from time to time to reflect changes in technology, legal requirements, or business operations.
                 </p>
@@ -240,7 +240,7 @@ export default function CookiePolicyPage() {
 
               {/* Section 9 */}
               <section id="contact-information" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">9.</span><span>Contact Information</span></h2>
+                <h2 className="text-3xl font-bold text-slate-900">9. Contact Information</h2>
                 <p className="text-slate-700 leading-relaxed mb-4">
                   For any questions regarding your booking, itinerary, cancellations, or feedback, you can reach out to our team through the following channels. Our support team is available Monday to Saturday (10:00 AM – 7:00 PM IST), with dedicated on-trip assistance provided to travelers during active tours.
                 </p>
