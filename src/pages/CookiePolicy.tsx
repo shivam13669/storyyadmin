@@ -43,7 +43,7 @@ export default function CookiePolicyPage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-12">
           {/* Content */}
-          <article className="text-justify">
+          <article className="text-left md:text-justify">
             <div className="space-y-12">
               {/* Introduction */}
               <section className="space-y-4 pb-8 border-b border-slate-200">
