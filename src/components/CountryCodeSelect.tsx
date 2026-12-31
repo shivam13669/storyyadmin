@@ -45,6 +45,11 @@ export function CountryCodeSelect({
       <PopoverContent
         className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden"
         align="start"
+        onOpenAutoFocus={(e) => {
+          if (typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768)) {
+            e.preventDefault();
+          }
+        }}
       >
         <div>
           <div className="p-2 pb-1.5">
@@ -56,7 +61,6 @@ export function CountryCodeSelect({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                autoFocus
               />
             </div>
           </div>

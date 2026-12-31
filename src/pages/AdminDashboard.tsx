@@ -1356,7 +1356,15 @@ const AdminDashboard = () => {
                                       <ChevronDown className="h-4 w-4 text-gray-500" />
                                     </button>
                                   </PopoverTrigger>
-                                  <PopoverContent className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden" align="start">
+                                  <PopoverContent
+                                    className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden"
+                                    align="start"
+                                    onOpenAutoFocus={(e) => {
+                                      if (typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768)) {
+                                        e.preventDefault();
+                                      }
+                                    }}
+                                  >
                                     <div>
                                       <div className="p-2 pb-1.5">
                                         <div className="relative">
@@ -1367,7 +1375,6 @@ const AdminDashboard = () => {
                                             value={mobileCountrySearch}
                                             onChange={(e) => setMobileCountrySearch(e.target.value)}
                                             className="w-full pl-9 pr-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            autoFocus
                                           />
                                         </div>
                                       </div>
