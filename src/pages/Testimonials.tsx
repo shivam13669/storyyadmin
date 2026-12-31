@@ -267,27 +267,44 @@ const TestimonialsPage = () => {
             </svg>
           </div>
 
-          <div className="relative z-20 mx-auto max-w-[1128px] px-4 text-center sm:px-6 lg:px-0">
-            <h1 className="text-[28px] font-bold leading-[1.15] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)] sm:text-[40px] sm:leading-[44px]">
-              Traveler Stories &amp; Reviews
-            </h1>
-            <p className="mx-auto mt-3 max-w-2xl text-[15px] font-normal leading-relaxed text-white/90 sm:text-[17px]">
-              Real voices from travelers who&apos;ve turned their dream routes
-              into unforgettable journeys with Stories by Foot.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/destinations"
-                className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1A1A1A] shadow-md transition-all hover:bg-primary hover:text-white hover:shadow-lg"
-              >
-                Explore Trips »
-              </Link>
-              <a
-                href="#google-reviews"
-                className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1A1A1A]"
-              >
-                Read Google Reviews
-              </a>
+          <div className="relative z-20 mx-auto flex max-w-[1128px] flex-col items-center justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-0">
+            {/* Left Column: Big 120+ Stat & Google Rating (matching earlier Testimonials highlight) */}
+            <div className="text-center lg:text-left">
+              <div className="text-6xl font-bold leading-none tracking-[-0.025em] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.08)] sm:text-7xl lg:text-[84px]">
+                120+
+              </div>
+              <p className="mt-2 text-base font-normal leading-7 text-white/95 sm:text-lg">
+                Traveler Stories &amp; Journeys
+              </p>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-lg font-semibold leading-7 text-white lg:justify-start sm:text-xl">
+                <span className="text-[#fde047]" aria-hidden="true">★</span>
+                4.9+ on Google Reviews
+              </p>
+            </div>
+
+            {/* Right Column: Headline, Description & CTAs */}
+            <div className="max-w-xl text-center lg:text-left">
+              <h1 className="text-[28px] font-bold leading-[1.15] text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.06)] sm:text-[40px] sm:leading-[44px]">
+                Traveler Stories &amp; Reviews
+              </h1>
+              <p className="mt-3 text-[15px] font-normal leading-relaxed text-white/90 sm:text-[17px]">
+                Real voices from travelers who&apos;ve turned their dream routes
+                into unforgettable journeys with Stories by Foot.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                <Link
+                  to="/destinations"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-[#1A1A1A] shadow-md transition-all hover:bg-primary hover:text-white hover:shadow-lg"
+                >
+                  Explore Trips »
+                </Link>
+                <a
+                  href="#google-reviews"
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 bg-transparent px-6 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#1A1A1A]"
+                >
+                  Read Google Reviews
+                </a>
+              </div>
             </div>
           </div>
 
