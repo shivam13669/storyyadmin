@@ -805,9 +805,9 @@ export function AdminPricingView() {
                     <tr className="border-b border-gray-200 bg-gray-50">
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Package</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Destination</th>
+                      <th className="px-6 py-4 text-left font-semibold text-gray-900">GST (%)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Price (INR)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Cut Price</th>
-                      <th className="px-6 py-4 text-left font-semibold text-gray-900">GST (%)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">Markup (%)</th>
                       <th className="px-6 py-4 text-left font-semibold text-gray-900">International</th>
                       <th className="px-6 py-4 text-right font-semibold text-gray-900">Vehicle</th>
@@ -842,6 +842,29 @@ export function AdminPricingView() {
                             <span className="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700 border border-sky-200">
                               {pkg.destinationName}
                             </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="relative w-24">
+                              <Input
+                                type="number"
+                                data-pricing-input="true"
+                                min={0}
+                                max={100}
+                                step="any"
+                                placeholder="0"
+                                value={pkgGstInputs[pkg.slug] ?? String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5)}
+                                onChange={(e) =>
+                                  setPkgGstInputs((prev) => ({
+                                    ...prev,
+                                    [pkg.slug]: e.target.value,
+                                  }))
+                                }
+                                className="pr-6 h-9 font-medium text-gray-900 tabular-nums placeholder:text-gray-400 border-gray-300 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent"
+                              />
+                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-700">
+                                %
+                              </span>
+                            </div>
                           </td>
                           <td className="px-6 py-4">
                             <div className="relative w-32">
@@ -879,29 +902,6 @@ export function AdminPricingView() {
                                 }
                                 className="pl-6 h-9 font-medium text-gray-900 tabular-nums placeholder:text-gray-400 border-gray-300 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent"
                               />
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="relative w-24">
-                              <Input
-                                type="number"
-                                data-pricing-input="true"
-                                min={0}
-                                max={100}
-                                step="any"
-                                placeholder="0"
-                                value={pkgGstInputs[pkg.slug] ?? String(pkg.effectiveGstPercent ?? pkg.defaultGstPercent ?? 5)}
-                                onChange={(e) =>
-                                  setPkgGstInputs((prev) => ({
-                                    ...prev,
-                                    [pkg.slug]: e.target.value,
-                                  }))
-                                }
-                                className="pr-6 h-9 font-medium text-gray-900 tabular-nums placeholder:text-gray-400 border-gray-300 rounded-lg focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-transparent"
-                              />
-                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-700">
-                                %
-                              </span>
                             </div>
                           </td>
                           <td className="px-6 py-4">
