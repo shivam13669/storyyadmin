@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-12">
           {/* Content */}
-          <article className="text-justify hyphens-auto [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left">
+          <article className="text-left md:text-justify [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left [&_li]:text-left">
             <div className="space-y-12">
               {/* Introduction */}
               <section className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
@@ -60,14 +60,14 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 1 */}
               <section id="information-we-collect" className="space-y-6 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">1. Information We Collect</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">1.</span><span>Information We Collect</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   We collect personal and non-personal information from you in several ways, including:
                 </p>
 
                 <div className="space-y-4 ml-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">1.1. Information You Provide Voluntarily</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">1.1.</span><span>Information You Provide Voluntarily</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-2">When you:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
@@ -117,7 +117,7 @@ export default function PrivacyPolicyPage() {
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">1.2. Information Collected Automatically</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">1.2.</span><span>Information Collected Automatically</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-2">When you visit our Website, we may automatically collect:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
@@ -144,7 +144,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 2 */}
               <section id="use-of-collected-information" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">2. Use of Collected Information</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">2.</span><span>Use of Collected Information</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   We use your information for legitimate business purposes, including:
                 </p>
@@ -181,7 +181,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 3 */}
               <section id="cookies-and-tracking-technologies" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">3. Cookies and Tracking Technologies</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">3.</span><span>Cookies and Tracking Technologies</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Our Website uses cookies and similar tracking tools to:
                 </p>
@@ -206,14 +206,14 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 4 */}
               <section id="sharing-and-disclosure-of-information" className="space-y-6 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">4. Sharing and Disclosure of Information</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">4.</span><span>Sharing and Disclosure of Information</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   We may share your information in the following situations:
                 </p>
 
                 <div className="space-y-4 ml-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.1. With Service Providers and Partners</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.1.</span><span>With Service Providers and Partners</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-2">To fulfill your bookings and provide travel services, we may share limited necessary information with trusted partners, such as:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
@@ -233,7 +233,7 @@ export default function PrivacyPolicyPage() {
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.2. Legal Obligations</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.2.</span><span>Legal Obligations</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-2">We may disclose your information if required by law, court order, or government authority to:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
@@ -252,7 +252,7 @@ export default function PrivacyPolicyPage() {
                   </div>
 
                   <div className="pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">4.3. Business Transfers</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">4.3.</span><span>Business Transfers</span></h3>
                     <p className="text-slate-700 leading-relaxed">If Stories by Foot undergoes a merger, acquisition, or reorganization, your data may be transferred as part of that transaction, but your privacy rights will remain protected.</p>
                   </div>
                 </div>
@@ -260,7 +260,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 5 */}
               <section id="data-storage-and-security" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">5. Data Storage and Security</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">5.</span><span>Data Storage and Security</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   We employ reasonable administrative, technical, and physical safeguards to protect your information from unauthorized access, loss, misuse, or alteration. Sensitive information (like payment details) is processed through secure, PCI-DSS compliant payment gateways.
                 </p>
@@ -271,7 +271,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 6 */}
               <section id="your-rights-and-choices" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">6. Your Rights and Choices</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">6.</span><span>Your Rights and Choices</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Depending on your jurisdiction, you may have the right to:
                 </p>
@@ -296,7 +296,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 7 */}
               <section id="data-retention" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">7. Data Retention</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">7.</span><span>Data Retention</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   We retain your information only for as long as necessary to:
                 </p>
@@ -321,7 +321,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 8 */}
               <section id="external-and-third-party-links" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">8. External and Third-Party Links</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">8.</span><span>External and Third-Party Links</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   Our Website may contain links to external websites, platforms, or services operated by third parties (such as hotel partners, airlines, tour operators, payment gateways, and tourism boards). These links are provided solely for your convenience and to help you access relevant travel information.
                 </p>
@@ -333,7 +333,7 @@ export default function PrivacyPolicyPage() {
                 </p>
 
                 <div className="pt-4 border-t border-slate-200 space-y-4">
-                  <h3 className="font-bold text-slate-900 text-lg">8.1. Social Media Platforms and Shortened Links</h3>
+                  <h3 className="font-bold text-slate-900 text-lg flex items-baseline gap-2"><span className="shrink-0">8.1.</span><span>Social Media Platforms and Shortened Links</span></h3>
                   <p className="text-slate-700 leading-relaxed">
                     Communication, engagement, and actions taken through external social media platforms on which Stories by Foot participates are governed by the respective terms and conditions and privacy policies of each platform. Users are advised to use social media platforms responsibly and avoid sharing sensitive personal details (such as payment information, identity documents, or passwords) through public comments or direct messages. Stories by Foot will never request sensitive financial information over social media platforms; for booking-related or private inquiries, please contact us directly via our official email or phone channels.
                   </p>
@@ -348,7 +348,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 9 */}
               <section id="minors-privacy" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">9. Minor's Privacy</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">9.</span><span>Minor's Privacy</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">
                   Our Services are primarily intended for individuals who are 18 years of age or older. If you are under 18 years of age, you may use our Services only under the supervision and consent of a parent or legal guardian.
                 </p>
@@ -359,7 +359,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 10 */}
               <section id="international-users" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">10. International Users</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">10.</span><span>International Users</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   If you are accessing our Website from outside India, please note that your information may be transferred to and processed in India, where data protection laws may differ from your jurisdiction. By using our Website, you consent to such transfers.
                 </p>
@@ -367,7 +367,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 11 */}
               <section id="changes-to-this-privacy-policy" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">11. Changes to this Privacy Policy</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">11.</span><span>Changes to this Privacy Policy</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   Stories by Foot reserves the right to modify or update this Privacy Policy at any time. All changes will be posted on this page with an updated "Last Updated" date. Your continued use of the Website after changes signifies acceptance of the revised Policy.
                 </p>
@@ -375,7 +375,7 @@ export default function PrivacyPolicyPage() {
 
               {/* Section 12 */}
               <section id="contact-information" className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
-                <h2 className="text-3xl font-bold text-slate-900">12. Contact Information</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">12.</span><span>Contact Information</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-4">
                   For any questions regarding your booking, itinerary, cancellations, or feedback, you can reach out to our team through the following channels. Our support team is available Monday to Saturday (10:00 AM – 7:00 PM IST), with dedicated on-trip assistance provided to travelers during active tours.
                 </p>

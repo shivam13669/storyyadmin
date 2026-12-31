@@ -53,7 +53,7 @@ export default function TermsAndConditionPage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-12">
           {/* Content */}
-          <article className="text-justify hyphens-auto [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left">
+          <article className="text-left md:text-justify [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left [&_li]:text-left">
             <div className="space-y-12">
               {/* Introduction */}
               <section className="space-y-4 pb-8 border-b border-slate-200">
@@ -67,7 +67,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 1 */}
               <section id="overview" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">1. Overview</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">1.</span><span>Overview</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -86,7 +86,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 2 */}
               <section id="eligibility" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">2. Eligibility</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">2.</span><span>Eligibility</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -105,26 +105,26 @@ export default function TermsAndConditionPage() {
 
               {/* Section 3 */}
               <section id="bookings-and-payments" className="space-y-6 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">3. Bookings and Payments</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">3.</span><span>Bookings and Payments</span></h2>
                 <div className="space-y-4 ml-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.1. Booking Confirmation</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.1.</span><span>Booking Confirmation</span></h3>
                     <p className="text-slate-700 leading-relaxed">All bookings made through Stories by Foot are subject to availability and confirmation. You will receive an email confirmation once a booking is successfully processed by the Vendor.</p>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.2. Pricing and Currency</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.2.</span><span>Pricing and Currency</span></h3>
                     <p className="text-slate-700 leading-relaxed">All prices displayed on our Website are in Indian Rupees (INR) unless otherwise specified or selected. Prices are subject to change at any time without prior notice. Final prices will be confirmed before completing payment.</p>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.3. Payment Policy</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.3.</span><span>Payment Policy</span></h3>
                     <p className="text-slate-700 leading-relaxed">Full or partial payment (as specified) must be made at the time of booking. Payments are processed securely through our authorized payment gateways.</p>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.4. Amendments and Modifications</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.4.</span><span>Amendments and Modifications</span></h3>
                     <p className="text-slate-700 leading-relaxed">Changes to bookings (e.g., travel dates, destination, or number of guests) are subject to availability, Vendor approval, and applicable modification charges.</p>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">3.5. Right to Refuse or Cancel Bookings</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">3.5.</span><span>Right to Refuse or Cancel Bookings</span></h3>
                     <p className="text-slate-700 leading-relaxed">Stories by Foot reserves the right to refuse or cancel any booking at its discretion if fraud, payment issues, or misuse is suspected, or if the transaction violates applicable laws or our internal risk policies.</p>
                   </div>
                 </div>
@@ -132,7 +132,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 4 - Cancellation and Refund Policy */}
               <section id="cancellation-and-refund-policy" className="space-y-6 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">4. Cancellation and Refund Policy</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">4.</span><span>Cancellation and Refund Policy</span></h2>
                 <div className="space-y-4 ml-4">
                   <ul className="space-y-3 text-slate-700 leading-relaxed">
                     <li className="flex gap-3">
@@ -150,7 +150,7 @@ export default function TermsAndConditionPage() {
                   </ul>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.1. General Policy</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.1.</span><span>General Policy</span></h3>
                     <ul className="space-y-3 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
                         <span className="text-primary font-bold min-w-fit">•</span>
@@ -164,7 +164,7 @@ export default function TermsAndConditionPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.2. Cancellations by the Traveler</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.2.</span><span>Cancellations by the Traveler</span></h3>
                     <ul className="space-y-3 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
                         <span className="text-primary font-bold min-w-fit">•</span>
@@ -190,7 +190,7 @@ export default function TermsAndConditionPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.3. Cancellations by Stories by Foot or Vendor</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.3.</span><span>Cancellations by Stories by Foot or Vendor</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-3">Stories by Foot or the Vendor reserves the right to cancel a booking in cases of:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed ml-4">
                       <li className="flex gap-3">
@@ -221,7 +221,7 @@ export default function TermsAndConditionPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.4. Amendments and Rescheduling</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.4.</span><span>Amendments and Rescheduling</span></h3>
                     <ul className="space-y-3 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
                         <span className="text-primary font-bold min-w-fit">•</span>
@@ -239,7 +239,7 @@ export default function TermsAndConditionPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.5. Refund Process</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.5.</span><span>Refund Process</span></h3>
                     <ul className="space-y-3 text-slate-700 leading-relaxed">
                       <li className="flex gap-3">
                         <span className="text-primary font-bold min-w-fit">•</span>
@@ -261,7 +261,7 @@ export default function TermsAndConditionPage() {
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-200">
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">4.6. Non-Refundable Circumstances</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">4.6.</span><span>Non-Refundable Circumstances</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-3">Refunds will not be provided in the following cases:</p>
                     <ul className="space-y-2 text-slate-700 leading-relaxed ml-4">
                       <li className="flex gap-3">
@@ -291,7 +291,7 @@ export default function TermsAndConditionPage() {
 
               {/* Remaining Sections */}
               <section id="user-responsibilities" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">5. User Responsibilities</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">5.</span><span>User Responsibilities</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -314,7 +314,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 6 */}
               <section id="travel-documents-and-compliance" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">6. Travel Documents and Compliance</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">6.</span><span>Travel Documents and Compliance</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -337,7 +337,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 7 */}
               <section id="third-party-services" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">7. Third-Party Services</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">7.</span><span>Third-Party Services</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -364,7 +364,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 8 */}
               <section id="travel-insurance" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">8. Travel Insurance</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">8.</span><span>Travel Insurance</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   We strongly recommend that you purchase comprehensive travel insurance covering trip cancellations, medical emergencies, lost baggage, and other travel-related risks. Stories by Foot does not provide or sell insurance products directly.
                 </p>
@@ -372,7 +372,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 9 */}
               <section id="intellectual-property" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">9. Intellectual Property</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">9.</span><span>Intellectual Property</span></h2>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
                     <span className="text-primary font-bold min-w-fit">•</span>
@@ -395,14 +395,14 @@ export default function TermsAndConditionPage() {
 
               {/* Section 10 */}
               <section id="limitation-of-liability" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">10. Limitation of Liability</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">10.</span><span>Limitation of Liability</span></h2>
                 <div className="space-y-4 ml-4">
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">10.1. Accuracy of Information</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">10.1.</span><span>Accuracy of Information</span></h3>
                     <p className="text-slate-700 leading-relaxed">Stories by Foot strives to provide accurate information but does not guarantee the completeness, accuracy, or reliability of descriptions, photos, or other content on the Website.</p>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-3">10.2. We are not liable for:</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-3 flex items-baseline gap-2"><span className="shrink-0">10.2.</span><span>We are not liable for:</span></h3>
                     <ul className="space-y-2 text-slate-700 leading-relaxed ml-4">
                       <li className="flex gap-3">
                         <span className="text-primary font-bold min-w-fit">•</span>
@@ -419,7 +419,7 @@ export default function TermsAndConditionPage() {
                     </ul>
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-lg mb-2">10.3. Health, Safety, and Medical Conditions</h3>
+                    <h3 className="font-bold text-slate-900 text-lg mb-2 flex items-baseline gap-2"><span className="shrink-0">10.3.</span><span>Health, Safety, and Medical Conditions</span></h3>
                     <p className="text-slate-700 leading-relaxed mb-2">Travel and adventure activities involve inherent risks, including but not limited to illness, injury, accidents, or other health-related issues.</p>
                     <p className="text-slate-700 leading-relaxed mb-2">By participating in any travel experience or using the services listed on Stories by Foot, you acknowledge and accept these risks.</p>
                     <p className="text-slate-700 leading-relaxed mb-2">Stories by Foot is not responsible for any injury, illness, loss of property, or anything that may occur during travel, tours, or activities arranged through third-party providers.</p>
@@ -430,7 +430,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 11 */}
               <section id="force-majeure" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">11. Force Majeure</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">11.</span><span>Force Majeure</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   Stories by Foot and its partners shall not be liable for any delay or failure to perform obligations due to causes beyond reasonable control — including, but not limited to, natural disasters, war, pandemics, political unrest, or governmental actions. Refunds or credits in such cases will be subject to the Vendor's policy.
                 </p>
@@ -438,7 +438,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 12 */}
               <section id="indemnification" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">12. Indemnification</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">12.</span><span>Indemnification</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-3">You agree to indemnify and hold harmless Stories by Foot, its founders, employees, and affiliates from any claims, damages, liabilities, or expenses (including legal fees) arising from your:</p>
                 <ul className="space-y-3 text-slate-700 leading-relaxed ml-4">
                   <li className="flex gap-3">
@@ -462,7 +462,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 13 */}
               <section id="privacy-policy" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">13. Privacy Policy</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">13.</span><span>Privacy Policy</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   Your privacy is important to us. The collection, storage, and use of your personal information are governed by our Privacy Policy, which is incorporated into these Terms by reference. By using this Website, you consent to our data practices as described in that policy. The complete Privacy Policy is published on our Website and shall be deemed an integral and binding part of these Terms and Conditions. By using this Website, you acknowledge that you have read and agreed to the complete Privacy Policy and consent to the data practices described therein.
                 </p>
@@ -470,7 +470,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 14 */}
               <section id="cookie-policy" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">14. Cookie Policy</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">14.</span><span>Cookie Policy</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   Our Website uses cookies and similar technologies to enhance your browsing experience, analyze website performance, and deliver personalized content. These cookies help us understand user preferences and improve our Services. The complete Cookie Policy is published on our Website and shall be deemed an integral and binding part of these Terms and Conditions. By using this Website, you acknowledge that you have read and agreed to the complete Cookie Policy and consent to the use of cookies and related technologies as described therein.
                 </p>
@@ -478,7 +478,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 15 */}
               <section id="changes-to-terms" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">15. Changes to Terms</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">15.</span><span>Changes to Terms</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   We may revise these Terms at any time without prior notice. The updated Terms will be effective immediately upon posting on this page. Your continued use of the Website after such updates constitutes your acceptance of the revised Terms.
                 </p>
@@ -486,7 +486,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 16 */}
               <section id="termination" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">16. Termination</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">16.</span><span>Termination</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   We reserve the right to suspend or terminate your access to the Website at our discretion, without prior notice, if we believe you have violated these Terms or engaged in misconduct. Any outstanding obligations or pending payments will survive termination.
                 </p>
@@ -494,7 +494,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 17 */}
               <section id="governing-law-and-jurisdiction" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">17. Governing Law and Jurisdiction</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">17.</span><span>Governing Law and Jurisdiction</span></h2>
                 <p className="text-slate-700 leading-relaxed mb-4">
                   These Terms shall be governed by and construed in accordance with the laws of India. Any disputes arising under or in connection with these Terms shall be subject to the exclusive jurisdiction of the courts of New Delhi, India.
                 </p>
@@ -506,7 +506,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 18 */}
               <section id="entire-agreement" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">18. Entire Agreement</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">18.</span><span>Entire Agreement</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   These Terms and Conditions, along with our Privacy Policy and Cancellation & Refund Policy, constitute the entire agreement between you and Stories by Foot with respect to the Website and Services, superseding all prior communications, understandings, or agreements (whether oral or written).
                 </p>
@@ -514,7 +514,7 @@ export default function TermsAndConditionPage() {
 
               {/* Section 19 */}
               <section id="contact-information" className="space-y-4 pb-8 border-b border-slate-200">
-                <h2 className="text-3xl font-bold text-slate-900">19. Contact Information</h2>
+                <h2 className="text-3xl font-bold text-slate-900 flex items-baseline gap-2"><span className="shrink-0">19.</span><span>Contact Information</span></h2>
                 <p className="text-slate-700 leading-relaxed">
                   For any questions regarding your booking, itinerary, cancellations, or feedback, you can reach out to our team through the following channels. Our support team is available Monday to Saturday (10:00 AM – 7:00 PM IST), with dedicated on-trip assistance provided to travelers during active tours.
                 </p>
