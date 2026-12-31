@@ -228,6 +228,29 @@ const ALL_HOT_TOURS = (() => {
   return [...featured, ...extra];
 })();
 
+let persistentHeroVideo: HTMLVideoElement | null = null;
+
+function getPersistentHeroVideo(): HTMLVideoElement {
+  if (persistentHeroVideo) return persistentHeroVideo;
+  const video = document.createElement("video");
+  video.className = "h-full w-full object-cover";
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.preload = "auto";
+  video.poster = "/hero.webp";
+
+  const source = document.createElement("source");
+  source.src = "https://www.storiesbyfoot.com/video/ladakh.mp4";
+  source.type = "video/mp4";
+  video.appendChild(source);
+
+  persistentHeroVideo = video;
+  return video;
+}
+
 const Index = () => {
   const homeSEO = buildHomeSEO(destinations);
   const { formatPrice, formatPackagePrice, getPerPersonGstLabel } = useCurrency();
@@ -241,6 +264,21 @@ const Index = () => {
   const [heroSearchQuery, setHeroSearchQuery] = useState("");
   const destMenuRef = useRef<HTMLDivElement>(null);
   const mobileToursRef = useRef<HTMLDivElement>(null);
+  const heroVideoHostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = heroVideoHostRef.current;
+    if (!host) return;
+    const video = getPersistentHeroVideo();
+    host.appendChild(video);
+    void video.play().catch(() => {});
+    return () => {
+      video.pause();
+      if (video.parentNode === host) {
+        host.removeChild(video);
+      }
+    };
+  }, []);
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -319,17 +357,7 @@ const Index = () => {
       <main>
       {/* 1. Full-Bleed Editorial Hero Section */}
       <section className="relative h-[600px] sm:h-screen w-full overflow-hidden bg-slate-900">
-        <video
-          className="absolute inset-0 h-full w-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          poster="/hero.webp"
-        >
-          <source src="https://www.storiesbyfoot.com/video/ladakh.mp4" type="video/mp4" />
-        </video>
+        <div ref={heroVideoHostRef} className="absolute inset-0 h-full w-full" />
 
         {/* Left-to-right gradient overlay: darker behind left-aligned text, clear over the right side of the video */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/35 sm:from-black/60 sm:via-black/25 sm:to-black/10" />
