@@ -85,9 +85,9 @@ const ItineraryDay = ({ day, title, description, transfer, stay, experiences, hi
               <div className="relative pl-6 space-y-4">
                 {/* From */}
                 <div className="relative">
-                  <div className="absolute left-[-24px] top-1 w-4 h-4 rounded-full border-2 border-primary bg-background flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  </div>
+                  <span className="absolute left-[-24px] top-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary bg-background">
+                    <span className="h-2 w-2 rounded-full bg-primary" />
+                  </span>
                   <span className="text-xs text-primary font-medium">From</span>
                   <div className="border border-border rounded-lg p-3 mt-2">
                     <div className="flex items-center gap-2">
@@ -109,9 +109,9 @@ const ItineraryDay = ({ day, title, description, transfer, stay, experiences, hi
 
                 {/* To */}
                 <div className="relative">
-                  <div className="absolute left-[-24px] top-1 w-4 h-4 rounded-full border-2 border-primary bg-background flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  </div>
+                  <span className="absolute left-[-24px] top-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary bg-background">
+                    <span className="h-2 w-2 rounded-full bg-primary" />
+                  </span>
                   <span className="text-xs text-primary font-medium">To</span>
                   <div className="border border-border rounded-lg p-3 mt-2">
                     <div className="flex items-center gap-2">
