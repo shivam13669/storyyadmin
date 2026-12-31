@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
         {/* Main Content */}
         <div className="max-w-6xl mx-auto px-6 md:px-8 py-12">
           {/* Content */}
-          <article className="text-justify">
+          <article className="text-left md:text-justify [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left">
             <div className="space-y-12">
               {/* Introduction */}
               <section className="space-y-4 pb-8 border-b border-slate-200" style={{ scrollMarginTop: "120px" }}>
