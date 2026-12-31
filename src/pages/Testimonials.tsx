@@ -194,7 +194,7 @@ const TestimonialsPage = () => {
 
         {/* Top 3-Column Photo Row leading into mixed masonry */}
         <section className="bg-white px-4 pb-6 md:px-10 font-['Poppins',sans-serif]">
-          <div className="mx-auto grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {GALLERY_PHOTOS.slice(0, 3).map((photo) => (
               <div
                 key={photo.src}
@@ -216,8 +216,8 @@ const TestimonialsPage = () => {
         </section>
 
         {/* 3-Column Masonry Text Reviews with Interleaved Photos */}
-        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-6 font-['Poppins',sans-serif]">
-          <div className="mx-auto w-full columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
+        <section id="google-reviews" className="bg-white px-4 pb-20 md:px-10 font-['Poppins',sans-serif]">
+          <div className="mx-auto max-w-[1380px] columns-1 gap-6 space-y-6 md:columns-2 lg:columns-3">
             {testimonials.map((item, idx) => {
               const photoSlot =
                 idx > 0 && idx % 12 === 0
