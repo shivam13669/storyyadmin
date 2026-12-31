@@ -239,7 +239,7 @@ function getPersistentHeroVideo(): HTMLVideoElement {
   video.loop = true;
   video.playsInline = true;
   video.autoplay = true;
-  video.preload = "auto";
+  video.preload = "metadata";
   video.poster = "/hero.webp";
 
   const source = document.createElement("source");
