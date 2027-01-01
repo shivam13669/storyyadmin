@@ -82,7 +82,7 @@ const Navigation = () => {
               alt="Stories by Foot logo"
               className="h-9 w-auto sm:h-10 flex-shrink-0 object-contain"
             />
-            <span className="font-sans text-xl sm:text-[22px] font-normal tracking-tight text-white whitespace-nowrap">
+            <span className="font-sans text-xl sm:text-[22px] font-bold tracking-tight text-white whitespace-nowrap">
               Stories by <span className="text-[#F29938]">Foot</span>
             </span>
           </Link>
