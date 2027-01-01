@@ -8,12 +8,14 @@ interface CountryCodeSelectProps {
   value: CountryOption;
   onChange: (country: CountryOption) => void;
   triggerClassName?: string;
+  formatTriggerLabel?: (country: CountryOption) => string;
 }
 
 export function CountryCodeSelect({
   value,
   onChange,
   triggerClassName,
+  formatTriggerLabel,
 }: CountryCodeSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -38,12 +40,12 @@ export function CountryCodeSelect({
             triggerClassName
           )}
         >
-          <span>{value.dial}</span>
+          <span>{formatTriggerLabel ? formatTriggerLabel(value) : value.dial}</span>
           <ChevronDown className="h-4 w-4 text-gray-500 shrink-0" />
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-50 overflow-hidden"
+        className="w-56 p-0 rounded-xl shadow-xl border border-gray-200 bg-white z-[150] overflow-hidden"
         align="start"
         onOpenAutoFocus={(e) => {
           if (typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768)) {
