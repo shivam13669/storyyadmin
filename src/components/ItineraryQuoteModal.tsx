@@ -133,7 +133,7 @@ export function ItineraryQuoteModal() {
               d="M95,25 C45,42 46,70 72,88 C96,104 74,126 38,138"
               stroke="currentColor"
               strokeWidth="1.6"
-              strokeDasharray="4 4"
+              strokeDasharray="5 6"
               strokeLinecap="round"
             />
             <g transform="translate(107, 17) rotate(56) scale(1.12)">
