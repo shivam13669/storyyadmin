@@ -126,7 +126,7 @@ export function ItineraryQuoteModal() {
           <svg
             aria-hidden="true"
             viewBox="0 0 130 145"
-            className="pointer-events-none absolute right-1 top-6 z-[5] h-36 w-32 text-[#475569]/65"
+            className="pointer-events-none absolute right-1 top-4 z-[5] h-36 w-32 text-[#475569]/65"
             fill="none"
           >
             <path
@@ -148,7 +148,7 @@ export function ItineraryQuoteModal() {
           <svg
             aria-hidden="true"
             viewBox="0 0 176 144"
-            className="pointer-events-none absolute bottom-2 left-2 z-[5] h-36 w-44"
+            className="pointer-events-none absolute bottom-3.5 left-2 z-[5] h-36 w-44"
             fill="none"
           >
             {/* Upper circular arc: from behind left edge of 3rd photo down to above pin */}
@@ -176,8 +176,8 @@ export function ItineraryQuoteModal() {
             <circle cx="26" cy="90" r="4" fill="#ffffff" />
           </svg>
 
-          {/* 3 Tilted Polaroid Cards (vertically centered in left panel) */}
-          <div className="relative z-10 flex h-full w-full flex-col justify-center px-5 py-6">
+          {/* 3 Tilted Polaroid Cards (balanced slightly above center) */}
+          <div className="relative z-10 flex h-full w-full -translate-y-2.5 flex-col justify-center px-5 py-6">
             {/* Top-left: Lake photo */}
             <div className="relative ml-2 w-[59%] -rotate-[6deg] rounded-[14px] border-[4px] border-white bg-white shadow-[0_8px_22px_rgba(15,23,42,0.14)]">
               <img
