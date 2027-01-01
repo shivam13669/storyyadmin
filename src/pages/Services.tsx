@@ -1,6 +1,5 @@
 import Navigation from "@/components/Navigation";
 import { useState } from "react";
-import { X } from "lucide-react";
 import SEO from "@/components/SEO";
 
 const services = [
@@ -164,14 +163,6 @@ const ServicesPage = () => {
         {selectedService && (
           <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
             <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative animate-fade-in">
-              <button
-                onClick={() => setSelectedService(null)}
-                className="absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:pointer-events-none"
-              >
-                <X className="h-4 w-4 text-gray-500" />
-                <span className="sr-only">Close</span>
-              </button>
-
               {selectedService.img && (
                 <img
                   src={selectedService.img}

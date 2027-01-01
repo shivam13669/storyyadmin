@@ -24,12 +24,13 @@ Stories by Foot is a tour and travel company offering guided domestic and intern
 ## Features
 
 ### Public Features
-- **Homepage (`Index.tsx`)**: Editorial hero carousel, featured category cards, Popular Destinations, Explore Categories (`ExploreCategories`), Hot Tours with budget/destination filters, Services, Vibe travel stories, and Nature Reimagined CTA.
+- **Homepage (`Index.tsx`)**: Full-bleed video hero with destination search bar, featured category cards, Popular Destinations, Explore Categories (`ExploreCategories`), Hot Tours with budget/destination filters, Services, Vibe travel stories, and Nature Reimagined CTA.
 - **Upcoming Community Trips (`Destinations.tsx`)**: Sticky filter sidebar (Domestic/International, price presets + dual-thumb price slider, departure month, multi-select duration & country checkboxes), custom sort dropdown, Grid/List view toggle, and FAQs.
 - **Package Detail (`DestinationDetail.tsx`)**: Day-by-day itineraries, bike/seating options, inclusions/exclusions, gallery, and booking triggers.
-- **Multi-Currency & Regional Pricing**: Automatic region detection (`/api/region`) and currency switching via `CurrencyContext`.
+- **Multi-Currency, Regional & Live Pricing**: Automatic region detection (`/api/region`), currency switching, and real-time package/GST/markup updates via `CurrencyContext` + SSE (`/api/pricing/stream`).
+- **Testimonials (`Testimonials.tsx`)**: Terracotta hero banner, floating `2K+` / `4.9+` stat card, and mixed 3-column photo + 210+ Google & curated review masonry (`testimonialsData.ts`).
 - **Help Centre & Support (`Support.tsx`, `SupportDetail.tsx`)**: Searchable support categories, subcategory FAQs, feedback voting, and support ticket submission.
-- **Blog, About, Careers, Testimonials, Contact & Legal Pages**: Full informational and SEO-ready static/dynamic routes.
+- **Blog, About, Careers, Contact & Legal Pages**: Full informational and SEO-ready static/dynamic routes.
 
 ### User Features
 - **Authentication**: Email/password signup & login, Google OAuth 2.0, and OTP verification.
@@ -42,6 +43,7 @@ Stories by Foot is a tour and travel company offering guided domestic and intern
 - **Bookings Management**: Track booking statuses (`confirmed`, `pending`, `cancelled`, `completed`).
 - **Customer Feedback & Complaints**: Moderate reviews, testimonials, and complaints.
 - **Coupons Management**: Create, edit, copy, and delete discount coupons with package-level applicability.
+- **Package Pricing (`AdminPricingView.tsx`)**: Control per-package INR base price, cut price (`0` hides), GST % (`0` hides), package/destination/global international markup %, and vehicle/seating overrides with instant real-time SSE sync.
 - **OTP Management & Settings**: Manage OTPs and notification preferences.
 
 ---
@@ -74,6 +76,7 @@ storyyadmin/
 │   ├── index.ts                      # Express app handler
 │   └── region.ts                     # User region detection endpoint
 ├── backend/
+│   ├── data/                         # Trusted server-side package catalog (packageCatalog.json)
 │   ├── db/                           # Database abstraction (SQLite / PostgreSQL)
 │   ├── repositories/                 # Data access repositories (User, Booking, Coupon, Testimonial)
 │   ├── routes/                       # Express route handlers
@@ -81,9 +84,10 @@ storyyadmin/
 │   │   ├── auth.js
 │   │   ├── bookings.js
 │   │   ├── coupons.js
+│   │   ├── pricing.js
 │   │   └── testimonials.js
 │   ├── services/                     # Backend services (emailService.js)
-│   ├── utils/                        # Backend helpers (otpUtils.js)
+│   ├── utils/                        # Backend helpers (otpUtils.js, pricingUtils.js, tokenUtils.js, etc.)
 │   └── db.js                         # Database initialization & connection
 ├── public/                           # Static assets (images, favicons, robots/sitemap output)
 ├── scripts/                          # Build-time SEO & prerender scripts
@@ -95,11 +99,11 @@ storyyadmin/
 │   ├── assets/                       # Local media & graphic assets
 │   ├── components/                   # Reusable UI, navigation, modals & dashboard views
 │   │   ├── booking/                  # Booking flow components
-│   │   ├── dashboardViews/           # Admin & user dashboard views
+│   │   ├── dashboardViews/           # Admin & user dashboard views (incl. AdminPricingView.tsx)
 │   │   ├── destinationDetail/        # Package detail subcomponents
 │   │   └── ui/                       # shadcn/ui primitives
 │   ├── context/                      # AuthContext, CurrencyContext
-│   ├── data/                         # Destinations, support topics & static data
+│   ├── data/                         # Destinations, testimonialsData.ts, support topics & static data
 │   ├── hooks/                        # Custom React hooks
 │   ├── lib/                          # API client, SEO helpers, currency & blog utilities
 │   ├── pages/                        # Route-level page components
@@ -188,7 +192,7 @@ Production builds automatically run:
 
 ## Backend & API
 
-- **Local Development**: `server.js` serves the Express API routes (`admin`, `auth`, `bookings`, `coupons`, `testimonials`).
+- **Local Development**: `server.js` serves the Express API routes (`admin`, `auth`, `bookings`, `coupons`, `pricing`, `testimonials`) including `/api/pricing/stream` (SSE) for real-time pricing updates.
 - **Production (Vercel)**: `api/index.ts` and `api/region.ts` handle serverless API requests.
 
 ---
