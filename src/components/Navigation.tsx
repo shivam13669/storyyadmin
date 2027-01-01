@@ -82,13 +82,13 @@ const Navigation = () => {
               alt="Stories by Foot logo"
               className="h-9 w-auto sm:h-10 flex-shrink-0 object-contain"
             />
-            <span className="font-serif text-xl sm:text-[22px] font-medium tracking-tight text-white whitespace-nowrap">
+            <span className="font-sans text-xl sm:text-[22px] font-normal tracking-tight text-white whitespace-nowrap">
               Stories by <span className="text-[#F29938]">Foot</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation - Editorial Serif Links */}
-          <div ref={navDropdownRef} className="hidden lg:flex items-center gap-5 xl:gap-8 font-serif whitespace-nowrap">
+          {/* Desktop Navigation */}
+          <div ref={navDropdownRef} className="hidden lg:flex items-center gap-5 xl:gap-8 whitespace-nowrap">
             <Link
               to="/"
               className={`relative py-1.5 text-[15px] tracking-wide transition-colors ${

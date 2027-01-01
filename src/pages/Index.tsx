@@ -368,7 +368,7 @@ const Index = () => {
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-start px-5 sm:px-6 lg:px-6 pt-16 pb-6 sm:pb-0">
           <div className="w-full max-w-[680px] flex flex-col items-start text-left">
             {/* Handwritten Cursive Eyebrow */}
-            <p className="mb-1 font-['Caveat',cursive] text-[22px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#fff602] [text-shadow:0_2px_10px_rgba(0,0,0,0.5)]">
+            <p className="mb-1 font-['Caveat',cursive] text-[22px] sm:text-[32px] font-semibold leading-[1.2] tracking-[0.5px] text-[#F29938] [text-shadow:0_2px_10px_rgba(0,0,0,0.5)]">
               {HOME_HERO_CONTENT.eyebrow}
             </p>
 
@@ -403,7 +403,7 @@ const Index = () => {
               <button
                 type="submit"
                 aria-label="Search trips"
-                className="flex h-[38px] w-[38px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2755b0] to-[#1e428a] text-white shadow-[0_4px_14px_rgba(39,85,176,0.4)] transition-transform duration-200 hover:scale-105"
+                className="flex h-[38px] w-[38px] sm:h-[46px] sm:w-[46px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#F29938] to-[#e07a16] text-white shadow-sm transition-transform duration-200 hover:scale-105"
               >
                 <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
