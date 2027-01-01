@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import emailjs from "@emailjs/browser";
 import {
+  ArrowRight,
   Headphones,
   Phone,
   ShieldCheck,
@@ -268,31 +269,13 @@ export function ItineraryQuoteModal() {
             </div>
 
             <button
-  type="submit"
-  disabled={isSubmitting}
-  className="mt-1 flex h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E9610C] text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#d15408] disabled:opacity-60"
->
-  <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
-
-  {!isSubmitting && (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="shrink-0"
-    >
-      <path
-        d="M5 12H19M12 5L19 12L12 19"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )}
-</button>
+              type="submit"
+              disabled={isSubmitting}
+              className="mt-1 flex h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E9610C] text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#d15408] disabled:opacity-60"
+            >
+              <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
+              {!isSubmitting && <ArrowRight className="h-4 w-4" />}
+            </button>
           </form>
 
           {/* Bottom Trust Strip */}
