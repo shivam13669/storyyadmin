@@ -130,7 +130,7 @@ const CLASSIC_POSTS: BlogArticleItem[] = [
   {
     slug: getSlug("Pregnancy Tourism In Ladakh"),
     image:
-      "https://images.unsplash.com/photo-1519681393784-d120277933ba?auto=format&fit=crop&w=900&h=560&q=80",
+      "https://images.unsplash.com/photo-1675162887876-27372c7162c6?auto=format&fit=crop&w=900&h=560&q=80",
     category: "Culture",
     categoryTone: "pink",
     tags: ["Culture", "Myths", "Ladakh"],
