@@ -127,17 +127,17 @@ export function ItineraryQuoteModal() {
           <svg
             aria-hidden="true"
             viewBox="0 0 130 145"
-            className="pointer-events-none absolute right-1 top-4 z-[5] h-36 w-32 text-[#475569]/65"
+            className="pointer-events-none absolute right-2 top-11 z-[5] h-28 w-28 text-[#475569]/65"
             fill="none"
           >
             <path
-              d="M94,46 C58,66 50,86 72,100 C94,114 74,130 38,138"
+              d="M95,25 C58,50 48,74 72,90 C96,106 74,126 38,138"
               stroke="currentColor"
-              strokeWidth="1.6"
-              strokeDasharray="5 6"
+              strokeWidth="1.7"
+              strokeDasharray="6 7"
               strokeLinecap="round"
             />
-            <g transform="translate(105, 38) rotate(56) scale(1.08)">
+            <g transform="translate(107, 17) rotate(56) scale(1.26)">
               <path
                 d="M0,-10.5 C1.3,-10.5 2,-8.8 2,-6.5 L2,-2.2 L10.2,2.6 C10.8,3 11,3.7 10.7,4.3 C10.4,4.8 9.8,5 9.1,4.8 L2,2.4 L2,6.8 L5,9 C5.4,9.3 5.5,9.8 5.3,10.3 C5.1,10.7 4.6,10.8 4.1,10.6 L0,9.1 L-4.1,10.6 C-4.6,10.8 -5.1,10.7 -5.3,10.3 C-5.5,9.8 -5.4,9.3 -5,9 L-2,6.8 L-2,2.4 L-9.1,4.8 C-9.8,5 -10.4,4.8 -10.7,4.3 C-11,3.7 -10.8,3 -10.2,2.6 L-2,-2.2 L-2,-6.5 C-2,-8.8 -1.3,-10.5 0,-10.5 Z"
                 fill="#1e293b"
@@ -149,12 +149,12 @@ export function ItineraryQuoteModal() {
           <svg
             aria-hidden="true"
             viewBox="0 0 176 144"
-            className="pointer-events-none absolute bottom-3.5 left-2 z-[5] h-36 w-44"
+            className="pointer-events-none absolute bottom-5 left-3.5 z-[5] h-36 w-44"
             fill="none"
           >
             {/* Upper circular arc: from behind left edge of 3rd photo down to above pin */}
             <path
-              d="M56,8 A58,58 0 0,0 21,70"
+              d="M62,14 A54,54 0 0,0 23,70"
               stroke="#475569"
               strokeOpacity="0.6"
               strokeWidth="1.6"
@@ -163,18 +163,20 @@ export function ItineraryQuoteModal() {
             />
             {/* Lower circular arc: exact same radius curving up behind bottom edge of 3rd photo */}
             <path
-              d="M40,108 A58,58 0 0,0 130,66"
+              d="M40,104 A54,54 0 0,0 124,70"
               stroke="#475569"
               strokeOpacity="0.6"
               strokeWidth="1.6"
               strokeDasharray="4 4"
               strokeLinecap="round"
             />
-            <path
-              d="M26,79 C20,79 15,84 15,90 C15,98 26,108 26,108 C26,108 37,98 37,90 C37,84 32,79 26,79 Z"
-              fill="#E9610C"
-            />
-            <circle cx="26" cy="90" r="4" fill="#ffffff" />
+            <g transform="translate(28, 90) scale(0.84) translate(-28, -90)">
+              <path
+                d="M28,77 C22,77 17,82 17,88 C17,96 28,106 28,106 C28,106 39,96 39,88 C39,82 34,77 28,77 Z"
+                fill="#E9610C"
+              />
+              <circle cx="28" cy="88" r="4" fill="#ffffff" />
+            </g>
           </svg>
 
           {/* 3 Tilted Polaroid Cards (balanced slightly above center) */}
