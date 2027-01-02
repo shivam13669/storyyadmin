@@ -12,7 +12,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { CountryCodeSelect } from "@/components/CountryCodeSelect";
-import { COUNTRY_CODES, type CountryOption } from "@/lib/countryCodes";
+import {
+  COUNTRY_CODES,
+  formatPhoneAsYouType,
+  getPhoneValidationError,
+  isValidPhoneForCountry,
+  type CountryOption,
+} from "@/lib/countryCodes";
 
 const SESSION_STORAGE_KEY = "sbf_itinerary_quote_dismissed";
 const SCROLL_DELAY_MS = 10_000;
@@ -37,6 +43,7 @@ export function ItineraryQuoteModal() {
   const [selectedCountry, setSelectedCountry] =
     useState<CountryOption>(INDIA_OPTION);
   const [mobileNumber, setMobileNumber] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isExcludedRoute =
@@ -79,6 +86,20 @@ export function ItineraryQuoteModal() {
     setIsOpen(false);
   };
 
+  const handleCountryChange = (country: CountryOption) => {
+    setSelectedCountry(country);
+    const digitsOnly = mobileNumber.replace(/\D/g, "");
+    if (digitsOnly) {
+      const reformatted = formatPhoneAsYouType(digitsOnly, country.code);
+      setMobileNumber(reformatted);
+      setPhoneError(
+        getPhoneValidationError(reformatted, country.code, country.name)
+      );
+    } else {
+      setPhoneError("");
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedName = fullName.trim();
@@ -88,8 +109,14 @@ export function ItineraryQuoteModal() {
       toast.error("Please enter your full name.");
       return;
     }
-    if (digitsOnly.length < 6) {
-      toast.error("Please enter a valid mobile number.");
+    if (!isValidPhoneForCountry(digitsOnly, selectedCountry.code)) {
+      const msg =
+        getPhoneValidationError(
+          mobileNumber,
+          selectedCountry.code,
+          selectedCountry.name
+        ) || `Please enter a valid ${selectedCountry.name} mobile number.`;
+      setPhoneError(msg);
       return;
     }
 
@@ -248,26 +275,53 @@ export function ItineraryQuoteModal() {
               />
             </div>
 
-            <div className="flex items-center gap-2.5">
-              <CountryCodeSelect
-                value={selectedCountry}
-                onChange={setSelectedCountry}
-                formatTriggerLabel={(c) => `${c.dial} (${c.code})`}
-                triggerClassName="h-[46px] min-w-[108px] justify-between rounded-[12px] border-[1.5px] border-[#e2e8f0] bg-white px-2.5 text-[12.5px] font-semibold text-[#1e293b]"
-              />
-              <div className="relative flex min-h-[46px] flex-1 items-center rounded-[12px] border-[1.5px] border-[#e2e8f0] bg-white focus-within:border-[#E9610C]">
-                <span className="flex w-[40px] shrink-0 items-center justify-center text-[#64748b]">
-                  <Phone className="h-[14px] w-[14px] fill-[#64748b]" />
-                </span>
-                <input
-                  type="tel"
-                  value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="Mobile Number*"
-                  required
-                  className="h-[44px] w-full bg-transparent pr-3 text-[14.5px] font-medium text-[#0f172a] placeholder:text-[#64748b] focus:outline-none"
+            <div>
+              <div className="flex items-center gap-2.5">
+                <CountryCodeSelect
+                  value={selectedCountry}
+                  onChange={handleCountryChange}
+                  formatTriggerLabel={(c) => `${c.dial} (${c.code})`}
+                  triggerClassName="h-[46px] min-w-[108px] justify-between rounded-[12px] border-[1.5px] border-[#e2e8f0] bg-white px-2.5 text-[12.5px] font-semibold text-[#1e293b]"
                 />
+                <div
+                  className={`relative flex min-h-[46px] flex-1 items-center rounded-[12px] border-[1.5px] bg-white ${
+                    phoneError
+                      ? "border-red-500 focus-within:border-red-500"
+                      : "border-[#e2e8f0] focus-within:border-[#E9610C]"
+                  }`}
+                >
+                  <span className="flex w-[40px] shrink-0 items-center justify-center text-[#64748b]">
+                    <Phone className="h-[14px] w-[14px] fill-[#64748b]" />
+                  </span>
+                  <input
+                    type="tel"
+                    value={mobileNumber}
+                    onChange={(e) => {
+                      const formatted = formatPhoneAsYouType(
+                        e.target.value,
+                        selectedCountry.code,
+                        mobileNumber
+                      );
+                      setMobileNumber(formatted);
+                      setPhoneError(
+                        formatted.trim()
+                          ? getPhoneValidationError(
+                              formatted,
+                              selectedCountry.code,
+                              selectedCountry.name
+                            )
+                          : ""
+                      );
+                    }}
+                    placeholder="Mobile Number*"
+                    required
+                    className="h-[44px] w-full bg-transparent pr-3 text-[14.5px] font-medium text-[#0f172a] placeholder:text-[#64748b] focus:outline-none"
+                  />
+                </div>
               </div>
+              {phoneError && (
+                <p className="mt-1 text-xs font-medium text-red-500">{phoneError}</p>
+              )}
             </div>
 
             <button

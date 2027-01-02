@@ -113,6 +113,14 @@ export const formatPhoneAsYouType = (
     digits.length > 0
   ) {
     digits = digits.slice(0, -1);
+  } else if (
+    prevFormatted === undefined &&
+    rawInput.includes("(") &&
+    !rawInput.includes(")") &&
+    digits.length > 0
+  ) {
+    // Fallback when caller omits prevFormatted: user backspaced the closing ")" off e.g. "(201)"
+    digits = digits.slice(0, -1);
   }
 
   const maxDigits = getCountryMaxDigits(cc);
