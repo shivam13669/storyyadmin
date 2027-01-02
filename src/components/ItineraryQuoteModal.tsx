@@ -127,17 +127,17 @@ export function ItineraryQuoteModal() {
           <svg
             aria-hidden="true"
             viewBox="0 0 130 145"
-            className="pointer-events-none absolute right-2 top-11 z-[5] h-28 w-28 text-[#475569]/65"
+            className="pointer-events-none absolute right-1 top-4 z-[5] h-36 w-32 text-[#475569]/65"
             fill="none"
           >
             <path
-              d="M95,25 C58,50 48,74 72,90 C96,106 74,126 38,138"
+              d="M94,45.5 C64,65.6 50,86 72,100 C94,114 74,130 38,138"
               stroke="currentColor"
-              strokeWidth="1.7"
-              strokeDasharray="6 7"
+              strokeWidth="1.6"
+              strokeDasharray="5 6"
               strokeLinecap="round"
             />
-            <g transform="translate(107, 17) rotate(56) scale(1.26)">
+            <g transform="translate(105, 38) rotate(56) scale(1.08)">
               <path
                 d="M0,-10.5 C1.3,-10.5 2,-8.8 2,-6.5 L2,-2.2 L10.2,2.6 C10.8,3 11,3.7 10.7,4.3 C10.4,4.8 9.8,5 9.1,4.8 L2,2.4 L2,6.8 L5,9 C5.4,9.3 5.5,9.8 5.3,10.3 C5.1,10.7 4.6,10.8 4.1,10.6 L0,9.1 L-4.1,10.6 C-4.6,10.8 -5.1,10.7 -5.3,10.3 C-5.5,9.8 -5.4,9.3 -5,9 L-2,6.8 L-2,2.4 L-9.1,4.8 C-9.8,5 -10.4,4.8 -10.7,4.3 C-11,3.7 -10.8,3 -10.2,2.6 L-2,-2.2 L-2,-6.5 C-2,-8.8 -1.3,-10.5 0,-10.5 Z"
                 fill="#1e293b"
